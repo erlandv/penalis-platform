@@ -7516,6 +7516,22 @@ penalis_same( 10, $cfg_perf['account_log_limit'], 'account_log_limit clamps at 1
 penalis_same( 26, $cfg_perf['analytics_weeks'], 'analytics_weeks clamps at 26.' );
 penalis_same( 3, $cfg_perf['analytics_top_authors'], 'analytics_top_authors clamps at 3.' );
 penalis_assert( count( Penalis_Config::all_option_names() ) === 14, 'Penalis_Config exports all 7 option groups plus 7 audit keys for uninstall.' );
+
+// 8. SPA mount point includes notranslate protections against browser auto-translate DOM mutations.
+$spa_mount_html = Penalis_Dashboard::render_spa_mount(
+	'penalis-dashboard-root',
+	'Aset dashboard Penalis tidak ditemukan.',
+	'Dashboard Penulis memerlukan JavaScript.'
+);
+penalis_assert(
+	false !== strpos( $spa_mount_html, 'class="penalis-dashboard-root notranslate"' ),
+	'render_spa_mount() adds the notranslate class to the SPA root.'
+);
+penalis_assert(
+	false !== strpos( $spa_mount_html, 'translate="no"' ),
+	'render_spa_mount() adds translate="no" to the SPA root.'
+);
+
 penalis_reset();
 
 /* -------------------------------------------------------------------------

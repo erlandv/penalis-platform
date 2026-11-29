@@ -30,6 +30,7 @@ final class Penalis_Dashboard {
 		add_action( 'template_redirect', array( __CLASS__, 'send_private_headers' ), 1 );
 		add_filter( 'script_loader_tag', array( __CLASS__, 'module_script_tag' ), 10, 3 );
 		add_filter( 'wp_robots', array( __CLASS__, 'noindex' ) );
+		add_action( 'wp_head', array( __CLASS__, 'render_notranslate_meta' ), 1 );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'redirect_legacy_slug' ), 5 );
 	}
@@ -295,6 +296,24 @@ final class Penalis_Dashboard {
 		}
 
 		return $robots;
+	}
+
+	/**
+	 * Prevent browser auto-translation on the dashboard page.
+	 *
+	 * Browser translators (such as Google Translate in Chrome and mobile
+	 * in-app browsers) wrap text nodes in `<font>` elements outside React,
+	 * which causes `NotFoundError: Failed to execute 'removeChild' on 'Node'`
+	 * during subsequent React reconciliation.
+	 *
+	 * @return void
+	 */
+	public static function render_notranslate_meta() {
+		if ( ! self::is_dashboard_request() ) {
+			return;
+		}
+
+		echo '<meta name="google" content="notranslate">' . "\n";
 	}
 
 	/**
@@ -749,7 +768,7 @@ final class Penalis_Dashboard {
 			<?php
 		}
 		?>
-		<div id="<?php echo esc_attr( $root_id ); ?>" class="<?php echo esc_attr( $root_id ); ?>">
+		<div id="<?php echo esc_attr( $root_id ); ?>" class="<?php echo esc_attr( $root_id ); ?> notranslate" translate="no">
 			<noscript>
 				<p><?php echo esc_html( $noscript_text ); ?></p>
 			</noscript>

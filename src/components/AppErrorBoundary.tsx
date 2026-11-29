@@ -19,6 +19,14 @@ type State = {
 export class AppErrorBoundary extends Component<Props, State> {
   state: State = { error: null };
 
+  static isDomMutationError(error: Error): boolean {
+    const message = error.message || '';
+    return (
+      /Failed to execute '(removeChild|insertBefore)' on 'Node'/i.test(message) ||
+      (error.name === 'NotFoundError' && /removeChild|insertBefore/i.test(message))
+    );
+  }
+
   static getDerivedStateFromError(error: Error): State {
     return { error };
   }
@@ -32,14 +40,23 @@ export class AppErrorBoundary extends Component<Props, State> {
       return this.props.children;
     }
 
+    const domMutation = AppErrorBoundary.isDomMutationError(this.state.error);
+
     return (
-      <div className="penalis-auth">
+      <div className="penalis-auth notranslate" translate="no">
         <div className="penalis-auth__panel">
           <h1>Dashboard tidak dapat dimuat</h1>
-          <p className="penalis-muted">
-            Terjadi kesalahan saat menampilkan dashboard. Coba refresh halaman. Jika masalah berlanjut,
-            hubungi Senator Penalis dan sertakan pesan error di bawah ini.
-          </p>
+          {domMutation ? (
+            <p className="penalis-muted">
+              Halaman ini kemungkinan diubah oleh fitur terjemahan otomatis browser atau ekstensi
+              pihak ketiga. Nonaktifkan terjemahan otomatis untuk penalis.com lalu refresh halaman.
+            </p>
+          ) : (
+            <p className="penalis-muted">
+              Terjadi kesalahan saat menampilkan dashboard. Coba refresh halaman. Jika masalah
+              berlanjut, hubungi Senator Penalis dan sertakan pesan error di bawah ini.
+            </p>
+          )}
           <p className="penalis-fineprint">
             <code>{this.state.error.message}</code>
           </p>
