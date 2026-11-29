@@ -3,7 +3,7 @@ Contributors: penalis
 Tags: writing, dashboard, editorial, publishing, community
 Requires at least: 6.0
 Requires PHP: 8.2
-Stable tag: 2.6.0
+Stable tag: 2.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,10 @@ by MIME type and by inspecting the image header (`getimagesize()`), so SVG and
 renamed executable files are rejected.
 
 == Changelog ==
+
+= 2.6.1 =
+* Fix: Prevent browser auto-translation DOM mutations (e.g. Google Translate in Chrome and mobile in-app browsers) from crashing React reconciliation (`Failed to execute 'removeChild' on 'Node'`) by emitting `<meta name="google" content="notranslate">` on `/dashboard/` and adding `translate="no"` + `notranslate` to all frontend SPA mount containers (`Penalis_Dashboard::render_spa_mount()`).
+* Improvement: Detect external DOM mutation errors (`removeChild` / `insertBefore`) in `AppErrorBoundary` and display an actionable Indonesian recovery hint instructing users to disable browser auto-translate or conflicting extensions before refreshing.
 
 = 2.6.0 =
 * Feature: Redesign **Penalis → Pengaturan** (`Penalis_Settings`, `Penalis_Settings_Panels`, `assets/js/admin-settings.js`, `assets/css/admin.css`) into a 2-column vertical sidebar organized into 7 categories across **Pengaturan Utama** (`Umum & Halaman`, `Akun & Pendaftaran`, `Editorial & Komunitas`, `Tampilan Artikel`, `Email`) and **Sensitif & Sistem** (`Keamanan & Batas`, `Data, Cache & Log`), complete with sensitive-settings warning banners, reset-to-default controls, manual cache purge, and backward-compatible tab aliases (`captcha`, `rate-limit`, `avatar`, `thumbnail`, `views`, `toc`).
@@ -270,62 +274,3 @@ renamed executable files are rejected.
   and **Penulis Penalis**) with externalized admin assets (`assets/css/admin.css`,
   `assets/js/admin-review.js`) and confirmation dialogs for all reviewer and
   account actions.
-
-== Upgrade Notice ==
-
-= 2.6.0 =
-Redesigns Penalis → Pengaturan into a 7-category unified settings console backed by centralized configuration (`Penalis_Config`) covering public pages, branding, email appearance, editorial & #KalimatHariIni rules, article display, account limits, per-form Turnstile/OTP controls, and cache/log retention, and scopes the pending-review admin notice to the WordPress Dashboard and Posts screens. Upgrade is non-destructive: all existing options and legacy settings tab URLs continue to work automatically.
-
-= 2.5.2 =
-Anchors the Published tab in Penalis → Review Karya Tulis to publish date (`date DESC`) with a Diterbitkan date column and hides synthetic Review Cycle #1 badges on pre-plugin articles. Upgrade is non-destructive and requires no manual migration.
-
-= 2.5.1 =
-Fixes writer dashboard article ordering and date labels so routine wp-admin SEO or taxonomy edits on older published articles never bump them to the top or display a confusing "Diubah" label on read-only published works; also upgrades the dashboard runtime to React 19 and ESLint 10. Upgrade is non-destructive and requires no manual migration.
-
-= 2.5.0 =
-Replaces five external plugins natively inside Penalis Platform: Default Featured Image (`Penalis_Default_Thumbnail`), One User Avatar backup protection (`Penalis_Avatar`), Posts Like Dislike (`Penalis_Reactions`), Post Views Counter with full Atlas theme compatibility (`Penalis_Views`), and LuckyWP Table of Contents with Rank Math SEO integration (`Penalis_Toc`). Also adds Total Likes to Profile Share Cards, standardizes Article Share Card dates to `dd/mm/yyyy`, refines the Senja card theme and mobile author stats layout, and upgrades the frontend build toolchain to Vite 8 / Vitest 5 / TipTap 3.35. Upgrade is non-destructive: built-in Views, Reactions, and TOC automatically defer while their external counterparts remain active, and legacy avatar and view counts migrate safely before you deactivate or delete the old plugins.
-
-= 2.4.1 =
-Fixes Share Card modal clipping behind mobile browser toolbars (iOS Safari and Brave) using dynamic viewport heights (`dvh`), safe-area insets, and a compact mobile bottom-sheet layout across all share surfaces.
-
-= 2.4.0 =
-Adds client-side Shareable Social Cards (Instagram Story 9:16 and Feed 1:1 PNGs in three themes with dynamic theme font inheritance) for writer profiles, #KalimatHariIni quotes, and published articles (including an auto-appended single-post share bar and the [penalis_share_article] shortcode), unifies all share triggers under a single Bagikan modal with in-modal link/quote copy, requires a moderation reason with dashboard-only writer notifications when Senators remove #KalimatHariIni quotes, and adds a Senator filter tab plus clickable public author profile links across review screens. Upgrade is non-destructive and requires no manual migration.
-
-= 2.3.0 =
-Adds #KalimatHariIni (24-hour writer sentences on author archives and the auto-created /kalimat-hari-ini/ page, with Senator moderation in Dashboard Senator and Penalis → Kalimat Hari Ini), upgrades the writer Media library with upload, delete, and strict usage protection, moves cropped profile photos to standalone 256x256 JPEG storage (keeping legacy avatars working without migration), and refreshes the Daftar Karya article list with counts and a card layout. Upgrading automatically creates the /kalimat-hari-ini/ page if it does not already exist; visit Settings → Permalinks and save once if needed.
-
-= 2.2.0 =
-Introduces the bundled public author archive template (`/author/<username>/`) with social-style profile cards and native Web Share, enforces a normalized 250-character bio cap (preserving legacy long bios behind a collapsible toggle on public profiles), and adds a Semua Kontributor link to the writer dashboard account menu. If you previously used an Elementor Theme Builder Author Archive template, remove its display condition or set it to Draft so the bundled template takes over cleanly.
-
-= 2.1.0 =
-Adds public Senator Penalis star badges (managed per writer or legacy contributor in **Penalis → Penulis Penalis**), a Senator filter chip and badge legend in the public authors directory, inline Senator badges on posts and author archives, and a visual highlight on the signed-in author's own directory card.
-
-= 2.0.0 =
-Introduces the dual-mode dashboard (Dashboard Penulis and Dashboard Senator) with an in-dashboard review queue and manuscript reader, plus overview analytics, published-article takedown recovery, email delivery logging, configurable rate limits, notification preferences, editor shortcuts, and automatic REST nonce recovery. Staff accounts now always open in Senator mode and cannot open writer views from the dashboard.
-
-= 1.8.0 =
-Consolidates site-wide settings into **Penalis → Pengaturan** (Keamanan, Foto Profil, Email) and adds a dashboard-only CAPTCHA switch that leaves site-wide Turnstile protection intact. The old Pengaturan Email URL redirects automatically.
-
-= 1.7.0 =
-Adds a dashboard notification center with a header bell, filtering, bulk read receipts, and deep links to reviewer feedback, plus shared CSS design tokens and reviewer access to article detail routes.
-
-= 1.6.0 =
-Changes the editor so a single Enter inserts a line break and a double Enter starts a new paragraph.
-
-= 1.5.0 =
-Integrates Cloudflare Turnstile on authentication forms, enforces complete article metadata (thumbnail, category, and tags) on review submission, adds the `Perlu revisi` overview card, and improves the account menu and form hints.
-
-= 1.4.0 =
-Adds Post Views Counter integration across the dashboard and public authors directory, views-based sorting options, and an enhanced OTP verification input UI.
-
-= 1.3.0 =
-Adds the public authors directory shortcode (`[penalis_authors]`), verified active writer badges across public profiles, post author boxes, and the dashboard, and Terms of Service / Privacy Policy links in registration.
-
-= 1.2.0 =
-Requires PHP 8.2+. Adds timezone-aware date formatting, improved user account menu and pagination in the dashboard, and enhanced registration collision handling.
-
-= 1.1.0 =
-Includes security hardening for wp-admin/wp-login access, dashboard performance improvements with editor lazy-loading, and module asset loading fixes.
-
-= 1.0.0 =
-Initial production release. Activation and upgrades are non-destructive.
