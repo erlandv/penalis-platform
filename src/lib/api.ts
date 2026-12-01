@@ -713,6 +713,14 @@ export const quotesApi = {
       retryAuth: true,
     }),
 
+  update: (text: string) =>
+    request<WriterDailyQuoteState>('/quotes/me', {
+      method: 'POST',
+      body: { text },
+      fallbackMessage: '#KalimatHariIni tidak dapat diperbarui.',
+      retryAuth: true,
+    }),
+
   remove: () =>
     request<WriterDailyQuoteState>('/quotes/me', {
       method: 'DELETE',

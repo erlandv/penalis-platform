@@ -3,7 +3,9 @@
  *
  * Active writers may keep one short sentence (up to 200 characters, 3 lines)
  * live for 24 hours on their author archive and on `/kalimat-hari-ini/`. They
- * may delete and republish within 24 hours up to a rolling limit of 3 publishes.
+ * may edit or delete and republish within a rolling 24-hour rate limit enforced
+ * silently in the background; editing preserves the original expiry and feed
+ * position.
  */
 
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
@@ -39,6 +41,7 @@ export function DailyQuotePanel({ account }: { account: Account }) {
   const [loadError, setLoadError] = useState('');
 
   const [draft, setDraft] = useState('');
+  const [editing, setEditing] = useState(false);
   const [fieldError, setFieldError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -86,6 +89,21 @@ export function DailyQuotePanel({ account }: { account: Account }) {
   const isOverLength = charCount > maxLength;
   const isOverLines = lineCount > maxLines;
 
+  const startEdit = () => {
+    if (!state?.quote) {
+      return;
+    }
+    setDraft(state.quote.text);
+    setFieldError('');
+    setEditing(true);
+  };
+
+  const cancelEdit = () => {
+    setEditing(false);
+    setDraft('');
+    setFieldError('');
+  };
+
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (submitting) {
@@ -98,22 +116,39 @@ export function DailyQuotePanel({ account }: { account: Account }) {
       return;
     }
 
+    const isEditingActive = editing && Boolean(state?.quote);
+    if (isEditingActive && state?.quote && normalizedDraft === state.quote.text) {
+      cancelEdit();
+      return;
+    }
+
     setSubmitting(true);
     setFieldError('');
 
     try {
-      const updated = await quotesApi.publish(draft);
+      const updated = isEditingActive
+        ? await quotesApi.update(draft)
+        : await quotesApi.publish(draft);
       setState(updated);
+      setEditing(false);
       setDraft('');
-      showToast('#KalimatHariIni kamu kini tayang selama 24 jam.');
+      showToast(
+        isEditingActive
+          ? '#KalimatHariIni berhasil diperbarui.'
+          : `#KalimatHariIni kamu kini tayang selama ${ttlHours} jam.`,
+      );
     } catch (caught: unknown) {
       if (caught instanceof ApiError) {
         setFieldError(caught.fields.text ?? caught.message);
-        if (caught.status === 409 || caught.status === 429) {
+        if (caught.status === 404 || caught.status === 409 || caught.status === 429) {
           void loadState();
         }
       } else {
-        setFieldError('#KalimatHariIni tidak dapat diterbitkan. Silakan coba lagi.');
+        setFieldError(
+          isEditingActive
+            ? '#KalimatHariIni tidak dapat diperbarui. Silakan coba lagi.'
+            : '#KalimatHariIni tidak dapat diterbitkan. Silakan coba lagi.',
+        );
       }
     } finally {
       setSubmitting(false);
@@ -129,6 +164,8 @@ export function DailyQuotePanel({ account }: { account: Account }) {
     try {
       const updated = await quotesApi.remove();
       setState(updated);
+      setEditing(false);
+      setDraft('');
       setConfirmDelete(false);
       showToast('#KalimatHariIni dihapus.');
     } catch (caught: unknown) {
@@ -143,6 +180,9 @@ export function DailyQuotePanel({ account }: { account: Account }) {
 
   const quota = state?.quota;
   const activeQuote = state?.quote ?? null;
+  const isEditing = editing && activeQuote !== null;
+  const canEdit = state?.canEdit ?? (activeQuote !== null && (quota ? quota.remaining > 0 : true));
+  const isUnchangedEdit = isEditing && normalizedDraft === activeQuote.text;
 
   return (
     <div id="kalimat-hari-ini" ref={sectionRef}>
@@ -152,16 +192,6 @@ export function DailyQuotePanel({ account }: { account: Account }) {
           <>
             <div className="penalis-daily-quote-panel__title-group">
               <h3>#KalimatHariIni</h3>
-              {quota ? (
-                <StatusBadge
-                  status={activeQuote ? 'active' : quota.remaining > 0 ? 'draft' : 'pending_review'}
-                  label={
-                    activeQuote
-                      ? 'Sedang tayang'
-                      : `Kuota ${quota.remaining}/${quota.limit}`
-                  }
-                />
-              ) : null}
             </div>
             {publicUrl ? (
               <a
@@ -181,7 +211,7 @@ export function DailyQuotePanel({ account }: { account: Account }) {
           <Spinner label="Memuat #KalimatHariIni…" />
         ) : loadError ? (
           <ErrorBanner message={loadError} onRetry={() => void loadState()} />
-        ) : activeQuote ? (
+        ) : activeQuote && !isEditing ? (
           <div className="penalis-daily-quote-active">
             <div className="penalis-daily-quote-note">
               <div className="penalis-daily-quote-note__head">
@@ -206,16 +236,10 @@ export function DailyQuotePanel({ account }: { account: Account }) {
                 </div>
               </div>
               <p className="penalis-daily-quote-note__text">{activeQuote.text}</p>
-              <span className="penalis-daily-quote-hashtag">#KalimatHariIni</span>
-            </div>
-
-            <div className="penalis-daily-quote-active__meta">
-              <span className="penalis-muted">Tayang di profilmu dan halaman publik selama 24 jam.</span>
-              {quota ? (
-                <span className="penalis-daily-quote-panel__quota-note">
-                  Sisa kuota 24 jam: {quota.remaining} dari {quota.limit}
-                </span>
-              ) : null}
+              <div className="penalis-daily-quote-note__foot">
+                <span className="penalis-daily-quote-hashtag">#KalimatHariIni</span>
+                <StatusBadge status="active" label="Sedang tayang" />
+              </div>
             </div>
 
             <div className="penalis-daily-quote-active__actions">
@@ -229,6 +253,15 @@ export function DailyQuotePanel({ account }: { account: Account }) {
               </button>
               <button
                 type="button"
+                className="penalis-button penalis-button--ghost"
+                onClick={startEdit}
+                disabled={!canEdit}
+              >
+                <Icon name="edit" />
+                <span>Edit kalimat</span>
+              </button>
+              <button
+                type="button"
                 className="penalis-button penalis-button--danger"
                 onClick={() => setConfirmDelete(true)}
               >
@@ -236,19 +269,30 @@ export function DailyQuotePanel({ account }: { account: Account }) {
                 <span>Hapus kalimat</span>
               </button>
             </div>
+
+            {!canEdit && quota && quota.remaining <= 0 ? (
+              <p className="penalis-fineprint">
+                Batas perubahan dalam {ttlHours} jam tercapai.
+                {quota.resetAt > 0
+                  ? ` Kalimat dapat diubah kembali pada ${formatDateTime(quota.resetAt)}.`
+                  : ''}
+              </p>
+            ) : null}
           </div>
-        ) : quota && quota.remaining <= 0 ? (
+        ) : !activeQuote && quota && quota.remaining <= 0 ? (
           <Notice tone="warning">
-            Kamu sudah menggunakan seluruh kuota {quota.limit} kali menerbitkan #KalimatHariIni dalam 24
-            jam terakhir.
+            Batas menerbitkan atau mengubah #KalimatHariIni dalam {ttlHours} jam terakhir sudah
+            tercapai.
             {quota.resetAt > 0
-              ? ` Kuota berikutnya tersedia pada ${formatDateTime(quota.resetAt)}.`
+              ? ` Kamu dapat menerbitkan kembali pada ${formatDateTime(quota.resetAt)}.`
               : ''}
           </Notice>
         ) : (
           <form className="penalis-daily-quote-form" onSubmit={(event) => void handleSubmit(event)} noValidate>
             <div className="penalis-field">
-              <label htmlFor={inputId}>Bagikan satu kalimat hari ini</label>
+              <label htmlFor={inputId}>
+                {isEditing ? 'Edit kalimat kamu' : 'Apa kalimat kamu hari ini?'}
+              </label>
               <textarea
                 id={inputId}
                 rows={3}
@@ -267,8 +311,9 @@ export function DailyQuotePanel({ account }: { account: Account }) {
 
               <div className="penalis-daily-quote-form__bar">
                 <p id={hintId} className="penalis-fineprint">
-                  Tayang selama {ttlHours} jam di profilmu dan halaman #KalimatHariIni. Maksimal {maxLength}{' '}
-                  karakter ({maxLines} baris), hingga {quota?.limit ?? cfg?.quoteDailyLimit ?? 3} kali dalam {ttlHours} jam.
+                  {isEditing
+                    ? `Edit kalimat tidak memperbarui waktu tayang ${ttlHours} jam.`
+                    : `Kalimat akan tayang selama ${ttlHours} jam di profil kamu dan halaman #KalimatHariIni.`}
                 </p>
                 <span
                   className={`penalis-daily-quote-form__counter${isOverLength || isOverLines ? ' is-over' : ''}`}
@@ -304,7 +349,10 @@ export function DailyQuotePanel({ account }: { account: Account }) {
                       <span>{account.displayName}</span>
                       <VerifiedWriterBadge account={account} size={14} />
                     </span>
-                    <span className="penalis-daily-quote-note__submeta">@{account.username} · Preview</span>
+                    <span className="penalis-daily-quote-note__submeta">
+                      @{account.username} ·{' '}
+                      {isEditing ? formatQuoteRemainingTime(activeQuote.expiresAt) : 'Preview'}
+                    </span>
                   </div>
                 </div>
                 <p className="penalis-daily-quote-note__text">{normalizedDraft}</p>
@@ -313,12 +361,34 @@ export function DailyQuotePanel({ account }: { account: Account }) {
             ) : null}
 
             <div className="penalis-daily-quote-form__actions">
+              {isEditing ? (
+                <button
+                  type="button"
+                  className="penalis-button penalis-button--ghost"
+                  onClick={cancelEdit}
+                  disabled={submitting}
+                >
+                  Batal
+                </button>
+              ) : null}
               <button
                 type="submit"
                 className="penalis-button penalis-button--primary"
-                disabled={submitting || normalizedDraft === '' || isOverLength || isOverLines}
+                disabled={
+                  submitting ||
+                  normalizedDraft === '' ||
+                  isUnchangedEdit ||
+                  isOverLength ||
+                  isOverLines
+                }
               >
-                {submitting ? 'Menerbitkan…' : 'Terbitkan #KalimatHariIni'}
+                {submitting
+                  ? isEditing
+                    ? 'Menyimpan…'
+                    : 'Menerbitkan…'
+                  : isEditing
+                    ? 'Simpan perubahan'
+                    : 'Terbitkan #KalimatHariIni'}
               </button>
             </div>
           </form>
@@ -330,10 +400,15 @@ export function DailyQuotePanel({ account }: { account: Account }) {
           title="Hapus #KalimatHariIni?"
           description={
             <p>
-              Kalimat ini akan langsung hilang dari halaman profilmu dan halaman publik #KalimatHariIni.
-              {quota && quota.remaining > 0
-                ? ` Kamu masih memiliki sisa ${quota.remaining} kuota untuk membuat kalimat baru dalam 24 jam.`
-                : ' Kuota 3 kali penerbitan dalam 24 jam sudah terpakai; menghapus kalimat ini tidak mengembalikan kuota.'}
+              Kalimat ini akan langsung hilang dari halaman profilmu dan halaman publik
+              #KalimatHariIni.
+              {quota && quota.remaining <= 0
+                ? ` Batas perubahan dalam ${ttlHours} jam sudah tercapai; jika dihapus, kamu baru dapat menerbitkan lagi${
+                    quota.resetAt > 0
+                      ? ` pada ${formatDateTime(quota.resetAt)}`
+                      : ' setelah batas diperbarui'
+                  }.`
+                : ''}
             </p>
           }
           confirmLabel="Ya, hapus kalimat"

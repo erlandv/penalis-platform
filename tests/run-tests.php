@@ -6383,6 +6383,41 @@ $penalis_feed_search = Penalis_Daily_Quotes::query_quotes( array( 'search' => 's
 penalis_same( 1, $penalis_feed_search['total'], 'Search matches quote content.' );
 penalis_same( 502, $penalis_feed_search['items'][0]['authorId'], 'Search returns the matching author.' );
 
+// Editing an active quote preserves createdAt/expiresAt, does not bump feed position, and shares the 24h rate limit.
+$penalis_edit_now = $penalis_q_now + 86700;
+$penalis_q_edit_1 = Penalis_Daily_Quotes::update( 501, 'Kalimat esok hari (revisi 1)', $penalis_edit_now );
+penalis_assert( is_array( $penalis_q_edit_1 ), 'Active writer can edit their active #KalimatHariIni.' );
+penalis_same( 'Kalimat esok hari (revisi 1)', $penalis_q_edit_1['quote']['text'], 'Edited quote text is updated.' );
+penalis_same( $penalis_q_now + 86401, $penalis_q_edit_1['quote']['createdAt'], 'Editing preserves original createdAt timestamp.' );
+penalis_same( $penalis_q_now + 86401 + 86400, $penalis_q_edit_1['quote']['expiresAt'], 'Editing does not reset 24-hour expiresAt timer.' );
+penalis_same( 1, $penalis_q_edit_1['quota']['remaining'], 'Editing consumes one slot from the rolling 24-hour limit.' );
+penalis_same( true, $penalis_q_edit_1['canEdit'], 'canEdit stays true while rolling quota remains.' );
+
+// Editing with identical normalized text is a no-op and does not burn quota.
+$penalis_q_edit_noop = Penalis_Daily_Quotes::update( 501, '  Kalimat esok hari (revisi 1)  ', $penalis_edit_now + 5 );
+penalis_assert( is_array( $penalis_q_edit_noop ), 'Unchanged edit succeeds as a no-op.' );
+penalis_same( 1, $penalis_q_edit_noop['quota']['remaining'], 'Unchanged edit does not consume rolling 24-hour quota.' );
+
+// Editing does not bump writer 501 above writer 502 in the newest feed.
+$penalis_feed_after_edit = Penalis_Daily_Quotes::query_quotes( array( 'sort' => 'newest' ), $penalis_edit_now + 10 );
+penalis_same( 502, $penalis_feed_after_edit['items'][0]['authorId'], 'Editing an older quote does not bump it above newer quotes in the public feed.' );
+penalis_same( 'Kalimat esok hari (revisi 1)', $penalis_feed_after_edit['items'][1]['text'], 'Public feed serves the edited text immediately after cache invalidation.' );
+
+// Consuming the final rolling slot via edit blocks further edits until reset.
+$penalis_q_edit_2 = Penalis_Daily_Quotes::update( 501, 'Kalimat esok hari (revisi 2)', $penalis_edit_now + 20 );
+penalis_assert( is_array( $penalis_q_edit_2 ), 'Second edit succeeds while quota remains.' );
+penalis_same( 0, $penalis_q_edit_2['quota']['remaining'], 'Second edit exhausts the rolling 24-hour limit.' );
+penalis_same( false, $penalis_q_edit_2['canEdit'], 'canEdit becomes false once rolling 24-hour limit is exhausted.' );
+
+$penalis_q_edit_blocked = Penalis_Daily_Quotes::update( 501, 'Kalimat esok hari (revisi 3)', $penalis_edit_now + 30 );
+penalis_assert( is_wp_error( $penalis_q_edit_blocked ), 'Edit beyond the 24-hour limit is blocked.' );
+penalis_same( 'penalis_quote_limit_reached', $penalis_q_edit_blocked->get_error_code(), 'Blocked edit returns penalis_quote_limit_reached.' );
+
+// Editing when no active quote exists returns 404.
+$penalis_q_edit_missing = Penalis_Daily_Quotes::update( 502, 'Tidak ada yang aktif', $penalis_q_now + 86500 + 86400 );
+penalis_assert( is_wp_error( $penalis_q_edit_missing ), 'Editing an expired quote returns an error.' );
+penalis_same( 'penalis_quote_not_found', $penalis_q_edit_missing->get_error_code(), 'Editing without an active quote returns penalis_quote_not_found.' );
+
 // Expiry hides both quotes automatically once 24 hours elapse.
 $penalis_feed_expired = Penalis_Daily_Quotes::query_quotes( array(), $penalis_q_now + 86500 + 86400 );
 penalis_same( 0, $penalis_feed_expired['total'], 'Expired quotes disappear automatically after 24 hours.' );

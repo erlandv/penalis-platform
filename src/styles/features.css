@@ -662,6 +662,8 @@
   font-size: 0.84rem;
   padding: 0.38rem 0.7rem;
   min-height: 0;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .penalis-dashboard-root .penalis-daily-quote-panel__link svg {
@@ -764,6 +766,14 @@
   overflow-wrap: anywhere;
 }
 
+.penalis-daily-quote-note__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
 .penalis-daily-quote-hashtag {
   display: inline-block;
   font-size: 0.86rem;
@@ -774,27 +784,15 @@
 
 .penalis-daily-quote-form__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 0.55rem;
 }
 
 .penalis-daily-quote-active {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-}
-
-.penalis-daily-quote-active__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem 1rem;
-  font-size: 0.83rem;
-}
-
-.penalis-daily-quote-panel__quota-note {
-  color: var(--penalis-muted);
-  font-weight: 500;
 }
 
 .penalis-daily-quote-active__actions {

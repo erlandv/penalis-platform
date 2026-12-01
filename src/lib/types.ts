@@ -432,6 +432,7 @@ export interface WriterDailyQuoteState {
   maxLines: number;
   ttlSeconds: number;
   canPublish: boolean;
+  canEdit?: boolean;
   publicUrl: string;
 }
 

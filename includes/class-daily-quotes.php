@@ -269,6 +269,7 @@ final class Penalis_Daily_Quotes {
 			'maxLines'   => (int) $editorial['quote_max_lines'],
 			'ttlSeconds' => $ttl,
 			'canPublish' => $enabled && null === $active && $quota['remaining'] > 0,
+			'canEdit'    => $enabled && null !== $active && $quota['remaining'] > 0,
 			'publicUrl'  => esc_url_raw( self::page_url() ),
 		);
 	}
@@ -367,6 +368,121 @@ final class Penalis_Daily_Quotes {
 
 				update_user_meta( $user_id, self::META_QUOTE, $record );
 				update_user_meta( $user_id, self::META_EXPIRES, $expires_at );
+				update_user_meta( $user_id, self::META_PUBLISH_LOG, $timestamps );
+
+				self::invalidate_cache();
+
+				return self::get_writer_state( $user_id, $now );
+			},
+			static function () {
+				return new WP_Error(
+					'penalis_quote_busy',
+					'Permintaan sedang diproses. Silakan coba beberapa saat lagi.',
+					array( 'status' => 409 )
+				);
+			}
+		);
+	}
+
+	/**
+	 * Edit the currently active #KalimatHariIni for an active writer.
+	 *
+	 * Preserves the original `created_at` and `expires_at` timestamps so editing
+	 * neither extends the 24-hour visibility window nor bumps the quote to the
+	 * top of `/kalimat-hari-ini/`. Counts against the same rolling 24-hour rate
+	 * limit unless the normalized text is unchanged.
+	 *
+	 * @param int      $user_id  User ID.
+	 * @param string   $raw_text Updated quote text submitted by the writer.
+	 * @param int|null $now      Optional current Unix timestamp.
+	 * @return array<string,mixed>|WP_Error Updated writer state or WP_Error.
+	 */
+	public static function update( $user_id, $raw_text, $now = null ) {
+		$user_id   = (int) $user_id;
+		$now       = null === $now ? time() : (int) $now;
+		$editorial = Penalis_Config::editorial();
+
+		if ( empty( $editorial['quote_enabled'] ) ) {
+			return new WP_Error(
+				'penalis_quote_disabled',
+				'Fitur #KalimatHariIni sedang dinonaktifkan oleh administrator.',
+				array( 'status' => 403 )
+			);
+		}
+
+		if ( $user_id <= 0 || ! Penalis_Account_Status::can_write( $user_id ) ) {
+			return new WP_Error(
+				'penalis_account_inactive',
+				'Hanya penulis aktif yang dapat mengubah #KalimatHariIni.',
+				array( 'status' => 403 )
+			);
+		}
+
+		$validation_error = Penalis_Policy::validate_daily_quote(
+			$raw_text,
+			(int) $editorial['quote_max_length'],
+			(int) $editorial['quote_max_lines']
+		);
+		if ( '' !== $validation_error ) {
+			return new WP_Error(
+				'penalis_validation_error',
+				$validation_error,
+				array(
+					'status' => 422,
+					'fields' => array( 'text' => $validation_error ),
+				)
+			);
+		}
+
+		$normalized = Penalis_Policy::normalize_daily_quote( $raw_text );
+		$lock_key   = 'penalis_daily_quote_' . $user_id;
+		$ttl        = Penalis_Config::quote_ttl_seconds();
+		$limit      = (int) $editorial['quote_daily_limit'];
+
+		return Penalis_Account_Status::with_advisory_lock(
+			$lock_key,
+			5,
+			static function () use ( $user_id, $normalized, $now, $ttl, $limit ) {
+				$active = self::get_active_for_user( $user_id, $now );
+				if ( null === $active ) {
+					return new WP_Error(
+						'penalis_quote_not_found',
+						'Tidak ada #KalimatHariIni yang sedang tayang untuk diubah.',
+						array( 'status' => 404 )
+					);
+				}
+
+				if ( $active['text'] === $normalized ) {
+					return self::get_writer_state( $user_id, $now );
+				}
+
+				$log   = get_user_meta( $user_id, self::META_PUBLISH_LOG, true );
+				$quota = Penalis_Policy::daily_quote_rate_state( $log, $now, $limit, $ttl );
+
+				if ( $quota['remaining'] <= 0 ) {
+					return new WP_Error(
+						'penalis_quote_limit_reached',
+						sprintf(
+							'Kamu sudah mencapai batas %d kali menerbitkan atau mengubah #KalimatHariIni dalam 24 jam. Coba lagi nanti.',
+							$limit
+						),
+						array(
+							'status'  => 429,
+							'resetAt' => $quota['reset_at'],
+						)
+					);
+				}
+
+				$record = array(
+					'text'       => $normalized,
+					'created_at' => (int) $active['createdAt'],
+					'expires_at' => (int) $active['expiresAt'],
+				);
+
+				$timestamps   = $quota['timestamps'];
+				$timestamps[] = $now;
+
+				update_user_meta( $user_id, self::META_QUOTE, $record );
 				update_user_meta( $user_id, self::META_PUBLISH_LOG, $timestamps );
 
 				self::invalidate_cache();

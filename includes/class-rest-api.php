@@ -590,6 +590,17 @@ final class Penalis_Rest_Api {
 					'permission_callback' => array( __CLASS__, 'require_active_writer' ),
 				),
 				array(
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => array( __CLASS__, 'handle_update_my_quote' ),
+					'permission_callback' => array( __CLASS__, 'require_active_writer' ),
+					'args'                => array(
+						'text' => array(
+							'type'     => 'string',
+							'required' => true,
+						),
+					),
+				),
+				array(
 					'methods'             => WP_REST_Server::DELETABLE,
 					'callback'            => array( __CLASS__, 'handle_delete_my_quote' ),
 					'permission_callback' => array( __CLASS__, 'require_active_writer' ),
@@ -2420,6 +2431,25 @@ final class Penalis_Rest_Api {
 		}
 
 		return new WP_REST_Response( $result, 201 );
+	}
+
+	/**
+	 * Edit the signed-in active writer's currently active #KalimatHariIni.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function handle_update_my_quote( $request ) {
+		$result = Penalis_Daily_Quotes::update(
+			get_current_user_id(),
+			(string) $request->get_param( 'text' )
+		);
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return rest_ensure_response( $result );
 	}
 
 	/**

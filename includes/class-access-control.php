@@ -575,7 +575,7 @@ final class Penalis_Access_Control {
 				! $allowed &&
 				(
 					( 'POST' === $method && '/penalis/v1/quotes' === $route ) ||
-					( 'DELETE' === $method && '/penalis/v1/quotes/me' === $route )
+					( in_array( $method, array( 'POST', 'PUT', 'PATCH', 'DELETE' ), true ) && '/penalis/v1/quotes/me' === $route )
 				)
 			) {
 				$allowed = true;
