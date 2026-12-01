@@ -8,6 +8,7 @@ import {
   formatCardUrlLabel,
   getFormatSpec,
   getThemeSpec,
+  pickArticleQuoteFontSize,
   pickArticleTitleFontSize,
   pickQuoteFontSize,
   resolveThemeFontFamily,
@@ -99,6 +100,15 @@ describe('shareCard pure helpers', () => {
     expect(shortStory).toBeGreaterThan(shortFeed);
   });
 
+  it('scales reader-highlighted article quote typography based on length and format', () => {
+    const shortStory = pickArticleQuoteFontSize('Kita pulang membawa hujan di saku.', 'story');
+    const longStory = pickArticleQuoteFontSize('a '.repeat(140).trim(), 'story');
+    const shortFeed = pickArticleQuoteFontSize('Kita pulang membawa hujan di saku.', 'feed');
+
+    expect(shortStory).toBeGreaterThan(longStory);
+    expect(shortStory).toBeGreaterThan(shortFeed);
+  });
+
   it('wraps text across lines, respects explicit line breaks, and clamps with ellipsis', () => {
     const measure = (text: string) => text.length * 10;
 
@@ -167,6 +177,20 @@ describe('shareCard pure helpers', () => {
         'story',
       ),
     ).toBe('penalis-karya-wayang-topeng-catatan-senja-story.png');
+
+    expect(
+      buildShareCardFilename(
+        {
+          kind: 'article_quote',
+          quote: 'Malam tidak pernah benar-benar sunyi.',
+          title: 'Wayang Topeng: Catatan Senja!',
+          articleUrl: 'https://penalis.com/wayang-topeng/',
+          displayName: 'Vitri Fauziah',
+          username: 'vitrifauziah',
+        },
+        'feed',
+      ),
+    ).toBe('penalis-kutipan-wayang-topeng-catatan-senja-feed.png');
   });
 
   it('builds copy-to-clipboard metadata for profile, quote, and article share modals', () => {
@@ -210,6 +234,21 @@ describe('shareCard pure helpers', () => {
       label: 'Salin tautan karya',
       copiedLabel: 'Tautan karya disalin!',
       text: 'https://penalis.com/wayang-topeng/',
+    });
+
+    expect(
+      buildShareCopyContent({
+        kind: 'article_quote',
+        quote: 'Malam tidak pernah benar-benar sunyi.',
+        title: 'Wayang Topeng',
+        articleUrl: 'https://penalis.com/wayang-topeng/',
+        displayName: 'Vitri Fauziah',
+        username: 'vitrifauziah',
+      }),
+    ).toEqual({
+      label: 'Salin kutipan',
+      copiedLabel: 'Kutipan disalin!',
+      text: '"Malam tidak pernah benar-benar sunyi."\n— Vitri Fauziah, dari "Wayang Topeng"\nhttps://penalis.com/wayang-topeng/',
     });
   });
 });

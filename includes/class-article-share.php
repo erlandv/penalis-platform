@@ -48,6 +48,13 @@ final class Penalis_Article_Share {
 	private static $bar_rendered = array();
 
 	/**
+	 * Post IDs whose selection-quote content boundaries have already been printed.
+	 *
+	 * @var array<int,bool>
+	 */
+	private static $boundaries_rendered = array();
+
+	/**
 	 * Whether share-card assets have already been localized for this request.
 	 *
 	 * @var bool
@@ -61,8 +68,10 @@ final class Penalis_Article_Share {
 	 */
 	public static function init() {
 		add_shortcode( self::SHORTCODE, array( __CLASS__, 'render_shortcode' ) );
-		// Run late on `the_content` (after reaction/like plugins such as PLD at 200)
-		// for generic themes, and prefer the Atlas theme's post-tags hook when active.
+		// Run late on `the_content` (after TOC at 25 and reaction plugins at 200)
+		// to bracket the article body for reader text-selection quoting, then
+		// append the auto share bar for generic themes (Atlas uses its own hook).
+		add_filter( 'the_content', array( __CLASS__, 'mark_selection_quote_boundaries' ), 998 );
 		add_filter( 'the_content', array( __CLASS__, 'append_single_post_bar' ), 999 );
 		add_action( 'th90_article_elements_below', array( __CLASS__, 'render_below_article_hook' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'maybe_enqueue_assets' ) );
@@ -75,10 +84,30 @@ final class Penalis_Article_Share {
 	 * @return void
 	 */
 	public static function reset_state() {
-		self::$shortcode_rendered = array();
-		self::$payload_rendered   = array();
-		self::$bar_rendered       = array();
-		self::$assets_enqueued    = false;
+		self::$shortcode_rendered  = array();
+		self::$payload_rendered    = array();
+		self::$bar_rendered        = array();
+		self::$boundaries_rendered = array();
+		self::$assets_enqueued     = false;
+	}
+
+	/**
+	 * Whether reader text-selection quote sharing is enabled for a given post.
+	 *
+	 * @param WP_Post|null $post Optional post object.
+	 * @return bool
+	 */
+	public static function is_selection_quote_enabled( $post = null ) {
+		$display = Penalis_Config::article_display();
+		$default = ! empty( $display['enable_selection_quote_share'] );
+
+		/**
+		 * Filter whether reader text-selection quote sharing is enabled on a single post.
+		 *
+		 * @param bool         $enabled Default from Penalis_Config::article_display().
+		 * @param WP_Post|null $post    Current post, if available.
+		 */
+		return (bool) apply_filters( 'penalis_enable_selection_quote_share', $default, $post );
 	}
 
 	/**
@@ -224,14 +253,20 @@ final class Penalis_Article_Share {
 			return;
 		}
 
-		$brand = Penalis_Dashboard::brand_assets();
+		$brand        = Penalis_Dashboard::brand_assets();
+		$current_post = is_singular( 'post' ) ? get_post() : null;
+		$selection_on = $current_post instanceof WP_Post
+			&& 'post' === $current_post->post_type
+			&& 'publish' === $current_post->post_status
+			&& self::is_selection_quote_enabled( $current_post );
 
 		wp_localize_script(
 			self::SCRIPT_HANDLE,
 			'penalisArticleShare',
 			array(
-				'brandLogoUrl' => $brand['logoUrl'],
-				'brandIconUrl' => $brand['iconUrl'],
+				'brandLogoUrl'          => $brand['logoUrl'],
+				'brandIconUrl'          => $brand['iconUrl'],
+				'selectionQuoteEnabled' => $selection_on,
 			)
 		);
 	}
@@ -291,6 +326,47 @@ final class Penalis_Article_Share {
 			esc_html( $label ),
 			self::render_embedded_payload( $post )
 		);
+	}
+
+	/**
+	 * Bracket published single-post `the_content` with lightweight hidden boundary
+	 * markers so the client-side selection-share controller only reacts to text
+	 * highlighted inside the article body (never headers, nav, comments, or TOC).
+	 *
+	 * Uses start/end empty hidden spans instead of a wrapper `<div>` so theme
+	 * direct-child selectors (such as `.entry-content > p:first-of-type`) keep
+	 * matching unchanged.
+	 *
+	 * @param string $content Post HTML content.
+	 * @return string
+	 */
+	public static function mark_selection_quote_boundaries( $content ) {
+		if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() || is_feed() ) {
+			return $content;
+		}
+
+		$post = get_post();
+		if ( ! $post instanceof WP_Post || 'post' !== $post->post_type || 'publish' !== $post->post_status ) {
+			return $content;
+		}
+
+		$post_id = (int) $post->ID;
+		if ( $post_id <= 0 || isset( self::$boundaries_rendered[ $post_id ] ) ) {
+			return $content;
+		}
+
+		if ( ! self::is_selection_quote_enabled( $post ) ) {
+			return $content;
+		}
+
+		self::$boundaries_rendered[ $post_id ] = true;
+		self::enqueue_assets();
+
+		$start   = sprintf( '<span class="penalis-quote-boundary" data-penalis-quote-start="%d" aria-hidden="true" hidden></span>', $post_id );
+		$end     = sprintf( '<span class="penalis-quote-boundary" data-penalis-quote-end="%d" aria-hidden="true" hidden></span>', $post_id );
+		$payload = self::render_embedded_payload( $post );
+
+		return $start . $content . $end . $payload;
 	}
 
 	/**

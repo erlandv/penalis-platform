@@ -6647,6 +6647,28 @@ Penalis_Article_Share::render_below_article_hook();
 $penalis_below_html = ob_get_clean();
 penalis_assert( false !== strpos( $penalis_below_html, 'penalis-article-share-bar' ), 'render_below_article_hook() renders share bar below content/tags on Atlas.' );
 
+// Reader text-selection quote boundaries bracket single-post content once and embed JSON payload idempotently.
+Penalis_Article_Share::reset_state();
+$penalis_bounded_html = Penalis_Article_Share::mark_selection_quote_boundaries( '<p>Isi puisi yang indah sekali</p>' );
+penalis_assert( false !== strpos( $penalis_bounded_html, 'data-penalis-quote-start="710"' ), 'mark_selection_quote_boundaries() prepends start boundary marker on published single posts.' );
+penalis_assert( false !== strpos( $penalis_bounded_html, 'data-penalis-quote-end="710"' ), 'mark_selection_quote_boundaries() appends end boundary marker on published single posts.' );
+penalis_assert( false !== strpos( $penalis_bounded_html, 'data-penalis-article-card="710"' ), 'mark_selection_quote_boundaries() embeds article JSON payload for selection-share cards.' );
+penalis_same(
+	'<p>Ulangi</p>',
+	Penalis_Article_Share::mark_selection_quote_boundaries( '<p>Ulangi</p>' ),
+	'mark_selection_quote_boundaries() does not mark the same post twice.'
+);
+
+// Disabling selection quote share via config omits boundary markers cleanly.
+Penalis_Article_Share::reset_state();
+update_option( Penalis_Config::OPTION_ARTICLE_DISPLAY, array( 'enable_selection_quote_share' => false ), false );
+penalis_same(
+	'<p>Tanpa marker</p>',
+	Penalis_Article_Share::mark_selection_quote_boundaries( '<p>Tanpa marker</p>' ),
+	'mark_selection_quote_boundaries() returns content untouched when selection quote sharing is disabled.'
+);
+delete_option( Penalis_Config::OPTION_ARTICLE_DISPLAY );
+
 unset(
 	$GLOBALS['penalis_test_is_singular'],
 	$GLOBALS['penalis_test_in_the_loop'],
@@ -7451,15 +7473,18 @@ penalis_editorial_writer( 10 );
 $disabled_quote_res = Penalis_Daily_Quotes::publish( 10, 'Halo dunia.' );
 penalis_assert( is_wp_error( $disabled_quote_res ) && 'penalis_quote_disabled' === $disabled_quote_res->get_error_code(), 'Publishing #KalimatHariIni is blocked when quote_enabled is false.' );
 
-// 4. Article display (Share bar & Reactions modes).
+// 4. Article display (Share bar, Selection Quote Share & Reactions modes).
 $cfg_display = Penalis_Config::sanitize_article_display(
 	array(
-		'auto_append_share_bar' => true,
-		'share_bar_title'       => 'Apresiasi Karya Ini',
-		'reactions_mode'        => 'like_only',
-		'reactions_cookie_days' => 9999,
+		'auto_append_share_bar'        => true,
+		'enable_selection_quote_share' => false,
+		'share_bar_title'              => 'Apresiasi Karya Ini',
+		'reactions_mode'               => 'like_only',
+		'reactions_cookie_days'        => 9999,
 	)
 );
+penalis_same( false, $cfg_display['enable_selection_quote_share'], 'Selection quote share toggle sanitizes boolean overrides.' );
+penalis_same( true, Penalis_Config::article_display_defaults()['enable_selection_quote_share'], 'Selection quote share defaults to enabled.' );
 penalis_same( 'like_only', $cfg_display['reactions_mode'], 'Reactions mode accepts like_only.' );
 penalis_same( 365, $cfg_display['reactions_cookie_days'], 'Reactions cookie days is clamped to 365.' );
 update_option( Penalis_Config::OPTION_ARTICLE_DISPLAY, $cfg_display, false );

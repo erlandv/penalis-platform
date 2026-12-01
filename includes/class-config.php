@@ -405,11 +405,12 @@ final class Penalis_Config {
 	 */
 	public static function article_display_defaults() {
 		return array(
-			'auto_append_share_bar' => true,
-			'share_bar_title'       => self::DEFAULT_SHARE_BAR_TITLE,
-			'share_bar_description' => self::DEFAULT_SHARE_BAR_DESC,
-			'reactions_mode'        => 'both',
-			'reactions_cookie_days' => 365,
+			'auto_append_share_bar'        => true,
+			'enable_selection_quote_share' => true,
+			'share_bar_title'              => self::DEFAULT_SHARE_BAR_TITLE,
+			'share_bar_description'        => self::DEFAULT_SHARE_BAR_DESC,
+			'reactions_mode'               => 'both',
+			'reactions_cookie_days'        => 365,
 		);
 	}
 
@@ -441,11 +442,12 @@ final class Penalis_Config {
 		}
 
 		return array(
-			'auto_append_share_bar' => array_key_exists( 'auto_append_share_bar', $raw ) ? (bool) $raw['auto_append_share_bar'] : $defaults['auto_append_share_bar'],
-			'share_bar_title'       => $title,
-			'share_bar_description' => $desc,
-			'reactions_mode'        => $mode,
-			'reactions_cookie_days' => self::clamp_int( $raw['reactions_cookie_days'] ?? $defaults['reactions_cookie_days'], 1, 365, $defaults['reactions_cookie_days'] ),
+			'auto_append_share_bar'        => array_key_exists( 'auto_append_share_bar', $raw ) ? (bool) $raw['auto_append_share_bar'] : $defaults['auto_append_share_bar'],
+			'enable_selection_quote_share' => array_key_exists( 'enable_selection_quote_share', $raw ) ? (bool) $raw['enable_selection_quote_share'] : $defaults['enable_selection_quote_share'],
+			'share_bar_title'              => $title,
+			'share_bar_description'        => $desc,
+			'reactions_mode'               => $mode,
+			'reactions_cookie_days'        => self::clamp_int( $raw['reactions_cookie_days'] ?? $defaults['reactions_cookie_days'], 1, 365, $defaults['reactions_cookie_days'] ),
 		);
 	}
 

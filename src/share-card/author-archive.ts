@@ -24,10 +24,12 @@ import {
   type ShareCardPayload,
   type ShareCardTheme,
 } from '../lib/shareCard';
+import { mountSelectionQuoteShare } from './selectionShare';
 
 interface ShareCardBootConfig {
   brandLogoUrl?: string;
   brandIconUrl?: string;
+  selectionQuoteEnabled?: boolean;
   profile?: Omit<ProfileShareCardPayload, 'kind'> | null;
   quote?: Omit<QuoteShareCardPayload, 'kind'> | null;
   articles?: Record<string, Omit<ArticleShareCardPayload, 'kind'>>;
@@ -243,15 +245,19 @@ function mountAuthorArchiveCardModal(): void {
       const shareTitle =
         currentPayload.kind === 'quote'
           ? `#KalimatHariIni — ${currentPayload.displayName}`
-          : currentPayload.kind === 'article'
-            ? `${currentPayload.title} — ${currentPayload.displayName}`
-            : `${currentPayload.displayName} di Penalis`;
+          : currentPayload.kind === 'article_quote'
+            ? `Kutipan "${currentPayload.title}" — ${currentPayload.displayName}`
+            : currentPayload.kind === 'article'
+              ? `${currentPayload.title} — ${currentPayload.displayName}`
+              : `${currentPayload.displayName} di Penalis`;
       const shareText =
         currentPayload.kind === 'quote'
           ? `"${currentPayload.text}" — ${currentPayload.displayName} (#KalimatHariIni di Penalis)`
-          : currentPayload.kind === 'article'
-            ? `Baca "${currentPayload.title}" oleh ${currentPayload.displayName} di Penalis: ${currentPayload.articleUrl}`
-            : `Lihat profil dan karya tulis ${currentPayload.displayName} di Penalis.`;
+          : currentPayload.kind === 'article_quote'
+            ? `"${currentPayload.quote}" — ${currentPayload.displayName}, dari "${currentPayload.title}" di Penalis: ${currentPayload.articleUrl}`
+            : currentPayload.kind === 'article'
+              ? `Baca "${currentPayload.title}" oleh ${currentPayload.displayName} di Penalis: ${currentPayload.articleUrl}`
+              : `Lihat profil dan karya tulis ${currentPayload.displayName} di Penalis.`;
 
       const outcome = await shareCardImage(blob, filename, shareTitle, shareText);
       if (outcome === 'unsupported') {
@@ -577,6 +583,38 @@ function mountAuthorArchiveCardModal(): void {
     mountRoot.appendChild(overlay);
   }
 
+  function openPayload(payload: ShareCardPayload, trigger: HTMLElement | null): void {
+    ensureModal();
+    if (!overlay || !titleEl) {
+      return;
+    }
+
+    currentPayload = payload;
+    lastTrigger = trigger;
+    titleEl.textContent =
+      payload.kind === 'quote'
+        ? 'Bagikan #KalimatHariIni'
+        : payload.kind === 'article_quote'
+          ? 'Bagikan Kutipan Karya'
+          : payload.kind === 'article'
+            ? 'Bagikan Karya Tulis'
+            : 'Bagikan Profil';
+    if (copyBtn) {
+      copyBtn.classList.remove('is-copied');
+    }
+    if (copyBtnLabel) {
+      copyBtnLabel.textContent = buildShareCopyContent(payload).label;
+    }
+    setError('');
+    setStatus('');
+
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    syncButtons();
+    void paint();
+    closeBtn?.focus();
+  }
+
   function open(kind: 'profile' | 'quote' | 'article', trigger: HTMLElement): void {
     let payload: ShareCardPayload | null = null;
 
@@ -595,33 +633,7 @@ function mountAuthorArchiveCardModal(): void {
       return;
     }
 
-    ensureModal();
-    if (!overlay || !titleEl) {
-      return;
-    }
-
-    currentPayload = payload;
-    lastTrigger = trigger;
-    titleEl.textContent =
-      kind === 'quote'
-        ? 'Bagikan #KalimatHariIni'
-        : kind === 'article'
-          ? 'Bagikan Karya Tulis'
-          : 'Bagikan Profil';
-    if (copyBtn) {
-      copyBtn.classList.remove('is-copied');
-    }
-    if (copyBtnLabel) {
-      copyBtnLabel.textContent = buildShareCopyContent(payload).label;
-    }
-    setError('');
-    setStatus('');
-
-    overlay.hidden = false;
-    document.body.style.overflow = 'hidden';
-    syncButtons();
-    void paint();
-    closeBtn?.focus();
+    openPayload(payload, trigger);
   }
 
   document.addEventListener('click', (event) => {
@@ -633,6 +645,35 @@ function mountAuthorArchiveCardModal(): void {
     if (kind === 'profile' || kind === 'quote' || kind === 'article') {
       open(kind, target);
     }
+  });
+
+  mountSelectionQuoteShare({
+    enabled: Boolean(articleConfig?.selectionQuoteEnabled),
+    isModalOpen: () => Boolean(overlay && !overlay.hidden),
+    onOpenQuote: (articleId, quote, trigger) => {
+      const article = resolveArticlePayload(articleId, archiveConfig, articleConfig);
+      if (!article) {
+        return;
+      }
+
+      openPayload(
+        {
+          kind: 'article_quote',
+          id: article.id,
+          quote,
+          title: article.title,
+          category: article.category,
+          articleUrl: article.articleUrl,
+          publishedLabel: article.publishedLabel,
+          displayName: article.displayName,
+          username: article.username,
+          avatarUrl: article.avatarUrl,
+          isVerified: article.isVerified,
+          isSenator: article.isSenator,
+        },
+        trigger,
+      );
+    },
   });
 }
 

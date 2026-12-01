@@ -649,6 +649,16 @@ final class Penalis_Settings_Panels {
 							</td>
 						</tr>
 						<tr>
+							<th scope="row">Sorot Kutipan Pembaca</th>
+							<td>
+								<label>
+									<input type="checkbox" name="penalis_enable_selection_quote_share" value="1" <?php checked( ! empty( $cfg['enable_selection_quote_share'] ) ); ?> />
+									Tampilkan tombol Bagikan Kutipan saat pembaca menyorot teks di halaman artikel
+								</label>
+								<p class="description">Memungkinkan pembaca mengubah 15–320 karakter pilihan dari isi artikel menjadi kartu gambar kutipan siap unggah.</p>
+							</td>
+						</tr>
+						<tr>
 							<th scope="row"><label for="penalis-share-bar-title">Judul Bar Bagikan</label></th>
 							<td>
 								<input
@@ -1319,11 +1329,12 @@ final class Penalis_Settings_Panels {
 
 		$clean = Penalis_Config::sanitize_article_display(
 			array(
-				'auto_append_share_bar' => isset( $_POST['penalis_auto_append_share_bar'] ),
-				'share_bar_title'       => isset( $_POST['penalis_share_bar_title'] ) ? wp_unslash( $_POST['penalis_share_bar_title'] ) : '', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in Penalis_Config::sanitize_article_display().
-				'share_bar_description' => isset( $_POST['penalis_share_bar_description'] ) ? wp_unslash( $_POST['penalis_share_bar_description'] ) : '', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in Penalis_Config::sanitize_article_display().
-				'reactions_mode'        => isset( $_POST['penalis_reactions_mode'] ) ? wp_unslash( $_POST['penalis_reactions_mode'] ) : 'both', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in Penalis_Config::sanitize_article_display().
-				'reactions_cookie_days' => isset( $_POST['penalis_reactions_cookie_days'] ) ? wp_unslash( $_POST['penalis_reactions_cookie_days'] ) : 365, // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Clamped in Penalis_Config::sanitize_article_display().
+				'auto_append_share_bar'        => isset( $_POST['penalis_auto_append_share_bar'] ),
+				'enable_selection_quote_share' => isset( $_POST['penalis_enable_selection_quote_share'] ),
+				'share_bar_title'              => isset( $_POST['penalis_share_bar_title'] ) ? wp_unslash( $_POST['penalis_share_bar_title'] ) : '', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in Penalis_Config::sanitize_article_display().
+				'share_bar_description'        => isset( $_POST['penalis_share_bar_description'] ) ? wp_unslash( $_POST['penalis_share_bar_description'] ) : '', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in Penalis_Config::sanitize_article_display().
+				'reactions_mode'               => isset( $_POST['penalis_reactions_mode'] ) ? wp_unslash( $_POST['penalis_reactions_mode'] ) : 'both', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in Penalis_Config::sanitize_article_display().
+				'reactions_cookie_days'        => isset( $_POST['penalis_reactions_cookie_days'] ) ? wp_unslash( $_POST['penalis_reactions_cookie_days'] ) : 365, // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Clamped in Penalis_Config::sanitize_article_display().
 			)
 		);
 

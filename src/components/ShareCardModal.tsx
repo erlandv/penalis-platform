@@ -96,9 +96,11 @@ export function ShareCardModal({
   const title =
     payload.kind === 'quote'
       ? 'Bagikan #KalimatHariIni'
-      : payload.kind === 'article'
-        ? 'Bagikan Karya Tulis'
-        : 'Bagikan Profil';
+      : payload.kind === 'article_quote'
+        ? 'Bagikan Kutipan Karya'
+        : payload.kind === 'article'
+          ? 'Bagikan Karya Tulis'
+          : 'Bagikan Profil';
 
   useEffect(() => {
     return () => {
@@ -178,15 +180,19 @@ export function ShareCardModal({
       const shareTitle =
         payload.kind === 'quote'
           ? `#KalimatHariIni — ${payload.displayName}`
-          : payload.kind === 'article'
-            ? `${payload.title} — ${payload.displayName}`
-            : `${payload.displayName} di Penalis`;
+          : payload.kind === 'article_quote'
+            ? `Kutipan "${payload.title}" — ${payload.displayName}`
+            : payload.kind === 'article'
+              ? `${payload.title} — ${payload.displayName}`
+              : `${payload.displayName} di Penalis`;
       const shareText =
         payload.kind === 'quote'
           ? `"${payload.text}" — ${payload.displayName} (#KalimatHariIni di Penalis)`
-          : payload.kind === 'article'
-            ? `Baca "${payload.title}" oleh ${payload.displayName} di Penalis: ${payload.articleUrl}`
-            : `Lihat profil dan karya tulis ${payload.displayName} di Penalis.`;
+          : payload.kind === 'article_quote'
+            ? `"${payload.quote}" — ${payload.displayName}, dari "${payload.title}" di Penalis: ${payload.articleUrl}`
+            : payload.kind === 'article'
+              ? `Baca "${payload.title}" oleh ${payload.displayName} di Penalis: ${payload.articleUrl}`
+              : `Lihat profil dan karya tulis ${payload.displayName} di Penalis.`;
 
       const outcome = await shareCardImage(blob, filename, shareTitle, shareText);
       if (outcome === 'unsupported') {
