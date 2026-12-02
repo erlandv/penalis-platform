@@ -431,6 +431,7 @@ export function Shell({
   onNavigate,
   notifications,
   onOpenNotificationArticle,
+  logoutUrl,
   children,
 }: {
   account: Account;
@@ -439,6 +440,7 @@ export function Shell({
   onNavigate: (view: ViewName) => void;
   notifications: NotificationsController;
   onOpenNotificationArticle: (item: DashboardNotification) => void;
+  logoutUrl?: string;
   children: ReactNode;
 }) {
   const bootstrap = getBootstrap();
@@ -593,7 +595,7 @@ export function Shell({
             authorsUrl={bootstrap.authorsUrl}
             adminUrl={bootstrap.adminUrl}
             reviewUrl={bootstrap.reviewUrl}
-            logoutUrl={bootstrap.logoutUrl}
+            logoutUrl={logoutUrl || bootstrap.logoutUrl}
             onNavigate={onNavigate}
           />
         </div>

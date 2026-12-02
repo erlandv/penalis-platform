@@ -324,7 +324,10 @@ export const accountApi = {
   get: () => request<Account>('/account'),
 
   changeUsername: (payload: { new_username: string; current_password: string }) =>
-    request<{ message: string }>('/account/username', { method: 'POST', body: payload }),
+    request<{ message: string; nonce?: string; logoutUrl?: string }>('/account/username', {
+      method: 'POST',
+      body: payload,
+    }),
 
   updateProfile: (payload: {
     first_name?: string;
@@ -336,7 +339,10 @@ export const accountApi = {
   }) => request<Account>('/account/profile', { method: 'POST', body: payload }),
 
   changePassword: (payload: { current_password: string; new_password: string }) =>
-    request<{ message: string }>('/account/password', { method: 'POST', body: payload }),
+    request<{ message: string; nonce?: string; logoutUrl?: string }>('/account/password', {
+      method: 'POST',
+      body: payload,
+    }),
 
   /**
    * Request a change of the account email address.

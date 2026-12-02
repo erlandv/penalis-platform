@@ -98,6 +98,7 @@ final class Penalis_Config {
 			'authors_directory_url'       => '',
 			'terms_url'                   => '/ketentuan-layanan/',
 			'privacy_url'                 => '/kebijakan-privasi/',
+			'contact_url'                 => '/kontak/',
 			'use_dashboard_template'      => true,
 			'use_authors_template'        => true,
 			'use_daily_quotes_template'   => true,
@@ -122,6 +123,7 @@ final class Penalis_Config {
 			'authors_directory_url'       => self::sanitize_path_or_url( $raw['authors_directory_url'] ?? '', '' ),
 			'terms_url'                   => self::sanitize_path_or_url( $raw['terms_url'] ?? $defaults['terms_url'], $defaults['terms_url'] ),
 			'privacy_url'                 => self::sanitize_path_or_url( $raw['privacy_url'] ?? $defaults['privacy_url'], $defaults['privacy_url'] ),
+			'contact_url'                 => self::sanitize_path_or_url( $raw['contact_url'] ?? $defaults['contact_url'], $defaults['contact_url'] ),
 			'use_dashboard_template'      => array_key_exists( 'use_dashboard_template', $raw ) ? (bool) $raw['use_dashboard_template'] : $defaults['use_dashboard_template'],
 			'use_authors_template'        => array_key_exists( 'use_authors_template', $raw ) ? (bool) $raw['use_authors_template'] : $defaults['use_authors_template'],
 			'use_daily_quotes_template'   => array_key_exists( 'use_daily_quotes_template', $raw ) ? (bool) $raw['use_daily_quotes_template'] : $defaults['use_daily_quotes_template'],
@@ -686,6 +688,7 @@ final class Penalis_Config {
 		return array(
 			'termsUrl'             => (string) $general['terms_url'],
 			'privacyUrl'           => (string) $general['privacy_url'],
+			'contactUrl'           => (string) $general['contact_url'],
 			'minPassword'          => (int) $account['min_password'],
 			'maxBio'               => (int) $account['max_bio'],
 			'avatarMaxBytes'       => (int) $account['avatar_max_mb'] * 1024 * 1024,

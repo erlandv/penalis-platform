@@ -62,6 +62,7 @@ export interface TurnstileConfig {
 export interface DashboardFrontendConfig {
   termsUrl?: string;
   privacyUrl?: string;
+  contactUrl?: string;
   minPassword?: number;
   maxBio?: number;
   avatarMaxBytes?: number;

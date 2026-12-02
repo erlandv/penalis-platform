@@ -263,6 +263,10 @@ final class Penalis_Email_Change {
 					update_user_meta( $user_id, Penalis_Account_Status::META_VERIFIED, '1' );
 				}
 
+				// End sessions on other devices while keeping the browser that
+				// just verified the new email signed in.
+				Penalis_Account_Status::rotate_sessions_keep_current( $user_id, false );
+
 				return array(
 					'email'     => $new_email,
 					'message'   => 'Alamat email kamu telah diperbarui. Gunakan alamat baru ini untuk login dan menerima email dari Penalis.',

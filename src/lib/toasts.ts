@@ -6,12 +6,29 @@
  * here and is tested without React.
  */
 
-export type ToastTone = 'success' | 'info' | 'danger';
+export type ToastTone = 'success' | 'info' | 'warning' | 'danger';
 
 export interface Toast {
   id: number;
   tone: ToastTone;
   message: string;
+}
+
+const TOAST_TITLES: Record<ToastTone, string> = {
+  success: 'Berhasil',
+  info: 'Informasi',
+  warning: 'Perhatian',
+  danger: 'Gagal',
+};
+
+/**
+ * Short heading paired with the toast tone.
+ *
+ * @param tone Toast tone.
+ * @return Localized heading label.
+ */
+export function toastTitle(tone: ToastTone): string {
+  return TOAST_TITLES[tone];
 }
 
 /**

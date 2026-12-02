@@ -1,12 +1,12 @@
 /**
  * Account settings: status, username change, email change, password change,
- * and sign out.
+ * notification preferences, and account deletion guidance.
  */
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
 import { accountApi, ApiError, notificationsApi } from '../../lib/api';
-import { getBootstrap } from '../../lib/bootstrap';
+import { getBootstrap, syncSessionCredentials } from '../../lib/bootstrap';
 import type {
   Account,
   DashboardRole,
@@ -32,18 +32,48 @@ import { PasswordInput } from '../../components/PasswordInput';
 import { PasswordMatchHint } from '../../components/PasswordMatchHint';
 import { PasswordStrengthMeter } from '../../components/PasswordStrengthMeter';
 import { useToast } from '../../components/toastContext';
-import { ErrorBanner, FieldError, FieldHint, Notice, PageHeading, Panel } from '../../components/ui';
+import { ErrorBanner, FieldError, FieldHint, PageHeading } from '../../components/ui';
+
+function SettingsSection({
+  title,
+  description,
+  layout = 'split',
+  children,
+}: {
+  title: string;
+  description: ReactNode;
+  layout?: 'split' | 'action';
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className={
+        layout === 'action'
+          ? 'penalis-panel penalis-settings-section penalis-settings-section--action'
+          : 'penalis-panel penalis-settings-section'
+      }
+    >
+      <div className="penalis-settings-section__intro">
+        <h3>{title}</h3>
+        <p className="penalis-muted">{description}</p>
+      </div>
+      <div className="penalis-settings-section__body">{children}</div>
+    </section>
+  );
+}
 
 export function Settings({
   account,
   role,
   onUpdated,
+  onSessionRefreshed,
 }: {
   account: Account;
   role: DashboardRole;
   onUpdated: (account: Account) => void;
+  onSessionRefreshed?: (session: { nonce?: string; logoutUrl?: string }) => void;
 }) {
-  const bootstrap = getBootstrap();
+  const contactUrl = getBootstrap().config?.contactUrl || '/kontak/';
   const staff = isStaffRole(role);
   /*
    * A staff account only ever receives the writer actions (a submission or a
@@ -61,7 +91,6 @@ export function Settings({
   // rejects a mismatched pair on submit; this only saves the round trip.
   const passwordMatch = passwordMatchStatus(newPassword, confirmPassword, confirmPasswordTouched);
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
 
   const [preferences, setPreferences] = useState<NotificationPreferences>(() =>
@@ -79,7 +108,6 @@ export function Settings({
   const [usernamePassword, setUsernamePassword] = useState('');
   const [usernameErrors, setUsernameErrors] = useState<FieldErrors>({});
   const [usernameError, setUsernameError] = useState('');
-  const [usernameNotice, setUsernameNotice] = useState('');
   const [usernameSaving, setUsernameSaving] = useState(false);
   // The candidate login waiting for confirmation. Holding the value rather
   // than a boolean lets the dialog show exactly what will change.
@@ -90,13 +118,11 @@ export function Settings({
     setUsernamePassword('');
     setUsernameErrors({});
     setUsernameError('');
-    setUsernameNotice('');
   };
 
   const submitUsername = (event: FormEvent) => {
     event.preventDefault();
     setUsernameError('');
-    setUsernameNotice('');
     setUsernameErrors({});
 
     const clientErrors: FieldErrors = {};
@@ -115,8 +141,8 @@ export function Settings({
       return;
     }
 
-    // Renaming ends every session, so it is confirmed before the request is
-    // sent rather than after the account is already locked out.
+    // Renaming updates login credentials and ends sessions on other devices, so
+    // confirm the new username and profile URL before sending the request.
     setPendingUsername(username);
   };
 
@@ -132,15 +158,20 @@ export function Settings({
         new_username: pendingUsername,
         current_password: usernamePassword,
       });
+      syncSessionCredentials(result);
+      onSessionRefreshed?.(result);
       setPendingUsername(null);
       setUsernamePassword('');
       setUsername('');
-      // The server destroyed every session, including this one, so the only
-      // useful next step is signing in again with the new login.
-      setUsernameNotice(`${result.message} Mengalihkan ke halaman login…`);
-      window.setTimeout(() => {
-        window.location.href = bootstrap.loginUrl;
-      }, 2000);
+      showToast(result.message);
+
+      // Refresh account state with the newly issued REST nonce so the updated
+      // username, display name (when following username), and author URL appear immediately.
+      try {
+        onUpdated(await accountApi.get());
+      } catch {
+        // The rename itself succeeded; the success notice remains accurate.
+      }
     } catch (caught) {
       setPendingUsername(null);
       if (caught instanceof ApiError) {
@@ -154,6 +185,7 @@ export function Settings({
       } else {
         setUsernameError('Username kamu tidak dapat diubah.');
       }
+    } finally {
       setUsernameSaving(false);
     }
   };
@@ -162,7 +194,6 @@ export function Settings({
   const [emailPassword, setEmailPassword] = useState('');
   const [emailErrors, setEmailErrors] = useState<FieldErrors>({});
   const [emailError, setEmailError] = useState('');
-  const [emailNotice, setEmailNotice] = useState('');
   const [emailSaving, setEmailSaving] = useState(false);
   // The pending code challenge. It lives in component state only, so leaving
   // the page discards the flow and the code must be requested again.
@@ -173,7 +204,6 @@ export function Settings({
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError('');
-    setNotice('');
 
     const minPassword = getBootstrap().config?.minPassword ?? PASSWORD_MIN_LENGTH;
 
@@ -194,14 +224,13 @@ export function Settings({
         current_password: currentPassword,
         new_password: newPassword,
       });
-      setNotice(`${result.message} Mengalihkan ke halaman login…`);
+      syncSessionCredentials(result);
+      onSessionRefreshed?.(result);
+      showToast(result.message);
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-
-      window.setTimeout(() => {
-        window.location.href = bootstrap.loginUrl;
-      }, 2000);
+      setConfirmPasswordTouched(false);
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : 'Password kamu tidak dapat diubah.');
     } finally {
@@ -212,7 +241,6 @@ export function Settings({
   const submitEmail = async (event: FormEvent) => {
     event.preventDefault();
     setEmailError('');
-    setEmailNotice('');
     setEmailErrors({});
 
     const clientErrors: FieldErrors = {};
@@ -235,7 +263,6 @@ export function Settings({
         new_email: newEmail.trim(),
         current_password: emailPassword,
       });
-      setEmailNotice(result.message);
       setEmailPassword('');
       setNewEmail('');
       setEmailChallenge(toActiveChallenge(result, result.pendingEmail));
@@ -309,6 +336,16 @@ export function Settings({
     return { challenge_id: next.challengeId, resend_after: next.resendAfter };
   };
 
+  const editPendingEmail = () => {
+    if (emailChallenge) {
+      setNewEmail(emailChallenge.email);
+    }
+    setEmailChallenge(null);
+    setEmailCodeError('');
+    setEmailError('');
+    setEmailErrors({});
+  };
+
   const togglePreference = (channel: keyof NotificationPreferences, action: EditorialAction, enabled: boolean) => {
     setPreferences((current) => ({
       ...current,
@@ -343,11 +380,10 @@ export function Settings({
         description="Periksa informasi akun Penalis kamu, ubah username, email, dan password kamu di sini."
       />
 
-      <Panel title="Informasi Akun">
-        <p className="penalis-muted">
-          Berikut ini informasi akun Penalis kamu.
-        </p>
-
+      <SettingsSection
+        title="Informasi Akun"
+        description="Ringkasan identitas, peran, dan status akun Penalis kamu. Untuk mengubah nama tampilan, bio, atau foto profil, buka halaman Profil."
+      >
         <dl className="penalis-details">
           <div>
             <dt>Username</dt>
@@ -395,16 +431,13 @@ export function Settings({
             </>
           ) : null}
         </dl>
-      </Panel>
+      </SettingsSection>
 
-      <Panel title="Ganti Username">
-        <p className="penalis-muted">
-          Jika nama tampilan kamu mengikuti username, nama tampilan juga akan ikut berubah. 
-          Mengganti username akan mengakhiri sesi dan kamu perlu login kembali.
-        </p>
-
+      <SettingsSection
+        title="Ganti Username"
+        description="Username digunakan untuk login dan alamat profil publik kamu. Jika nama tampilan kamu diatur mengikuti username, nama tampilan juga akan ikut berubah."
+      >
         {usernameError ? <ErrorBanner message={usernameError} /> : null}
-        {usernameNotice ? <Notice tone="success">{usernameNotice}</Notice> : null}
 
         {account.canChangeUsername ? (
           <form className="penalis-form penalis-form--narrow" onSubmit={submitUsername} noValidate>
@@ -484,7 +517,7 @@ export function Settings({
 
             <div className="penalis-form__actions">
               <button type="submit" className="penalis-button penalis-button--primary" disabled={usernameSaving}>
-                {usernameSaving ? 'Memperbarui…' : 'Ganti Username dan Keluar'}
+                {usernameSaving ? 'Memperbarui…' : 'Ganti Username'}
               </button>
               <button
                 type="button"
@@ -499,11 +532,11 @@ export function Settings({
         ) : (
           <p className="penalis-muted">Username akun ini belum dapat diubah. Hubungi Senator Penalis.</p>
         )}
-      </Panel>
+      </SettingsSection>
 
       {pendingUsername !== null ? (
         <ConfirmDialog
-          title="Ganti Username dan Keluar?"
+          title="Ganti Username?"
           description={
             <>
               <p>
@@ -514,7 +547,6 @@ export function Settings({
                 Link profil baru: <strong>{previewAuthorUrl(account.authorUrl, pendingUsername)}</strong>
               </p>
               <p className="penalis-muted">
-                Semua sesi akan diakhiri. Kamu perlu login kembali dengan username baru.
                 Link profil lama tetap berfungsi dan akan redirect ke link profil baru.
               </p>
             </>
@@ -527,16 +559,17 @@ export function Settings({
         />
       ) : null}
 
-      <Panel title="Ganti Email">
+      <SettingsSection
+        title="Ganti Email"
+        description={
+          account.canChangeEmail
+            ? 'Jika kamu mengubah email, kami akan mengirim kode konfirmasi enam digit ke alamat email baru kamu. Alamat email baru tersebut tidak akan aktif sebelum dikonfirmasi.'
+            : 'Alamat email digunakan untuk login dan menerima pemberitahuan dari Penalis.'
+        }
+      >
         {account.canChangeEmail ? (
           <>
-            <p className="penalis-muted">
-              Jika kamu mengubah email, kami akan mengirim kode konfirmasi enam digit ke alamat email baru kamu.
-              Alamat email baru tersebut tidak akan aktif sebelum dikonfirmasi.
-            </p>
-
             {emailError ? <ErrorBanner message={emailError} /> : null}
-            {emailNotice ? <Notice tone="success">{emailNotice}</Notice> : null}
 
             {emailChallenge ? (
               <OtpForm
@@ -547,6 +580,8 @@ export function Settings({
                 maxAttempts={emailChallenge.maxAttempts}
                 onVerify={verifyEmailChange}
                 onResend={resendEmailChange}
+                onEditEmail={editPendingEmail}
+                resendNoticeText="Kode verifikasi baru telah dikirim."
                 error={emailCodeError}
                 busy={emailVerifying}
                 verifyLabel="Konfirmasi email baru"
@@ -590,9 +625,11 @@ export function Settings({
                   <FieldError errors={emailErrors} name="current_password" />
                 </div>
 
-                <button type="submit" className="penalis-button penalis-button--primary" disabled={emailSaving}>
-                  {emailSaving ? 'Mengirim Kode Konfirmasi…' : 'Kirim Kode Konfirmasi'}
-                </button>
+                <div className="penalis-form__actions">
+                  <button type="submit" className="penalis-button penalis-button--primary" disabled={emailSaving}>
+                    {emailSaving ? 'Mengirim Kode Konfirmasi…' : 'Kirim Kode Konfirmasi'}
+                  </button>
+                </div>
               </form>
             )}
           </>
@@ -602,16 +639,13 @@ export function Settings({
             diperbarui.
           </p>
         )}
-      </Panel>
+      </SettingsSection>
 
-      <Panel title="Ganti Password">
-        <p className="penalis-muted">
-          Gunakan password yang kuat, unik, dan sulit ditebak. 
-          Password minimal 12 karakter, dan sebaiknya mengandung huruf besar, huruf kecil, angka, dan simbol.
-        </p>
-
+      <SettingsSection
+        title="Ganti Password"
+        description="Gunakan password yang kuat, unik, dan sulit ditebak. Password minimal 12 karakter, dan sebaiknya mengandung huruf besar, huruf kecil, angka, dan simbol."
+      >
         {error ? <ErrorBanner message={error} /> : null}
-        {notice ? <Notice tone="success">{notice}</Notice> : null}
 
         <form className="penalis-form penalis-form--narrow" onSubmit={submit} noValidate>
           <div className="penalis-field">
@@ -652,19 +686,22 @@ export function Settings({
             <PasswordMatchHint status={passwordMatch} id="confirm_new_password-match" />
           </div>
 
-          <button type="submit" className="penalis-button penalis-button--primary" disabled={saving}>
-            {saving ? 'Memperbarui…' : 'Ganti Password'}
-          </button>
+          <div className="penalis-form__actions">
+            <button type="submit" className="penalis-button penalis-button--primary" disabled={saving}>
+              {saving ? 'Memperbarui…' : 'Ganti Password'}
+            </button>
+          </div>
         </form>
-      </Panel>
+      </SettingsSection>
 
-      <Panel title="Preferensi Notifikasi">
-        <p className="penalis-muted">
-          {staff
+      <SettingsSection
+        title="Preferensi Notifikasi"
+        description={
+          staff
             ? 'Pilih kabar mana yang tetap kamu terima sebagai Senator. Mematikan salah satu kanal hanya menghentikan pengiriman kabar itu; antrean review tetap dapat dibuka dari navigasi.'
-            : 'Pilih kabar mana yang tetap kamu terima. Mematikan salah satu kanal hanya menghentikan pengiriman kabar itu; status karya tulis tetap dapat dilihat di halaman Notifikasi.'}
-        </p>
-
+            : 'Pilih kabar mana yang tetap kamu terima. Mematikan salah satu kanal hanya menghentikan pengiriman kabar itu; status karya tulis tetap dapat dilihat di halaman Notifikasi.'
+        }
+      >
         <form onSubmit={(event) => void savePreferences(event)} className="penalis-preferences">
           <div className="penalis-preferences__scroll">
             <table className="penalis-preferences__table">
@@ -707,16 +744,24 @@ export function Settings({
             {prefSaving ? 'Menyimpan…' : 'Simpan preferensi'}
           </button>
         </form>
-      </Panel>
+      </SettingsSection>
 
-      <Panel title="Sesi">
-        <p className="penalis-muted">
-          Logout akan mengakhiri sesi browser ini. Karya tulis dan draft kamu tetap aman tersimpan.
-        </p>
-        <a className="penalis-button penalis-button--ghost" href={bootstrap.logoutUrl}>
-          Logout
-        </a>
-      </Panel>
+      {!staff ? (
+        <SettingsSection
+          title="Hapus Akun"
+          description="Permintaan penghapusan akun Penalis diproses melalui Senator untuk memastikan verifikasi pemilik akun dan kejelasan status karya tulis kamu. Hubungi Senator jika kamu ingin mengajukan penghapusan akun."
+          layout="action"
+        >
+          <a
+            className="penalis-button penalis-button--ghost"
+            href={contactUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Hubungi Senator
+          </a>
+        </SettingsSection>
+      ) : null}
     </div>
   );
 }

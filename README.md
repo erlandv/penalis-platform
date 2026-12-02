@@ -39,8 +39,12 @@ authentication store.
   Selanjutnya** open-registration banner bridged from `penalis-event` on
   **Ringkasan**, compact clickable-row header notifications with auto-read
   across all surfaces, media library, writer profile & avatar picker,
-  per-channel notification preferences, and re-authenticated credential settings
-  (password, verified email change, and 301-redirected username rename);
+  per-channel notification preferences, two-column **Pengaturan Akun** with
+  re-authenticated credential settings (password, verified email change, and
+  301-redirected username rename that keep the active browser signed in while
+  ending other devices), Senator-assisted **Hapus Akun** contact guidance
+  (configurable `contact_url`), and 4-tone Loading Toasts with a circular
+  countdown ring;
   **Dashboard Senator** opens an isolated curation workspace with an
   in-dashboard **Review Karya** queue, manuscript reader, and **Kalimat Hari
   Ini** moderation console.

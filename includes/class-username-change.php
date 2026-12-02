@@ -158,18 +158,17 @@ final class Penalis_Username_Change {
 
 				self::flush_caches( $user, $old_login, $username );
 
-				// The login is a credential: every session must be re-established
-				// with the new one, including the browser that made the change.
-				WP_Session_Tokens::get_instance( $user_id )->destroy_all();
-
-				if ( get_current_user_id() === $user_id ) {
-					wp_clear_auth_cookie();
-				}
+				// End sessions on other devices while re-issuing a fresh auth
+				// cookie and REST nonce for the active browser session.
+				$session = Penalis_Account_Status::rotate_sessions_keep_current( $user_id, true );
 
 				Penalis_Emails::send_username_change_notice( $user_id, $user->user_email, $old_login, $username );
 
-				return array(
-					'message' => 'Username kamu telah diperbarui. Semua sesi diakhiri; login kembali dengan username baru.',
+				return array_merge(
+					array(
+						'message' => 'Username kamu berhasil diperbarui.',
+					),
+					$session
 				);
 			},
 			self::unavailable()

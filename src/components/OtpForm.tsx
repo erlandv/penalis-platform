@@ -41,6 +41,12 @@ export interface OtpFormProps {
   /** Primary button label. */
   verifyLabel?: string;
   /**
+   * Success notice shown after requesting a resend. Defaults to an
+   * enumeration-safe message for unauthenticated flows; signed-in flows can
+   * pass a direct confirmation.
+   */
+  resendNoticeText?: string;
+  /**
    * Leave the code step and correct the destination address. When omitted,
    * no change-address affordance is shown (registration verification).
    */
@@ -59,6 +65,7 @@ export function OtpForm({
   error = '',
   busy = false,
   verifyLabel = 'Verifikasi Kode',
+  resendNoticeText = 'Jika permintaan memenuhi syarat, kode verifikasi telah dikirim.',
   onEditEmail,
   children,
 }: OtpFormProps) {
@@ -194,7 +201,7 @@ export function OtpForm({
       // from a challenge change.
       setDeadline(Date.now() + result.resend_after * 1000);
       setNow(Date.now());
-      setResendNotice('Jika permintaan memenuhi syarat, kode verifikasi telah dikirim.');
+      setResendNotice(resendNoticeText);
     } catch {
       setResendError('Kode baru tidak dapat dikirim. Silakan coba lagi nanti.');
     } finally {
@@ -203,7 +210,7 @@ export function OtpForm({
   };
 
   return (
-    <form className="penalis-form" onSubmit={submit} noValidate>
+    <form className="penalis-form penalis-otp-form" onSubmit={submit} noValidate>
       <p className="penalis-muted">
         Kami mengirim kode enam digit ke <strong>{email}</strong>. Kode berlaku {Math.round(expiresIn / 60)}{' '}
         menit, jangan bagikan kode kepada siapa pun.

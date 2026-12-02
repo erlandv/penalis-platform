@@ -1282,15 +1282,16 @@ final class Penalis_Rest_Api {
 
 		wp_set_password( $new, $user_id );
 
-		// Invalidate every session, including the current one, so a compromised
-		// session cannot continue using the account after a password change.
-		if ( class_exists( 'WP_Session_Tokens' ) ) {
-			WP_Session_Tokens::get_instance( $user_id )->destroy_all();
-		}
+		// Invalidate every session on other devices while re-issuing a fresh
+		// auth cookie and REST nonce for the active browser session.
+		$session = Penalis_Account_Status::rotate_sessions_keep_current( $user_id, true );
 
 		return new WP_REST_Response(
-			array(
-				'message' => 'Password kamu berhasil diubah. Silakan login kembali.',
+			array_merge(
+				array(
+					'message' => 'Password kamu berhasil diubah.',
+				),
+				$session
 			),
 			200
 		);

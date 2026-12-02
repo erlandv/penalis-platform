@@ -317,10 +317,20 @@ Use this checklist to verify a deployment on a staging or local WordPress site:
      `/review`, and `403` (`penalis_publish_forbidden`) when attempting to send
      `"status": "publish"` to `POST /wp-json/wp/v2/posts`.
 8. **Profile, Avatar & Credential Changes**
-   - Upload a profile photo (JPEG/PNG/GIF/WebP >= 100x100px), test public name
-     display modes, test verified email change, and test username change
+   - Upload a profile photo (JPEG/PNG/GIF/WebP >= 100x100px) and test public
+     name display modes.
+   - Sign in with the same writer account across two browser contexts (normal
+     window + incognito) and test verified email change (including the inline
+     *Ubah email* link and resend flow in `OtpForm`), username change
      (confirming the old `/author/<old-slug>/` URL 301-redirects to the new
-     author archive).
+     author archive), and password change: confirm the active browser stays
+     signed in, displays the **Loading Toast** with circular countdown ring
+     (pausing on hover), can immediately perform another write or header
+     logout without nonce errors, and that the incognito session is terminated
+     on refresh.
+   - As a writer (`!staff`), confirm the **Hapus Akun** panel opens the
+     configured **URL Halaman Kontak** (default `/kontak/`, editable in
+     **Penalis → Pengaturan → Umum & Halaman → Tautan Legal & Kontak**).
 9. **Account Suspension**
    - Suspend an active writer from **Penalis → Penulis Penalis**. Confirm their
      active browser session is logged out immediately while their previously

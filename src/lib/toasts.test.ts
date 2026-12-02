@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAX_TOASTS, TOAST_LIFETIME_MS, dismissToast, pushToast, toastLifetime } from './toasts';
+import { MAX_TOASTS, TOAST_LIFETIME_MS, dismissToast, pushToast, toastLifetime, toastTitle } from './toasts';
 import type { Toast } from './toasts';
 
 function toast(id: number, tone: Toast['tone'] = 'success'): Toast {
@@ -47,12 +47,22 @@ describe('dismissToast', () => {
 });
 
 describe('toastLifetime', () => {
-  it('lets success and info expire', () => {
+  it('lets success, info, and warning expire', () => {
     expect(toastLifetime('success')).toBe(TOAST_LIFETIME_MS);
     expect(toastLifetime('info')).toBe(TOAST_LIFETIME_MS);
+    expect(toastLifetime('warning')).toBe(TOAST_LIFETIME_MS);
   });
 
   it('keeps errors until they are dismissed', () => {
     expect(toastLifetime('danger')).toBe(0);
+  });
+});
+
+describe('toastTitle', () => {
+  it('returns Indonesian headings for every tone', () => {
+    expect(toastTitle('success')).toBe('Berhasil');
+    expect(toastTitle('info')).toBe('Informasi');
+    expect(toastTitle('warning')).toBe('Perhatian');
+    expect(toastTitle('danger')).toBe('Gagal');
   });
 });

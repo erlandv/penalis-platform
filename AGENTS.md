@@ -317,8 +317,11 @@ readme.txt                  WordPress plugin readme and changelog
   - **Editorial queries & counts (`Penalis_Editorial_Workflow`):** Use
     `state_query_clauses()` and `count_matching_posts()` in both REST and
     `wp-admin` list/count queries.
-  - **Account eligibility (`Penalis_Account_Status`):** Use `can_change_email()`,
-    `can_change_username()`, and `is_password_reset_allowed()`.
+  - **Account eligibility & session rotation (`Penalis_Account_Status`):** Use
+    `can_change_email()`, `can_change_username()`, `is_password_reset_allowed()`,
+    and `rotate_sessions_keep_current()` (for signed-in credential changes so
+    other devices sign out while the active browser receives a synchronized
+    auth cookie, REST `nonce`, and `logoutUrl`).
   - **Transactional emails (`Penalis_Emails`, `Penalis_Email_Settings`):** Use
     `Penalis_Emails::send_template()` for template resolution, user-meta failure
     tracking, and `wp_mail()` dispatch, and `Penalis_Email_Settings::otp_definition()`
@@ -342,6 +345,11 @@ readme.txt                  WordPress plugin readme and changelog
     component — the access table is the only place that rule lives.
   - Always use `src/components/PasswordInput.tsx` for password fields so the
     accessible show/hide toggle stays consistent.
+  - Use `syncSessionCredentials()` in `src/lib/bootstrap.ts` whenever an
+    authenticated endpoint rotates session cookies and returns fresh `nonce` /
+    `logoutUrl` values, and use `useToast()` (`src/components/Toast.tsx`,
+    4-tone Loading Toast with circular countdown ring) for one-line dashboard
+    confirmations.
   - Use `<MediaPickerDialog>` in `src/components/MediaSelection.tsx` for media
     upload/selection modals, `<ShareCardModal>` in
     `src/components/ShareCardModal.tsx` (backed by `src/lib/shareCard.ts`) for

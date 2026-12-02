@@ -402,6 +402,92 @@ final class Penalis_Account_Status {
 	}
 
 	/**
+	 * End sessions on other devices while keeping the current browser session alive.
+	 *
+	 * - When `$reissue_cookie` is `false` (email change): preserves the active
+	 *   session token and calls `WP_Session_Tokens::destroy_others()` so only
+	 *   other devices are signed out.
+	 * - When `$reissue_cookie` is `true` (username or password change): invalidates
+	 *   all old tokens (`destroy_all()`) and, when called inside the owner's own
+	 *   active session, re-issues a fresh auth cookie (preserving the prior
+	 *   "remember me" duration) while synchronizing `$_COOKIE[ LOGGED_IN_COOKIE ]`
+	 *   so `wp_create_nonce( 'wp_rest' )` and `Penalis_Dashboard::logout_url()`
+	 *   bind immediately to the new session token.
+	 *
+	 * @param int  $user_id        Account owner user ID.
+	 * @param bool $reissue_cookie Whether credentials encoded in the WP auth cookie changed.
+	 * @return array{nonce?:string,logoutUrl?:string}
+	 */
+	public static function rotate_sessions_keep_current( $user_id, $reissue_cookie = true ) {
+		$user_id       = (int) $user_id;
+		$is_same_user  = function_exists( 'get_current_user_id' ) && get_current_user_id() === $user_id;
+		$current_token = ( $is_same_user && function_exists( 'wp_get_session_token' ) )
+			? (string) wp_get_session_token()
+			: '';
+
+		if ( ! $reissue_cookie ) {
+			if ( class_exists( 'WP_Session_Tokens' ) && '' !== $current_token ) {
+				$manager = WP_Session_Tokens::get_instance( $user_id );
+				if ( method_exists( $manager, 'destroy_others' ) ) {
+					$manager->destroy_others( $current_token );
+				}
+			}
+
+			return array();
+		}
+
+		$remember = false;
+		if ( class_exists( 'WP_Session_Tokens' ) ) {
+			$manager = WP_Session_Tokens::get_instance( $user_id );
+
+			if ( '' !== $current_token && method_exists( $manager, 'get' ) ) {
+				$session   = $manager->get( $current_token );
+				$threshold = defined( 'DAY_IN_SECONDS' ) ? 3 * DAY_IN_SECONDS : 259200;
+				if ( is_array( $session ) && isset( $session['expiration'], $session['login'] ) ) {
+					$remember = ( (int) $session['expiration'] - (int) $session['login'] ) > $threshold;
+				}
+			}
+
+			$manager->destroy_all();
+		}
+
+		if ( ! $is_same_user || ! function_exists( 'wp_set_auth_cookie' ) ) {
+			return array();
+		}
+
+		if ( function_exists( 'clean_user_cache' ) ) {
+			clean_user_cache( $user_id );
+		}
+		if ( function_exists( 'wp_set_current_user' ) ) {
+			wp_set_current_user( $user_id );
+		}
+
+		// WordPress's wp_set_auth_cookie() sends HTTP Set-Cookie headers but does
+		// not update $_COOKIE[LOGGED_IN_COOKIE] in PHP memory. Synchronizing it via
+		// `set_logged_in_cookie` ensures wp_create_nonce('wp_rest') and
+		// wp_logout_url() generated in this same request bind to the new token.
+		$sync_cookie = static function ( $logged_in_cookie ) {
+			if ( defined( 'LOGGED_IN_COOKIE' ) && is_string( $logged_in_cookie ) && '' !== $logged_in_cookie ) {
+				$_COOKIE[ LOGGED_IN_COOKIE ] = $logged_in_cookie;
+			}
+		};
+
+		add_action( 'set_logged_in_cookie', $sync_cookie, 10, 1 );
+		wp_set_auth_cookie( $user_id, $remember, function_exists( 'is_ssl' ) ? is_ssl() : false );
+		remove_action( 'set_logged_in_cookie', $sync_cookie, 10 );
+
+		$session_payload = array();
+		if ( function_exists( 'wp_create_nonce' ) ) {
+			$session_payload['nonce'] = (string) wp_create_nonce( 'wp_rest' );
+		}
+		if ( class_exists( 'Penalis_Dashboard' ) ) {
+			$session_payload['logoutUrl'] = esc_url_raw( Penalis_Dashboard::logout_url() );
+		}
+
+		return $session_payload;
+	}
+
+	/**
 	 * Convert a legacy contributor profile into a managed account.
 	 *
 	 * Legacy accounts have no status metadata, so `transition()` cannot be used

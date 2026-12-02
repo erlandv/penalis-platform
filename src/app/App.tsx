@@ -171,6 +171,7 @@ function ResetPasswordPage({ resetKey, login }: { resetKey: string; login: strin
 export function App() {
   const bootstrap = getBootstrap();
   const [account, setAccount] = useState<Account | null>(null);
+  const [logoutUrl, setLogoutUrlState] = useState(bootstrap.logoutUrl);
   const [loading, setLoading] = useState(bootstrap.isLoggedIn);
   const [error, setError] = useState('');
   const [view, setView] = useState<ViewName>(() => {
@@ -680,7 +681,18 @@ export function App() {
       case 'profile':
         return <Profile account={account} onUpdated={setAccount} />;
       case 'settings':
-        return <Settings account={account} role={role} onUpdated={setAccount} />;
+        return (
+          <Settings
+            account={account}
+            role={role}
+            onUpdated={setAccount}
+            onSessionRefreshed={(session) => {
+              if (session.logoutUrl) {
+                setLogoutUrlState(session.logoutUrl);
+              }
+            }}
+          />
+        );
     }
   };
 
@@ -693,6 +705,7 @@ export function App() {
         onNavigate={navigate}
         notifications={notifications}
         onOpenNotificationArticle={openNotificationArticle}
+        logoutUrl={logoutUrl}
       >
         {deniedView ? (
           <Notice tone="info">

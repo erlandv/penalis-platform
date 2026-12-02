@@ -49,9 +49,23 @@ for an unpatched vulnerability.
 Login failure messages are normalized to a single generic error so attackers
 cannot enumerate account existence or status.
 
-- **Immediate Session Destruction:** Transitioning an account to `suspended`,
-  resetting a password, or changing a username immediately destroys all active
+- **Immediate Full Session Destruction:** Transitioning an account to
+  `suspended` or completing a logged-out password reset
+  (`Penalis_Password_Reset`) immediately destroys all active
   `WP_Session_Tokens` for that user.
+- **Session Rotation on Signed-In Credential Changes (`Penalis_Account_Status::rotate_sessions_keep_current()`):**
+  Signed-in changes to **username**, **email**, or **password** terminate every
+  other device while keeping the active browser signed in:
+  - **Verified email change (`$reissue_cookie = false`):** Calls
+    `WP_Session_Tokens::destroy_others( wp_get_session_token() )`.
+  - **Username and password change (`$reissue_cookie = true`):** Reads the
+    current session's remember-me duration (`> 3 days`), destroys all old tokens
+    (`destroy_all()`), and — when executed inside the account owner's own
+    authenticated session — flushes user caches, re-issues a fresh WordPress
+    auth cookie (`wp_set_auth_cookie()`), synchronizes
+    `$_COOKIE[ LOGGED_IN_COOKIE ]` via a temporary `set_logged_in_cookie` hook
+    so same-request nonces bind to the new token, and returns fresh `nonce` and
+    `logoutUrl` values to the dashboard SPA (`syncSessionCredentials()`).
 - **Password Reset Hardening:**
   - `POST /penalis/v1/password/forgot` accepts an **email address only**
     (`user_email`). Because usernames are public on `/author/<username>/`
@@ -256,8 +270,10 @@ changes:
 - Confirmation is signed-in only and bound to the requesting account, so a
   stolen code cannot move another account.
 - Re-checks email uniqueness upon confirmation (`POST /penalis/v1/account/email/confirm`),
-  updates `user_email`, and sends a security alert to the **previous** email
-  address.
+  updates `user_email`, terminates sessions on other devices while keeping the
+  active browser signed in
+  (`Penalis_Account_Status::rotate_sessions_keep_current( $user_id, false )`),
+  and sends a security alert to the **previous** email address.
 - Direct edits to `user_email` via profile updates are reverted by
   `Penalis_Access_Control::prevent_direct_email_change()`.
 
@@ -272,8 +288,11 @@ changes:
 - Records the old slug in `_penalis_author_history` (serving a 301 redirect for
   old author archive URLs) and `_penalis_author_history_reserved` (blocking
   other users from claiming the old username).
-- Clears user caches, destroys all sessions, clears auth cookies, and emails a
-  security notice.
+- Clears user caches, rotates sessions via
+  `Penalis_Account_Status::rotate_sessions_keep_current( $user_id, true )`
+  (destroying all other sessions and re-issuing a fresh auth cookie plus
+  session-bound `nonce`/`logoutUrl` when performed from the owner's active
+  browser), and emails a security notice.
 
 ### 6.4 Registration Collisions & Duplicate Handling
 - **Public Identifiers vs. Private Handles:** Usernames are public identifiers

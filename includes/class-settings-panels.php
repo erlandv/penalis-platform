@@ -138,8 +138,8 @@ final class Penalis_Settings_Panels {
 			</div>
 
 			<div class="penalis-settings__panel" id="penalis-legal">
-				<h3>Tautan Legal</h3>
-				<p class="description">Tampil di kotak persetujuan pada formulir pendaftaran penulis.</p>
+				<h3>Tautan Legal &amp; Kontak</h3>
+				<p class="description">Tautan halaman kebijakan pada formulir pendaftaran dan halaman kontak bantuan di dashboard penulis.</p>
 				<table class="form-table" role="presentation">
 					<tbody>
 						<tr>
@@ -166,6 +166,19 @@ final class Penalis_Settings_Panels {
 									value="<?php echo esc_attr( (string) $cfg['privacy_url'] ); ?>"
 								/>
 								<p class="description">Bawaan: <code>/kebijakan-privasi/</code>.</p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="penalis-contact-url">URL Halaman Kontak</label></th>
+							<td>
+								<input
+									type="text"
+									id="penalis-contact-url"
+									name="penalis_contact_url"
+									class="regular-text"
+									value="<?php echo esc_attr( (string) $cfg['contact_url'] ); ?>"
+								/>
+								<p class="description">Bawaan: <code>/kontak/</code>. Digunakan untuk tautan Hubungi Senator di Pengaturan akun penulis.</p>
 							</td>
 						</tr>
 					</tbody>
@@ -1228,6 +1241,7 @@ final class Penalis_Settings_Panels {
 				'authors_directory_url'       => isset( $_POST['penalis_authors_directory_url'] ) ? wp_unslash( $_POST['penalis_authors_directory_url'] ) : '', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in Penalis_Config::sanitize_general().
 				'terms_url'                   => isset( $_POST['penalis_terms_url'] ) ? wp_unslash( $_POST['penalis_terms_url'] ) : '', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in Penalis_Config::sanitize_general().
 				'privacy_url'                 => isset( $_POST['penalis_privacy_url'] ) ? wp_unslash( $_POST['penalis_privacy_url'] ) : '', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in Penalis_Config::sanitize_general().
+				'contact_url'                 => isset( $_POST['penalis_contact_url'] ) ? wp_unslash( $_POST['penalis_contact_url'] ) : '', // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized in Penalis_Config::sanitize_general().
 				'use_dashboard_template'      => ! empty( $raw_toggles['use_dashboard_template'] ),
 				'use_authors_template'        => ! empty( $raw_toggles['use_authors_template'] ),
 				'use_daily_quotes_template'   => ! empty( $raw_toggles['use_daily_quotes_template'] ),

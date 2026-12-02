@@ -32,7 +32,7 @@ that prevent account enumeration.
 | `/legacy/activate/confirm` | `POST` | `handle_legacy_activate_confirm` | Consume `challenge_id` + `code`, set first password, and immediately activate the account (`active`) |
 | `/password/forgot` | `POST` | `handle_password_forgot` | Request a password reset link by **email address only** (`user_email`) |
 | `/password/reset` | `POST` | `handle_password_reset` | Validate core reset key (`key` + `login`), set new password (12+ chars), destroy sessions |
-| `/account/email/confirm` | `POST` | `confirm_email_change` | Consume `challenge_id` + `code`, re-verify availability, and update `user_email` |
+| `/account/email/confirm` | `POST` | `confirm_email_change` | Consume `challenge_id` + `code`, re-verify availability, update `user_email`, and terminate sessions on other devices (`destroy_others`) while keeping the active browser signed in |
 | `/account/email/resend` | `POST` | `resend_email_change` | Re-issue the code for the pending address without repeating the password |
 | `/authors` | `GET` | `handle_public_authors` | Public paginated directory of `penalis_writer` and `contributor` accounts with `>= 1` published post (excluding `suspended`), including each author's `postCount`, total published `views`, `isVerified`, and `isSenator` (plus `totalSenator`). Supports `search`, `sort` (`most_posts`, `least_posts`, `most_views`, `least_views`, `name_asc`, `name_desc`, `random`), `verified`, `senator`, `page`, and `per_page` (default `100`, max `100`) |
 | `/quotes` | `GET` | `handle_public_quotes` | Public paginated showcase of currently active 24-hour `#KalimatHariIni` entries from active writers (excluding expired entries and `suspended` accounts). Supports `search` (matches quote text, display name, or username), `sort` (`newest`, `oldest`, `random`), `page`, and `per_page` (default `24`, max `50`) |
@@ -60,8 +60,8 @@ reports a staff role.
 | --- | --- | --- | --- |
 | `/account` | `GET` | `get_account` | Return account status, resolved dashboard `role` (`administrator`, `editor`, `writer`, `pending`, `suspended`), capability flags (`isAdministrator`, `isReviewer`, `canWrite`, `canView`), badge/profile metadata (`isVerified`, `isSenator`, `joinedLabel`, `instagram`), article counts by editorial state (plus total published `counts.views` and `counts.likes`), `unreadNotifications` count, and `notificationPreferences` (per-action `dashboard`/`email` opt-outs) |
 | `/account/profile` | `POST` | `update_profile` | Update `first_name`, `last_name`, `display_name_mode`, custom `display_name`, `description`, and optional `instagram` |
-| `/account/password` | `POST` | `update_password` | Change own password (requires `current_password`, `new_password` >= 12 chars) |
-| `/account/username` | `POST` | `change_username` | Re-authenticated `user_login` change inside a MySQL advisory lock; records 301 redirect and ends sessions |
+| `/account/password` | `POST` | `update_password` | Change own password (requires `current_password`, `new_password` >= 12 chars); rotates sessions via `rotate_sessions_keep_current()` (ends other devices, re-issues auth cookie preserving remember-me) and returns `{ message, nonce?, logoutUrl? }` |
+| `/account/username` | `POST` | `change_username` | Re-authenticated `user_login` change inside a MySQL advisory lock; records 301 redirect, rotates sessions via `rotate_sessions_keep_current()` (ends other devices, re-issues auth cookie for the owner's active session), and returns `{ message, nonce?, logoutUrl? }` |
 | `/account/email` | `POST` | `request_email_change` | Re-authenticated request to change email; emails a six-digit code to the new address |
 | `/account/avatar` | `POST` | `set_avatar` | Upload a profile photo (`multipart/form-data` field `file`, JPEG/PNG/GIF/WebP, minimum 100×100px, max 5 MB) into `uploads/penalis-avatars/u{id}-{token}.jpg` and immediately delete the superseded standalone file (rate-limited per account) |
 | `/account/avatar` | `DELETE` | `remove_avatar` | Remove the current user's profile photo (deletes the standalone file inside `penalis-avatars/`; legacy Media Library attachments are only detached) |
@@ -156,7 +156,7 @@ before the Vite module executes. The TypeScript contract lives in
 | `role` | `DashboardRole` | Resolved role from `Penalis_Policy::dashboard_role()`: `administrator`, `editor`, `writer`, `pending`, or `suspended` (empty string for guests) |
 | `status` | `AccountStatus` | Current account status (`active`, `pending_verification`, etc.) |
 | `statusLabel` | `string` | Indonesian label for the current account status |
-| `config` | `DashboardFrontendConfig` | Server-managed site configuration from `Penalis_Config::frontend_config()` (legal URLs, password/bio/avatar limits, editorial requirements, `#KalimatHariIni` limits & presets) |
+| `config` | `DashboardFrontendConfig` | Server-managed site configuration from `Penalis_Config::frontend_config()` (legal and contact URLs: `termsUrl`, `privacyUrl`, `contactUrl`; password/bio/avatar limits; editorial requirements; `#KalimatHariIni` limits & presets) |
 | `openEvent` | `OpenEventAnnouncement \| null` | Writer-only: single currently open Penalis community event resolved by `Penalis_Dashboard::open_event_announcement()` (`id`, `seriesName`, `name`, `dateLabel`, `timeLabel`, `venue`, `remainingSeats`, `capacity`, `thumbnailUrl`, `url`), or `null` when `penalis-event` is inactive or no edition is open |
 | `user` | `object \| null` | Profile fields (`id`, `displayName`, `firstName`, `lastName`, `displayNameMode`, `avatarId`, `hasAvatar`, `avatarUrl`, `email`, `description`, `instagram`, `authorUrl`) |
 

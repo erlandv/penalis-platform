@@ -59,7 +59,7 @@ penalis-platform/
 │   ├── class-deactivator.php             Transient cleanup on deactivation
 │   ├── class-roles.php                   penalis_writer role definition and promotion/demotion
 │   ├── class-policy.php                  Pure account lifecycle, validation, and challenge rules
-│   ├── class-account-status.php          Account status persistence, transitions, eligibility & advisory lock helpers, audit log
+│   ├── class-account-status.php          Account status persistence, transitions, eligibility, session rotation & advisory lock helpers, audit log
 │   ├── class-otp.php                     Purpose-bound six-digit verification challenges
 │   ├── class-editorial-policy.php        Pure editorial state machine, review cycle, notification rules
 │   ├── class-editorial-workflow.php      Serialized editorial transitions, shared state query/count helpers, and post meta persistence
@@ -990,29 +990,41 @@ functions, which is why they can be tested without a DOM.
 Two gaps that only show up once the dashboard is treated as a single page rather
 than a set of pages: a confirmation that appears far from the action, and a view
 change that nobody announces.
-- **Toasts are for one-line confirmations only.** "Karya tulis dihapus" and
-  "Foto profil diperbarui" are reported by a fixed stack at the bottom-right,
-  because an inline banner at the top of the screen reports an action the writer
-  took further down — and inserting it pushes the list they were looking at.
-  Anything that needs explaining (a save failure with a retry, a multi-line
-  warning) stays an inline banner: a message that expires cannot carry a button
-  the writer still needs.
+- **Toasts are for one-line confirmations only.** "Karya tulis dihapus",
+  "Foto profil diperbarui", and all `/dashboard/?view=settings` save/credential
+  confirmations (username, email, password, notification preferences) are
+  reported by a fixed stack at the bottom-right, because an inline banner at
+  the top of the screen reports an action the writer took further down — and
+  inserting it pushes the list they were looking at. Anything that needs
+  explaining (a save failure with a retry, a multi-line warning) stays an
+  inline banner: a message that expires cannot carry a button the writer still
+  needs.
+- **Loading Toast presentation (`Toast.tsx`, `src/lib/toasts.ts`):** Supports
+  four tones (`success`, `info`, `warning`, `danger`) with localized Indonesian
+  headings (`Berhasil`, `Informasi`, `Perhatian`, `Gagal`), tone-matched
+  borders and circular icon badges, and a circular SVG countdown ring around
+  the close button for timed toasts (`6000ms`) that pauses both the JS timer
+  and ring animation while hovered or keyboard-focused.
 - **The live region is always mounted.** Assistive technology only announces
   changes inside a region that already exists, so a container rendered together
   with its first toast would be silent. `Toast.tsx` renders the empty region on
   every page and appends into it.
-- **Errors do not expire.** `toastLifetime()` returns 0 for `danger`: a message
-  that disappears after six seconds is a message a writer may never read, and
-  the action that failed is usually the one they were waiting for. Success is
-  self-evident once seen, so it leaves on its own. The stack caps at three,
-  dropping the oldest — the newest describes what just happened.
+- **Errors do not expire.** `toastLifetime()` returns `0` for `danger` (no
+  countdown ring): a message that disappears after six seconds is a message a
+  writer may never read, and the action that failed is usually the one they
+  were waiting for. `success`, `info`, and `warning` leave on their own once
+  seen. The stack caps at three, dropping the oldest — the newest describes
+  what just happened.
 - **Which notices stay banners:** anything that instructs the next step,
-  carries a button, or is followed by navigation. That covers the three terminal
-  success screens in the auth gate (a notice, an explanation, and a button — the
-  screen's content, not a confirmation), the settings messages that end in
-  "Mengalihkan ke halaman login…" and a two-second redirect, and the
-  email-change instruction that has to stay visible while the code is typed.
-  A toast in any of those places would expire mid-task.
+  carries a button, or represents persistent state. That covers the three
+  terminal success screens in the auth gate (a notice, an explanation, and a
+  button — the screen's content, not a confirmation), persistent editor/account
+  status notices (published read-only, pending review, revision requested,
+  session-expired recovery), and inline validation/error banners. Signed-in
+  username and password changes keep the current browser signed in and report
+  completion via toast, while the signed-in email-change OTP step shows its
+  direct instructions inside `OtpForm` (with an inline *Ubah email* action and
+  direct resend confirmation).
 - **A view change moves focus to the new heading.** The shell is persistent, so
   without this a keyboard user's next Tab continues from the nav they just left
   and a screen-reader user is told nothing. Focusing the heading *is* the
@@ -1354,6 +1366,32 @@ edition is open for registration:
   only the dismissed edition ID in `localStorage` (`penalis_dismissed_event_id`)
   so future editions automatically resurface; it also guards `seats <= 0` so a
   full edition never renders.
+
+### 7.25 Account Settings Layout, Session Rotation & Delete-Account Guidance
+`/dashboard/?view=settings` (`src/features/settings/Settings.tsx`) uses a
+responsive two-column internal section layout (`SettingsSection` /
+`.penalis-settings-section`) on desktop (heading and explanation on the left,
+details/forms/tables on the right; single column on `<= 900px`) with a clean
+single-column key–value summary for **Informasi Akun**, consistent
+natural-width desktop / full-width mobile action buttons, and unified toast
+confirmations:
+- **Unified session rotation (`Penalis_Account_Status::rotate_sessions_keep_current()`):**
+  Changing username, email, or password terminates sessions on all other
+  devices while keeping the active browser signed in. For username and password
+  changes, the helper preserves the prior remember-me duration (`> 3 days`),
+  re-issues the WordPress auth cookie via `wp_set_auth_cookie()`, syncs
+  `$_COOKIE[ LOGGED_IN_COOKIE ]` via a temporary `set_logged_in_cookie` hook so
+  same-request nonces bind to the new token, and returns fresh `nonce` and
+  `logoutUrl` values consumed by `syncSessionCredentials()` in
+  `src/lib/bootstrap.ts` and `App.tsx` (keeping the header `AccountMenu` logout
+  link and subsequent REST writes valid without a page reload).
+- **No redundant Session panel & Senator-assisted Delete Account panel:**
+  Because `AccountMenu` in the persistent header provides one-click logout on
+  both desktop and mobile, the standalone *Sesi* panel was removed. For writers
+  (`!staff`), a compact action-bar **Hapus Akun** panel directs deletion
+  requests to the configurable contact page (`Penalis_Config::general()['contact_url']`,
+  default `/kontak/`, editable under **Penalis → Pengaturan → Umum & Halaman →
+  Tautan Legal & Kontak** and exported as `window.penalisDashboard.config.contactUrl`).
 
 
 

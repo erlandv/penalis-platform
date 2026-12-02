@@ -155,7 +155,11 @@ function penalis_reset() {
 	);
 	unset(
 		$GLOBALS['penalis_test_sessions_destroyed'],
+		$GLOBALS['penalis_test_other_sessions_destroyed'],
 		$GLOBALS['penalis_test_auth_cookie_cleared'],
+		$GLOBALS['penalis_test_auth_cookie_set'],
+		$GLOBALS['penalis_test_session_token'],
+		$GLOBALS['penalis_test_session_record'],
 		$GLOBALS['penalis_test_duplicate_login'],
 		$GLOBALS['penalis_test_lock_available'],
 		$GLOBALS['penalis_test_update_fails'],
@@ -168,6 +172,9 @@ function penalis_reset() {
 		$GLOBALS['penalis_test_lock_queries'],
 		$GLOBALS['penalis_test_on_lock']
 	);
+	if ( defined( 'LOGGED_IN_COOKIE' ) ) {
+		unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
+	}
 
 	// Mirror the production bootstrap: editorial notifications are driven by
 	// the hook, not by a second direct call from the workflow service.
@@ -923,7 +930,9 @@ penalis_assert( ! isset( $penalis_email_state['code'] ), 'The raw email change c
 $penalis_registration_challenge = Penalis_Otp::issue( 'registration', 21, 'user21@example.com' );
 penalis_assert( is_wp_error( $penalis_registration_challenge ), 'A registration challenge is refused for an active account.' );
 
-// Confirming the emailed code applies the new address.
+// Confirming the emailed code applies the new address and ends sessions on other devices only.
+$GLOBALS['penalis_test_current_user']  = 21;
+$GLOBALS['penalis_test_session_token'] = 'email-session-tok';
 $penalis_change_result = Penalis_Email_Change::confirm(
 	21,
 	$penalis_email_challenge['challenge_id'],
@@ -933,6 +942,8 @@ penalis_assert( ! is_wp_error( $penalis_change_result ), 'A correct email change
 penalis_same( 'baru@example.com', $GLOBALS['penalis_test_users'][21]->user_email, 'The account address is updated only after confirmation.' );
 penalis_same( '', Penalis_Account_Status::get_pending_email( 21 ), 'The pending address is cleared after confirmation.' );
 penalis_same( 'user21@example.com', $GLOBALS['penalis_test_mail'][1][0], 'The previous address receives the security notice.' );
+penalis_same( 'email-session-tok', $GLOBALS['penalis_test_other_sessions_destroyed'] ?? '', 'Confirming an email change ends sessions on other devices while keeping the current session.' );
+penalis_assert( empty( $GLOBALS['penalis_test_sessions_destroyed'] ), 'Confirming an email change does not destroy the current browser session.' );
 
 // The consumed code cannot be replayed.
 $penalis_replay = Penalis_Email_Change::confirm(
@@ -1629,13 +1640,46 @@ penalis_same( 'penulis_baru', $GLOBALS['penalis_test_users'][30]->user_nicename,
 penalis_same( 30, Penalis_Author_History::redirect_owner( 'user30' ), 'The old author slug still resolves to its owner.' );
 penalis_same( 0, Penalis_Author_History::redirect_owner( 'penulis_baru' ), 'The current slug is not treated as historical.' );
 penalis_same( 'penulis_baru', $GLOBALS['penalis_test_users'][30]->display_name, 'Username display-name mode follows the new login.' );
-penalis_assert( ! empty( $GLOBALS['penalis_test_sessions_destroyed'] ), 'All sessions are destroyed.' );
-penalis_assert( ! empty( $GLOBALS['penalis_test_auth_cookie_cleared'] ), 'The current auth cookie is cleared.' );
+penalis_assert( ! empty( $GLOBALS['penalis_test_sessions_destroyed'] ), 'Old sessions are destroyed on username change.' );
+penalis_assert( empty( $GLOBALS['penalis_test_auth_cookie_cleared'] ), 'The current browser is not signed out on username change.' );
+penalis_same( 30, $GLOBALS['penalis_test_auth_cookie_set']['user_id'] ?? 0, 'A fresh auth cookie is re-issued for the active browser.' );
+penalis_assert( ! empty( $penalis_changed['nonce'] ), 'Username change returns a fresh REST nonce for the active browser.' );
+penalis_assert( ! empty( $penalis_changed['logoutUrl'] ), 'Username change returns a fresh logoutUrl bound to the new session.' );
 penalis_assert( in_array( 'userlogins:user30', $GLOBALS['penalis_test_cache_deletes'], true ), 'The old login cache is invalidated.' );
 penalis_assert( in_array( 'userlogins:penulis_baru', $GLOBALS['penalis_test_cache_deletes'], true ), 'The new login cache is invalidated.' );
 penalis_assert( in_array( 30, $GLOBALS['penalis_test_cleaned_users'], true ), 'The user cache is cleaned.' );
 penalis_same( 'user30@example.com', $GLOBALS['penalis_test_mail'][0][0], 'The security notice goes to the current email.' );
 penalis_assert( false !== strpos( $GLOBALS['penalis_test_mail'][0][2], 'penulis_baru' ), 'The notice names the new login.' );
+
+// Password change rotates sessions: ends other devices, re-issues cookie preserving remember-me, and returns fresh nonce + logoutUrl.
+penalis_reset();
+penalis_make_writer( 37 );
+$GLOBALS['penalis_test_current_user']   = 37;
+$GLOBALS['penalis_test_session_token']  = 'pw-session-tok';
+$GLOBALS['penalis_test_session_record'] = array(
+	'login'      => 1700000000,
+	'expiration' => 1700000000 + ( 14 * 86400 ),
+);
+$_COOKIE[ LOGGED_IN_COOKIE ]            = 'old_pw_cookie';
+$penalis_pw_old_nonce                   = wp_create_nonce( 'wp_rest' );
+$penalis_pw_res                         = Penalis_Rest_Api::update_password(
+	new WP_REST_Request(
+		'POST',
+		'/penalis/v1/account/password',
+		array(
+			'current_password' => 'correct',
+			'new_password'     => 'KaryaBaruPenalis#2026',
+		)
+	)
+);
+penalis_assert( $penalis_pw_res instanceof WP_REST_Response, 'Valid password change returns a REST response.' );
+$penalis_pw_data = $penalis_pw_res->get_data();
+penalis_assert( ! empty( $GLOBALS['penalis_test_sessions_destroyed'] ), 'Old sessions are destroyed on password change.' );
+penalis_same( 37, $GLOBALS['penalis_test_auth_cookie_set']['user_id'] ?? 0, 'A fresh auth cookie is re-issued after password change.' );
+penalis_same( true, $GLOBALS['penalis_test_auth_cookie_set']['remember'] ?? false, 'Re-issued auth cookie preserves prior remember-me duration.' );
+penalis_assert( ! empty( $penalis_pw_data['nonce'] ), 'Password change returns a fresh REST nonce.' );
+penalis_assert( $penalis_pw_old_nonce !== $penalis_pw_data['nonce'], 'Returned REST nonce is bound to the newly issued auth cookie.' );
+penalis_assert( ! empty( $penalis_pw_data['logoutUrl'] ), 'Password change returns a fresh logoutUrl.' );
 
 // A custom pen name must survive a rename.
 penalis_reset();
@@ -1656,14 +1700,15 @@ $GLOBALS['wpdb']                                 = new Penalis_Test_WPDB();
 Penalis_Username_Change::change( 33, 'penulis_auto', 'correct' );
 penalis_same( 'Depan Belakang', $GLOBALS['penalis_test_users'][33]->display_name, 'A composed name is not overwritten.' );
 
-// A rename from another browser must not clear this browser's cookie.
+// A rename from another browser must not re-issue a cookie for a different session.
 penalis_reset();
 penalis_make_writer( 34 );
 $GLOBALS['penalis_test_current_user'] = 0;
 $GLOBALS['wpdb']                      = new Penalis_Test_WPDB();
 $penalis_other_browser                = Penalis_Username_Change::change( 34, 'penulis_lain', 'correct' );
 penalis_assert( ! is_wp_error( $penalis_other_browser ), 'A rename outside the current session succeeds.' );
-penalis_assert( empty( $GLOBALS['penalis_test_auth_cookie_cleared'] ), 'Another browser does not clear this session cookie.' );
+penalis_assert( empty( $GLOBALS['penalis_test_auth_cookie_set'] ), 'Another browser does not re-issue a session cookie.' );
+penalis_assert( ! isset( $penalis_other_browser['nonce'] ), 'No nonce is returned when renamed outside the active session.' );
 penalis_assert( ! empty( $GLOBALS['penalis_test_sessions_destroyed'] ), 'Sessions are still destroyed for the renamed account.' );
 
 // Status gate.
@@ -7407,21 +7452,27 @@ penalis_reset();
 $cfg_general_default = Penalis_Config::general();
 penalis_same( '/ketentuan-layanan/', $cfg_general_default['terms_url'], 'General config defaults terms URL.' );
 penalis_same( '/kebijakan-privasi/', $cfg_general_default['privacy_url'], 'General config defaults privacy URL.' );
+penalis_same( '/kontak/', $cfg_general_default['contact_url'], 'General config defaults contact URL.' );
 penalis_same( true, $cfg_general_default['use_author_archive_template'], 'Author archive template is enabled by default.' );
 
 $cfg_general_clean = Penalis_Config::sanitize_general(
 	array(
 		'terms_url'                   => 'javascript:alert(1)',
 		'privacy_url'                 => '/privasi-baru/',
+		'contact_url'                 => '/hubungi-kami/',
 		'authors_directory_url'       => '/kontributor/',
 		'use_author_archive_template' => false,
 	)
 );
 penalis_same( '/ketentuan-layanan/', $cfg_general_clean['terms_url'], 'Unsafe javascript: scheme in terms_url falls back to default.' );
 penalis_same( '/privasi-baru/', $cfg_general_clean['privacy_url'], 'Relative site path is accepted for privacy_url.' );
+penalis_same( '/hubungi-kami/', $cfg_general_clean['contact_url'], 'Relative site path is accepted for contact_url.' );
+$cfg_contact_unsafe = Penalis_Config::sanitize_general( array( 'contact_url' => 'javascript:alert(1)' ) );
+penalis_same( '/kontak/', $cfg_contact_unsafe['contact_url'], 'Unsafe javascript: scheme in contact_url falls back to default.' );
 penalis_same( false, $cfg_general_clean['use_author_archive_template'], 'Bundled template toggle can be disabled.' );
 
 update_option( Penalis_Config::OPTION_GENERAL, $cfg_general_clean, false );
+penalis_same( '/hubungi-kami/', Penalis_Config::frontend_config()['contactUrl'], 'Configured contact_url is exported in frontend_config().' );
 penalis_same( false, Penalis_Author_Archive::is_enabled(), 'Author archive template toggle drives Penalis_Author_Archive::is_enabled().' );
 penalis_assert( false !== strpos( Penalis_Author_Archive::directory_url(), '/kontributor/' ), 'Configured authors_directory_url drives Penalis_Author_Archive::directory_url().' );
 

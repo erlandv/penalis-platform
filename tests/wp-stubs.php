@@ -27,6 +27,10 @@ if ( ! defined( 'MINUTE_IN_SECONDS' ) ) {
 	define( 'MINUTE_IN_SECONDS', 60 );
 }
 
+if ( ! defined( 'LOGGED_IN_COOKIE' ) ) {
+	define( 'LOGGED_IN_COOKIE', 'wordpress_logged_in_test' );
+}
+
 if ( ! class_exists( 'WP_Error' ) ) {
 	/**
 	 * Minimal WP_Error implementation.
@@ -582,6 +586,22 @@ if ( ! function_exists( 'wp_check_password' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_set_password' ) ) {
+	/**
+	 * Update a test user's password using the test hash convention.
+	 *
+	 * @param string $password Plain-text password.
+	 * @param int    $user_id  User ID.
+	 * @return void
+	 */
+	function wp_set_password( $password, $user_id ) {
+		$user = get_userdata( (int) $user_id );
+		if ( $user ) {
+			$user->user_pass = 'hash:' . (string) $password;
+		}
+	}
+}
+
 if ( ! function_exists( 'user_can' ) ) {
 	/**
 	 * Capability check double.
@@ -656,6 +676,82 @@ if ( ! function_exists( 'wp_clear_auth_cookie' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_get_session_token' ) ) {
+	/**
+	 * Return the active test session token, if configured.
+	 *
+	 * @return string
+	 */
+	function wp_get_session_token() {
+		return isset( $GLOBALS['penalis_test_session_token'] ) ? (string) $GLOBALS['penalis_test_session_token'] : '';
+	}
+}
+
+if ( ! function_exists( 'wp_set_current_user' ) ) {
+	/**
+	 * Update the active test user ID.
+	 *
+	 * @param int $id User ID.
+	 * @return WP_User|null
+	 */
+	function wp_set_current_user( $id ) {
+		$GLOBALS['penalis_test_current_user'] = (int) $id;
+		return $GLOBALS['penalis_test_users'][ (int) $id ] ?? null;
+	}
+}
+
+if ( ! function_exists( 'wp_set_auth_cookie' ) ) {
+	/**
+	 * Record auth cookie re-issuance and fire `set_logged_in_cookie`.
+	 *
+	 * @param int         $user_id  User ID.
+	 * @param bool        $remember Whether to remember the session.
+	 * @param bool|string $secure   Whether cookie is secure.
+	 * @return void
+	 */
+	function wp_set_auth_cookie( $user_id, $remember = false, $secure = '' ) {
+		$cookie = 'stub_cookie_' . (int) $user_id . '_' . ( $remember ? 'rem' : 'std' );
+		$GLOBALS['penalis_test_auth_cookie_set'] = array(
+			'user_id'  => (int) $user_id,
+			'remember' => (bool) $remember,
+			'secure'   => (bool) $secure,
+			'cookie'   => $cookie,
+		);
+		do_action( 'set_logged_in_cookie', $cookie, 0, 0, (int) $user_id, 'logged_in', 'stub_new_token' );
+	}
+}
+
+if ( ! function_exists( 'wp_create_nonce' ) ) {
+	/**
+	 * Deterministic test nonce derived from action and current cookie state.
+	 *
+	 * @param string|int $action Nonce action.
+	 * @return string
+	 */
+	function wp_create_nonce( $action = -1 ) {
+		$cookie = ( defined( 'LOGGED_IN_COOKIE' ) && isset( $_COOKIE[ LOGGED_IN_COOKIE ] ) )
+			? (string) $_COOKIE[ LOGGED_IN_COOKIE ]
+			: 'no-cookie';
+		return substr( hash( 'sha256', (string) $action . '|' . $cookie ), 0, 10 );
+	}
+}
+
+if ( ! function_exists( 'wp_logout_url' ) ) {
+	/**
+	 * Deterministic test logout URL carrying a session-bound nonce.
+	 *
+	 * @param string $redirect Optional redirect URL.
+	 * @return string
+	 */
+	function wp_logout_url( $redirect = '' ) {
+		$url = 'https://penalis.test/wp-login.php?action=logout&_wpnonce=' . wp_create_nonce( 'log-out' );
+		if ( '' !== $redirect ) {
+			$url .= '&redirect_to=' . rawurlencode( $redirect );
+		}
+		return $url;
+	}
+}
+
 if ( ! function_exists( 'wp_mail' ) ) {
 	/**
 	 * Capture mail.
@@ -692,12 +788,35 @@ if ( ! class_exists( 'WP_Session_Tokens' ) ) {
 		}
 
 		/**
-		 * Record session destruction.
+		 * Return a test session record for a token.
+		 *
+		 * @param string $token Session token.
+		 * @return array<string,mixed>|null
+		 */
+		public function get( $token ) {
+			if ( isset( $GLOBALS['penalis_test_session_record'] ) && is_array( $GLOBALS['penalis_test_session_record'] ) ) {
+				return $GLOBALS['penalis_test_session_record'];
+			}
+			return null;
+		}
+
+		/**
+		 * Record session destruction for all devices.
 		 *
 		 * @return void
 		 */
 		public function destroy_all() {
 			$GLOBALS['penalis_test_sessions_destroyed'] = true;
+		}
+
+		/**
+		 * Record session destruction for all devices except the supplied token.
+		 *
+		 * @param string $token_to_keep Active session token.
+		 * @return void
+		 */
+		public function destroy_others( $token_to_keep ) {
+			$GLOBALS['penalis_test_other_sessions_destroyed'] = (string) $token_to_keep;
 		}
 	}
 }

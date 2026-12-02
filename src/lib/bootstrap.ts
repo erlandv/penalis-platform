@@ -44,6 +44,7 @@ const fallback: DashboardBootstrap = {
  * and is never persisted anywhere.
  */
 let runtimeNonce = '';
+let runtimeLogoutUrl = '';
 
 export function getBootstrap(): DashboardBootstrap {
   return window.penalisDashboard ?? fallback;
@@ -65,13 +66,44 @@ export function getNonce(): string {
 /**
  * Store a freshly issued nonce for the rest of the tab's lifetime.
  *
- * @param nonce Nonce returned by `admin-ajax.php?action=rest-nonce`.
+ * @param nonce Nonce returned by `admin-ajax.php?action=rest-nonce` or session rotation.
  */
 export function setNonce(nonce: string): void {
   runtimeNonce = nonce;
 
   if (window.penalisDashboard) {
     window.penalisDashboard.nonce = nonce;
+  }
+}
+
+/**
+ * Current nonce-signed logout URL for the active browser session.
+ */
+export function getLogoutUrl(): string {
+  return runtimeLogoutUrl || getBootstrap().logoutUrl;
+}
+
+/**
+ * Update the nonce-signed logout URL after an in-place session cookie rotation
+ * (username or password change) so signing out never hits a stale nonce prompt.
+ */
+export function setLogoutUrl(url: string): void {
+  runtimeLogoutUrl = url;
+
+  if (window.penalisDashboard) {
+    window.penalisDashboard.logoutUrl = url;
+  }
+}
+
+/**
+ * Apply freshly rotated session credentials returned by credential-changing endpoints.
+ */
+export function syncSessionCredentials(payload: { nonce?: string; logoutUrl?: string }): void {
+  if (typeof payload.nonce === 'string' && payload.nonce !== '') {
+    setNonce(payload.nonce);
+  }
+  if (typeof payload.logoutUrl === 'string' && payload.logoutUrl !== '') {
+    setLogoutUrl(payload.logoutUrl);
   }
 }
 
