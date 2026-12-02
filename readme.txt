@@ -3,7 +3,7 @@ Contributors: penalis
 Tags: writing, dashboard, editorial, publishing, community
 Requires at least: 6.0
 Requires PHP: 8.2
-Stable tag: 2.6.1
+Stable tag: 2.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,14 @@ by MIME type and by inspecting the image header (`getimagesize()`), so SVG and
 renamed executable files are rejected.
 
 == Changelog ==
+
+= 2.7.0 =
+* Feature: Add **Sorot Kutipan Pembaca** (reader text-selection quote sharing) on published single posts (`src/share-card/selectionShare.ts`, `Penalis_Article_Share::mark_selection_quote_boundaries()`, `ArticleQuoteShareCardPayload`). Highlighting 15–320 characters (up to 8 lines, preserving poetry line breaks and excluding TOC, share bar, code, inputs, and buttons) reveals a single **Bagikan Kutipan** pill (floating above/below on desktop, bottom-docked above safe area on mobile) that opens the Canvas 2D Share Card modal with an editorial opening quote mark, `dari karya tulis “...”` attribution, author row, and publish date. Includes an **Enable Selection Quote Share** toggle (`enable_selection_quote_share`) under **Penalis → Pengaturan → Tampilan Artikel** and the `penalis_enable_selection_quote_share` filter.
+* Feature: Add in-place editing for active **#KalimatHariIni** quotes (`Penalis_Daily_Quotes::update()`, `POST`/`PUT`/`PATCH /penalis/v1/quotes/me`, `DailyQuotePanel.tsx`) so writers can fix typos or revise their live sentence without deleting and retyping. Editing preserves the original `created_at` and `expires_at` timestamps (no 24-hour timer reset or public feed bumping), treats unchanged normalized text as a no-op, shares the silent rolling 3x/24h publish/edit rate limit, removes confusing normal-state quota badges/counters from the UI, and moves the `Sedang tayang` badge inside the quote card footer so the panel header stays single-line on mobile.
+* Feature: Add an optional, loosely coupled **Event Penalis Selanjutnya** spotlight banner (`Penalis_Dashboard::open_event_announcement()`, `penalis_platform_open_event` filter, `OpenEventBanner.tsx`) on the writer dashboard **Ringkasan** (above `#KalimatHariIni`) when the `penalis-event` plugin has an edition with `effective_status === 'open'`. Displays the event title, schedule/venue, remaining slot count (*"Kapasitas terbatas! Tersisa X dari Y slot"*), a **Daftar sekarang** link, per-edition dismissal in `localStorage`, and automatic hiding once full or closed.
+* Improvement: Unify dashboard notification click behavior (`App.tsx`, `Overview.tsx`, `NotificationBell.tsx`) so opening a notification from **Ringkasan**, the header bell dropdown, or `/dashboard/?view=notifications` consistently marks it as read and focuses revision feedback when present, and switch the header bell dropdown to the compact clickable-row layout.
+* Polish: Standardize dashboard button sizing (`src/styles/components.css`, `features.css`, `articles.css`) to a unified **38px** desktop / **42px** mobile default scale across Quick Actions, Event banner, `#KalimatHariIni`, Editor, Senator Review, Profile, and Settings, paired with a **32px** compact scale for header links and **Daftar Karya** card actions, and refine `#KalimatHariIni` takedown confirmation copy.
+* Maintenance: Update Vite to `8.4.0` and Vitest to `5.1.2` (`#7`), and refresh `README.md`, `AGENTS.md`, and `docs/` for v2.7.0.
 
 = 2.6.1 =
 * Fix: Prevent browser auto-translation DOM mutations (e.g. Google Translate in Chrome and mobile in-app browsers) from crashing React reconciliation (`Failed to execute 'removeChild' on 'Node'`) by emitting `<meta name="google" content="notranslate">` on `/dashboard/` and adding `translate="no"` + `notranslate` to all frontend SPA mount containers (`Penalis_Dashboard::render_spa_mount()`).
