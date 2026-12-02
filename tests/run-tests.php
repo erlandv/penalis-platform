@@ -6471,7 +6471,7 @@ penalis_same( 0, $penalis_q_notifs[0]['articleId'], 'Quote takedown notification
 penalis_same( '#KalimatHariIni', $penalis_q_notifs[0]['articleTitle'], 'Quote takedown notification uses #KalimatHariIni title.' );
 penalis_same( 'overview', $penalis_q_notifs[0]['targetView'], 'Quote takedown notification targets overview.' );
 penalis_same(
-	'#KalimatHariIni kamu telah dihapus oleh Senator. Alasan: Spam atau promosi tidak relevan',
+	'Kalimat kamu telah dihapus oleh Senator. Alasan: Spam atau promosi tidak relevan',
 	$penalis_q_notifs[0]['message'],
 	'Quote takedown notification carries the exact general message with reason.'
 );
