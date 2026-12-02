@@ -127,7 +127,7 @@
 		delete_quote: {
 			badge: 'Takedown #KalimatHariIni',
 			badgeClass: 'penalis-badge penalis-badge--rejected',
-			title: 'Takedown #KalimatHariIni ini?',
+			title: 'Takedown Kalimat ini?',
 			description: 'Kalimat akan segera di-takedown dari halaman profil penulis dan halaman publik. Penulis akan menerima notifikasi di dashboard beserta alasan takedown di bawah ini.',
 			confirmLabel: 'Ya, Takedown Kalimat',
 			confirmClass: 'button penalis-confirm-modal__btn-reject'

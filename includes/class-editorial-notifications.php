@@ -287,7 +287,7 @@ final class Penalis_Editorial_Notifications {
 			'type'          => Penalis_Editorial_Policy::NOTIFICATION_QUOTE_REMOVED,
 			'article_id'    => 0,
 			'article_title' => '#KalimatHariIni',
-			'message'       => sprintf( '#KalimatHariIni kamu telah dihapus oleh Senator. Alasan: %s', $clean_reason ),
+			'message'       => sprintf( 'Kalimat kamu telah dihapus oleh Senator. Alasan: %s', $clean_reason ),
 			'feedback'      => $clean_reason,
 			'created_at'    => time(),
 			'read_at'       => 0,

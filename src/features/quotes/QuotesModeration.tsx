@@ -380,10 +380,10 @@ export function QuotesModeration() {
       </Panel>
 
       {pendingDelete ? (
-        <Dialog label="Takedown #KalimatHariIni ini?" onClose={closeDeleteDialog}>
+        <Dialog label="Takedown Kalimat Ini?" onClose={closeDeleteDialog}>
           <div className="penalis-modal__content penalis-modal__content--confirm penalis-quotes-mod__confirm-dialog">
             <div className="penalis-modal__header">
-              <h3>Takedown #KalimatHariIni ini?</h3>
+              <h3>Takedown Kalimat ini?</h3>
             </div>
 
             <div className="penalis-confirm__body">

@@ -408,7 +408,7 @@ final class Penalis_Daily_Quotes_Admin {
 			>
 				<div class="penalis-confirm-modal__head">
 					<span id="penalis-quote-confirm-badge" class="penalis-badge">Konfirmasi</span>
-					<h4 id="penalis-quote-confirm-title" class="penalis-confirm-modal__title">Takedown #KalimatHariIni ini?</h4>
+					<h4 id="penalis-quote-confirm-title" class="penalis-confirm-modal__title">Takedown Kalimat ini?</h4>
 				</div>
 				<p id="penalis-quote-confirm-desc" class="penalis-confirm-modal__desc"></p>
 				<div id="penalis-quote-confirm-context-box" class="penalis-confirm-modal__feedback">
