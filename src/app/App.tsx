@@ -591,6 +591,11 @@ export function App() {
    * decision is actually made.
    */
   const openNotificationArticle = (item: DashboardNotification) => {
+    if (!item.isRead) {
+      // Navigating to the article should never be blocked by a read-receipt failure.
+      void notifications.markRead(item.id);
+    }
+
     if (item.articleId <= 0) {
       if (item.targetView === 'overview') {
         navigate('overview');
@@ -622,8 +627,7 @@ export function App() {
             role={role}
             notifications={notifications}
             onOpenEditor={() => openEditor()}
-            onOpenArticle={(id) => openEditor(id)}
-            onOpenReviewArticle={(id) => openReviewArticle(id)}
+            onOpenNotificationArticle={openNotificationArticle}
             onOpenArticles={() => navigate('articles')}
             onOpenNotifications={() => navigate('notifications')}
             onOpenReview={() => navigate('review')}

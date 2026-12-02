@@ -40,8 +40,7 @@ export function Overview({
   role,
   notifications,
   onOpenEditor,
-  onOpenArticle,
-  onOpenReviewArticle,
+  onOpenNotificationArticle,
   onOpenArticles,
   onOpenNotifications,
   onOpenReview,
@@ -50,9 +49,8 @@ export function Overview({
   role: DashboardRole;
   notifications: NotificationsController;
   onOpenEditor: () => void;
-  onOpenArticle: (id: number) => void;
-  /** Open one submission in the reviewer reader (staff only). */
-  onOpenReviewArticle: (id: number) => void;
+  /** Open the target of a notification (marks read and navigates consistently across dashboard). */
+  onOpenNotificationArticle: (item: DashboardNotification) => void;
   onOpenArticles: () => void;
   onOpenNotifications: () => void;
   onOpenReview: () => void;
@@ -148,28 +146,6 @@ export function Overview({
       queueRequestRef.current += 1;
     };
   }, [staff, loadQueue]);
-
-  const openNotificationArticle = (item: DashboardNotification) => {
-    if (!item.isRead) {
-      // Navigating to the article should never be blocked by a read-receipt failure.
-      void markRead(item.id);
-    }
-
-    if (item.articleId <= 0) {
-      if (item.targetView === 'overview') {
-        document.getElementById('kalimat-hari-ini')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-      return;
-    }
-
-    if (staff) {
-      // Land on the submission the notification is about, not the bare queue.
-      onOpenReviewArticle(item.articleId);
-      return;
-    }
-
-    onOpenArticle(item.articleId);
-  };
 
   const counts = data?.counts ?? account.counts;
   const visibleNotifications = notificationData?.items.slice(0, PREVIEW_NOTIFICATIONS) ?? [];
@@ -353,7 +329,7 @@ export function Overview({
               account={account}
               markingId={markingId}
               onMarkRead={(id) => void markRead(id)}
-              onOpenArticle={openNotificationArticle}
+              onOpenArticle={onOpenNotificationArticle}
               compact
             />
           )}

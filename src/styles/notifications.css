@@ -57,22 +57,6 @@
   padding: 0.6rem;
 }
 
-/*
- * The dropdown is narrower than the overview panel, so a row's action buttons
- * would squeeze the message to a few characters per line. Stacking them under
- * the message keeps the text readable at 24rem.
- */
-.penalis-bell__body .penalis-notification-item {
-  flex-wrap: wrap;
-}
-
-.penalis-bell__body .penalis-notification-item__actions {
-  width: 100%;
-  padding-left: 1.15rem;
-  margin-top: 0.15rem;
-  justify-content: flex-start;
-}
-
 .penalis-bell__empty {
   margin: 0;
   padding: 0.4rem 0.2rem;
@@ -222,6 +206,12 @@
 
 .penalis-notification-list.is-compact .penalis-notification-item {
   padding: 0.55rem 0.75rem;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.penalis-notification-list.is-compact .penalis-notification-item:hover {
+  border-color: var(--penalis-border-hover);
+  background: var(--penalis-surface-alt);
 }
 
 /*

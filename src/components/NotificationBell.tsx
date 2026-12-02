@@ -123,6 +123,7 @@ export function NotificationBell({
                     close();
                     onOpenArticle(item);
                   }}
+                  compact
                 />
               )}
             </div>
