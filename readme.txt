@@ -3,7 +3,7 @@ Contributors: penalis
 Tags: writing, dashboard, editorial, publishing, community
 Requires at least: 6.0
 Requires PHP: 8.2
-Stable tag: 2.7.0
+Stable tag: 2.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,13 @@ by MIME type and by inspecting the image header (`getimagesize()`), so SVG and
 renamed executable files are rejected.
 
 == Changelog ==
+
+= 2.8.0 =
+* Feature: Unify signed-in session management across username, verified email, and password changes via `Penalis_Account_Status::rotate_sessions_keep_current()`. Other devices are signed out immediately while the active browser stays logged in (preserving prior remember-me duration, re-issuing the WordPress auth cookie with `set_logged_in_cookie` synchronization, and returning fresh `nonce` and `logoutUrl` values consumed by `syncSessionCredentials()` in the dashboard SPA without forced login redirects).
+* Feature: Add a writer-only (`!staff`) **Hapus Akun** guidance panel in `/dashboard/?view=settings` linking to a new configurable **URL Halaman Kontak** (`contact_url`, default `/kontak/`) under **Penalis → Pengaturan → Umum & Halaman → Tautan Legal & Kontak** (`Penalis_Config::general()` / `frontend_config()['contactUrl']`).
+* Improvement: Redesign `/dashboard/?view=settings` with a responsive two-column internal `SettingsSection` layout on desktop (single column at `<= 900px`), a clean single-column key–value list for **Informasi Akun**, consistent natural-width desktop / full-width mobile action buttons, cleaner credential copy, and removal of the redundant standalone **Sesi** panel (logout remains one click away in the header **AccountMenu**).
+* Improvement: Streamline the signed-in email-change OTP step (`OtpForm`) with an inline **Ubah email** action (`onEditEmail`), customizable `resendNoticeText`, left-aligned settings layout, and removal of the redundant anti-enumeration banner; unify all Account Settings success confirmations onto `showToast()`.
+* Polish: Upgrade the dashboard `Toast` component (`Toast.tsx`, `src/lib/toasts.ts`, `overlays.css`) into a 4-tone (`success`, `info`, `warning`, `danger`) **Loading Toast** with localized headings (`Berhasil`, `Informasi`, `Perhatian`, `Gagal`), circular icon badges, tone borders, and an animated SVG countdown ring around the close button that pauses on hover and keyboard focus (`danger` toasts remain sticky).
 
 = 2.7.0 =
 * Feature: Add **Sorot Kutipan Pembaca** (reader text-selection quote sharing) on published single posts (`src/share-card/selectionShare.ts`, `Penalis_Article_Share::mark_selection_quote_boundaries()`, `ArticleQuoteShareCardPayload`). Highlighting 15–320 characters (up to 8 lines, preserving poetry line breaks and excluding TOC, share bar, code, inputs, and buttons) reveals a single **Bagikan Kutipan** pill (floating above/below on desktop, bottom-docked above safe area on mobile) that opens the Canvas 2D Share Card modal with an editorial opening quote mark, `dari karya tulis “...”` attribution, author row, and publish date. Includes an **Enable Selection Quote Share** toggle (`enable_selection_quote_share`) under **Penalis → Pengaturan → Tampilan Artikel** and the `penalis_enable_selection_quote_share` filter.
