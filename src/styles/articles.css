@@ -148,16 +148,10 @@
 }
 
 .penalis-dashboard-root .penalis-manuscript-card__actions .penalis-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.38rem;
-  min-height: 2.15rem;
-  padding: 0.36rem 0.78rem;
-  border-radius: var(--penalis-radius-control);
+  gap: 0.35rem;
+  min-height: 32px;
+  padding: 0.32rem 0.7rem;
   font-size: 0.8rem;
-  font-weight: 600;
-  line-height: 1.2;
   white-space: nowrap;
 }
 
@@ -211,8 +205,8 @@
 
   .penalis-dashboard-root .penalis-manuscript-card__actions .penalis-button {
     width: 100%;
-    min-height: 2.4rem;
-    padding: 0.45rem 0.65rem;
+    min-height: 36px;
+    padding: 0.38rem 0.65rem;
   }
 
   /*

@@ -338,7 +338,7 @@ final class Penalis_Admin {
 			<h1 class="wp-heading-inline">Penalis Platform</h1>
 			<a href="<?php echo esc_url( Penalis_Editorial_Admin::list_url() ); ?>" class="page-title-action">Review Karya Tulis</a>
 			<a href="<?php echo esc_url( self::writers_url() ); ?>" class="page-title-action">Penulis Penalis</a>
-			<a href="<?php echo esc_url( Penalis_Dashboard::dashboard_url() ); ?>" class="page-title-action" target="_blank" rel="noopener noreferrer">Buka Dashboard Penulis &nearr;</a>
+			<a href="<?php echo esc_url( Penalis_Dashboard::dashboard_url() ); ?>" class="page-title-action" target="_blank" rel="noopener noreferrer">Buka Dashboard &nearr;</a>
 			<hr class="wp-header-end">
 
 			<p class="penalis-intro">
