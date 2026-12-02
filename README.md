@@ -35,22 +35,26 @@ authentication store.
   with React 19, TypeScript, and Vite that enforces the no-hybrid-account rule:
   **Dashboard Penulis** provides a lazy-loaded TipTap WYSIWYG editor (with raw
   HTML mode, keyboard shortcuts, and revision caps), a **#KalimatHariIni**
-  24-hour quote composer on **Ringkasan**, media library, writer profile &
-  avatar picker, per-channel notification preferences, and re-authenticated
-  credential settings (password, verified email change, and 301-redirected
-  username rename); **Dashboard Senator** opens an isolated curation workspace
-  with an in-dashboard **Review Karya** queue, manuscript reader, and
-  **Kalimat Hari Ini** moderation console.
+  24-hour quote composer (with inline editing) and an optional **Event Penalis
+  Selanjutnya** open-registration banner bridged from `penalis-event` on
+  **Ringkasan**, compact clickable-row header notifications with auto-read
+  across all surfaces, media library, writer profile & avatar picker,
+  per-channel notification preferences, and re-authenticated credential settings
+  (password, verified email change, and 301-redirected username rename);
+  **Dashboard Senator** opens an isolated curation workspace with an
+  in-dashboard **Review Karya** queue, manuscript reader, and **Kalimat Hari
+  Ini** moderation console.
 - **#KalimatHariIni (`/kalimat-hari-ini/`, `[penalis_kalimat_hari_ini]`)** —
   Ephemeral daily writer sentences (plain text, up to 200 characters / 3 lines,
-  24-hour expiry with no stored quote history, rolling quota of 3 publishes per
-  24 hours) displayed as social-note cards on `/author/<username>/` and on the
-  auto-created public `/kalimat-hari-ini/` showcase (with search, sorting,
-  unified **Bagikan** modal, pagination, and a subtle shine highlight on the
-  signed-in writer's own card). Senator moderation is centralized in
-  `/dashboard/?view=quotes` and **Penalis → Kalimat Hari Ini** in `wp-admin`,
-  requiring a deletion reason (with quick-reason presets) and delivering a
-  dashboard-only writer notification without sending email.
+  24-hour expiry with no stored quote history, inline editing that preserves the
+  original 24-hour expiry and feed order, and a silent rolling limit of 3
+  publishes/edits per 24 hours) displayed as social-note cards on
+  `/author/<username>/` and on the auto-created public `/kalimat-hari-ini/`
+  showcase (with search, sorting, unified **Bagikan** modal, pagination, and a
+  subtle shine highlight on the signed-in writer's own card). Senator moderation
+  is centralized in `/dashboard/?view=quotes` and **Penalis → Kalimat Hari Ini**
+  in `wp-admin`, requiring a deletion reason (with quick-reason presets) and
+  delivering a dashboard-only writer notification without sending email.
 - **Public Authors Directory (`[penalis_authors]`)** — Dedicated React directory
   with live search, **Semua / Verified / Senator** filter chips, views/posts/A–Z
   sorting (powered by built-in `Penalis_Views`), an inline SVG badge legend, and
@@ -72,10 +76,13 @@ authentication store.
   **Senja**, **Malam**) with dynamic theme font inheritance, official Penalis
   branding, Web Share API file sharing + PNG download, and a secondary copy
   action inside the modal. Supports **Profile** cards (including `Karya Terbit`,
-  `Total Views`, and `Total Likes`), **#KalimatHariIni** cards, and **Published
-  Article** cards (`dd/mm/yyyy` publish dates) across `/dashboard/`,
-  `/kalimat-hari-ini/`, `/author/<username>/`, an integrated single-post
-  reactions + share bar, and the `[penalis_share_article]` shortcode.
+  `Total Views`, and `Total Likes`), **#KalimatHariIni** cards, **Published
+  Article** cards (`dd/mm/yyyy` publish dates), and **Reader-Highlighted Article
+  Quote** cards (*Sorot Kutipan Pembaca*: highlighting 15–320 characters / up to
+  8 lines inside a single post reveals a **Bagikan Kutipan** floating pill on
+  desktop or bottom dock on mobile) across `/dashboard/`, `/kalimat-hari-ini/`,
+  `/author/<username>/`, an integrated single-post reactions + share bar, and
+  the `[penalis_share_article]` shortcode.
 - **Built-in Article Engagement & Reading Utilities** — Replaces five external
   WordPress plugins natively inside Penalis Platform:
   - **Post Reactions (`Penalis_Reactions`)** — Cookie-based **Like / Dislike**

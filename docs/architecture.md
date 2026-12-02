@@ -369,17 +369,21 @@ Key invariants:
   mandatory removal reason) that never sends email and is exempt from article
   notification opt-out preferences.
 - **Notification surfaces:** The dashboard exposes the same list in three
-  places, all fed by one `useNotifications()` controller in `App.tsx` so the
+  places, all fed by one `useNotifications()` controller and one shared
+  `openNotificationArticle()` handler in `App.tsx` (which automatically marks
+  unread notifications as read upon opening without blocking navigation) so the
   unread badge can never disagree with the feed: the header bell
-  (`NotificationBell.tsx`, a compact dropdown), the **Notifikasi** view
+  (`NotificationBell.tsx`, a compact clickable-row dropdown matching the
+  overview preview), the **Notifikasi** view
   (`features/notifications/Notifications.tsx`, full feed with an all/unread
-  filter, bulk read receipt, and optional per-article grouping), and the
-  overview panel. The list refreshes on `focus`/`visibilitychange` rather than
-  on a timer, because `count_unread()` re-checks every stored entry against its
-  current post. A notification with revision notes deep-links to the editor's
-  feedback panel through `penalis_focus=feedback`. Every row's action opens the
-  article the notification is about: a writer lands in the editor on their own
-  draft, a Senator lands in the reviewer reader on that submission
+  filter, per-row **Tandai dibaca** for info-only items, bulk read receipt, and
+  optional per-article grouping), and the overview panel. The list refreshes on
+  `focus`/`visibilitychange` rather than on a timer, because `count_unread()`
+  re-checks every stored entry against its current post. A notification with
+  revision notes deep-links to the editor's feedback panel through
+  `penalis_focus=feedback`. Every row's action opens the article the
+  notification is about: a writer lands in the editor on their own draft, a
+  Senator lands in the reviewer reader on that submission
   (`?view=review&id=<post_id>`), which is the workspace **Baca karya** opens.
   A row never drops a Senator on the bare queue and leaves them to find the
   article by hand.
@@ -1180,12 +1184,19 @@ auto-created `/kalimat-hari-ini/` showcase (`[penalis_kalimat_hari_ini]`).
   at most one active record in `_penalis_daily_quote` (`text`, `created_at`,
   `expires_at`) plus `_penalis_daily_quote_expires` for active-quote queries.
   Once 24 hours pass or the quote is deleted, the text is gone.
-- **Rolling 3x/24h quota under a per-user lock:** Writers may delete their
-  active quote and publish a new one within 24 hours, capped at 3 publishes per
-  rolling 24-hour window (`_penalis_daily_quote_publishes`). Deleting never
-  restores used slots, and both publish and delete run inside
+- **In-place editing & rolling 3x/24h rate limit under a per-user lock:**
+  Writers may edit their active quote in place (`Penalis_Daily_Quotes::update()`,
+  `POST`/`PUT`/`PATCH /penalis/v1/quotes/me`) or delete and republish within 24
+  hours, capped silently at 3 publishes/edits per rolling 24-hour window
+  (`_penalis_daily_quote_publishes`). Editing preserves the original
+  `created_at` and `expires_at` timestamps so it never resets the 24-hour timer
+  or bumps the quote to the top of `/kalimat-hari-ini/`, and submitting
+  unchanged normalized text is a no-op that consumes no quota. Deleting never
+  restores used slots, and publish/update/delete all run inside
   `Penalis_Account_Status::with_advisory_lock( 'penalis_daily_quote_' . $user_id )`
-  so concurrent requests cannot exceed the quota.
+  so concurrent requests cannot exceed the limit. Quota counters stay hidden
+  in normal dashboard states and surface only when the rolling limit is
+  exhausted.
 - **Instant suspension & cache-safe expiry:** `get_active_for_user()` requires
   `Penalis_Account_Status::can_write()`, so suspending a writer immediately
   hides their quote. `query_quotes()` re-filters `expiresAt > now` even on
@@ -1218,11 +1229,13 @@ auto-created `/kalimat-hari-ini/` showcase (`[penalis_kalimat_hari_ini]`).
 Writers, readers, and Senators can generate ready-to-post PNG cards for
 Instagram Story (`9:16`, 1080×1920) and Feed (`1:1`, 1080×1080) entirely in the
 browser with zero server-side image processing or external services.
-- **Pure Canvas 2D engine (`src/lib/shareCard.ts`):** Renders three card types
+- **Pure Canvas 2D engine (`src/lib/shareCard.ts`):** Renders four card types
   (`profile` with `Karya Terbit`, `Total Views`, and `Total Likes` via
-  `buildProfileCardStats()`, `quote`, and `article` with `dd/mm/yyyy` publish
-  dates) across three editorial themes (**Kertas**, **Senja** golden-hour
-  editorial palette, **Malam**) with official Penalis brand assets
+  `buildProfileCardStats()`, `quote`, `article` with `dd/mm/yyyy` publish
+  dates, and `article_quote` for reader-highlighted excerpts with adaptive
+  poetry-safe typography, `dari karya tulis “...”` attribution, author row, and
+  publish date) across three editorial themes (**Kertas**, **Senja**
+  golden-hour editorial palette, **Malam**) with official Penalis brand assets
   (`assets/images/logo.png` and `assets/images/icon.png` served same-origin via
   `Penalis_Dashboard::brand_assets()`), Canvas-drawn Verified and Senator
   badges, CORS-safe avatar/cover image loading with monogram/typographic
@@ -1240,6 +1253,19 @@ browser with zero server-side image processing or external services.
   entry (`src/share-card/author-archive.ts`) so visitors never download React
   just to share a card; each trigger references an embedded
   `<script type="application/json">` payload printed once per article/profile.
+- **Reader text-selection quote sharing (*Sorot Kutipan Pembaca*, `src/share-card/selectionShare.ts`):**
+  On published single posts when `enable_selection_quote_share` is enabled in
+  **Penalis → Pengaturan → Tampilan Artikel** (filterable via
+  `penalis_enable_selection_quote_share`), `Penalis_Article_Share::mark_selection_quote_boundaries()`
+  brackets `the_content` (priority `998`) with hidden start/end marker spans
+  (`data-penalis-quote-start` / `data-penalis-quote-end`, avoiding wrapper
+  `<div>`s that could break theme direct-child CSS selectors) and ensures the
+  article JSON payload is embedded once. Highlighting 15–320 characters (up to
+  8 lines, at least 2 words, excluding TOC, share bar, code, inputs, and
+  buttons) reveals a single **Bagikan Kutipan** pill (floating above/below the
+  selection on desktop, or docked at the bottom safe area on touch/narrow
+  viewports to avoid colliding with native OS copy menus) that opens the
+  vanilla Share Card modal with `kind: 'article_quote'`.
 - **Single-post integration (`Penalis_Article_Share` + `Penalis_Reactions`):**
   Provides both the `[penalis_share_article]` shortcode (optional `id` and
   `label` attributes) and an automatic bottom action bar on published single
@@ -1307,6 +1333,28 @@ Replaces the external *Default Featured Image* plugin natively for published
 filters `get_post_metadata` for `_thumbnail_id` on published posts without a
 featured image (never mutating post meta or affecting drafts/pages/attachments),
 and protects the chosen attachment from writer deletion in `Penalis_Media_Usage`.
+
+### 7.24 Optional Penalis Event Bridge (`Penalis_Dashboard::open_event_announcement()`, `OpenEventBanner.tsx`)
+Provides a loosely coupled integration with the separate `penalis-event` plugin
+so active writers see a single **Event Penalis Selanjutnya** spotlight card on
+**Ringkasan** (above `#KalimatHariIni`) whenever an offline community event
+edition is open for registration:
+- **Extension filter & defensive fallback:** `Penalis_Dashboard::open_event_announcement()`
+  first applies `penalis_platform_open_event` (allowing an external override or
+  `false` suppression), then falls back inside `class_exists()` + `try/catch` to
+  `Penalis_Event_Repository::list_editions(['public_only' => true])` filtered by
+  `effective_status === 'open'` (automatically ignoring `coming_soon`/TBA,
+  `scheduled`, `full`, and `closed` editions). When `penalis-event` is inactive
+  or no edition is open, it returns `null` with zero errors or extra requests.
+- **Bootstrap delivery & per-edition dismissal:** Injected into
+  `window.penalisDashboard.openEvent` for `role === 'writer'` only (zero extra
+  REST round-trips). `OpenEventBanner.tsx` displays the segment/fragment title,
+  schedule & venue, remaining slot count (*"Kapasitas terbatas! Tersisa X dari Y
+  slot"*), a **Daftar sekarang** link, and a dismiss button (`×`) that stores
+  only the dismissed edition ID in `localStorage` (`penalis_dismissed_event_id`)
+  so future editions automatically resurface; it also guards `seats <= 0` so a
+  full edition never renders.
+
 
 
 

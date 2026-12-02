@@ -91,13 +91,17 @@ composer check           # Run composer lint + php tests/run-tests.php
   permissions, IDOR guards, post-insert filters, username/email changes,
   author slug redirects, avatar fallback, bounded notifications, public author
   directory/archive policies (`Penalis_Authors`, `Penalis_Author_Archive`),
-  `#KalimatHariIni` validation, 24-hour expiry, rolling 3x/24h quota,
+  `#KalimatHariIni` validation, 24-hour expiry, in-place editing (preserving
+  `createdAt`/`expiresAt` and feed order), rolling 3x/24h publish/edit limit,
   `rest_pre_dispatch` allowlisting, required takedown reasons, dashboard-only
   `quote_removed` notifications, and wp-admin moderation (`Penalis_Daily_Quotes`,
-  `Penalis_Daily_Quotes_Admin`), shareable article cards (`Penalis_Article_Share`:
-  `clean_excerpt()`, payload serialization, `[penalis_share_article]` shortcode,
-  single-post auto-bar deduplication, and `penalis_auto_append_article_share`
-  opt-out filter), `Penalis_Dashboard::brand_assets()`, built-in default
+  `Penalis_Daily_Quotes_Admin`), shareable article cards and reader-selection
+  quote boundaries (`Penalis_Article_Share`: `clean_excerpt()`, payload
+  serialization, `[penalis_share_article]` shortcode, single-post auto-bar
+  deduplication, `mark_selection_quote_boundaries()`, `enable_selection_quote_share`
+  toggle, and `penalis_auto_append_article_share` opt-out filter),
+  `Penalis_Dashboard::brand_assets()`, `Penalis_Dashboard::open_event_announcement()`
+  (`penalis_platform_open_event` bridge & payload sanitization), built-in default
   featured image (`Penalis_Default_Thumbnail`), legacy One User Avatar backup &
   fallback resolution (`Penalis_Avatar`), built-in post reactions & admin
   overrides (`Penalis_Reactions`), built-in post views counter, PVC migration,
@@ -108,17 +112,21 @@ composer check           # Run composer lint + php tests/run-tests.php
   formatting (`Penalis_Datetime` with IANA and fixed-offset site timezones,
   including Jakarta and year rollover).
 
-### 3.2 Frontend Unit Tests (`src/lib/*.test.ts`, `src/authors/*.test.ts`, `src/quotes/*.test.ts`)
+### 3.2 Frontend Unit Tests (`src/lib/*.test.ts`, `src/authors/*.test.ts`, `src/quotes/*.test.ts`, `src/share-card/*.test.ts`, `src/features/**/*.test.ts`)
 - Runs via Vitest in the `node` environment.
-- Tests pure logic across `src/lib/`, `src/authors/`, and `src/quotes/`: validation rules
+- Tests pure logic across `src/lib/`, `src/authors/`, `src/quotes/`,
+  `src/share-card/`, and `src/features/`: validation rules
   including `validatePasswordPair()` (`validation.test.ts`), deeplink parsing and
   token shape checks (`deeplink.test.ts`), verification code normalization,
   countdown formatting, and `toActiveChallenge()` (`otp.test.ts`), HTML
   normalization (`html.test.ts`), formatting including `formatNumericDate()`
   (`format.test.ts`), public display name derivation (`profile.test.ts`), image
   crop math (`crop.test.ts`), Canvas share-card formats, themes, dynamic font
-  resolution, `buildProfileCardStats()`, text wrapping, filenames, and
-  copy-to-clipboard metadata (`shareCard.test.ts`),
+  resolution, `buildProfileCardStats()`, `pickArticleQuoteFontSize()`, text
+  wrapping, filenames, and copy-to-clipboard metadata (`shareCard.test.ts`),
+  reader text-selection quote normalization, length/line bounds, and popover
+  positioning (`src/share-card/selectionShare.test.ts`), open-event announcement
+  dismissal and meta formatting (`src/features/overview/openEvent.test.ts`),
   lazy-chunk retry/preload helpers (`lazyWithRetry.test.ts`), public authors
   URL query state (`src/authors/query.test.ts`), public `#KalimatHariIni` URL
   query state and client-side quote normalization/time formatting
@@ -340,9 +348,11 @@ Use this checklist to verify a deployment on a staging or local WordPress site:
       `/author/<username>/` (with clickable `#KalimatHariIni` hashtag and
       unified **Bagikan** button) and on `/kalimat-hari-ini/` (with the subtle
       self-card highlight/shine, unified **Bagikan** button, and no `"You"` pill).
-    - Delete the active quote from `/dashboard/`, republish twice more within
-      24 hours, and confirm the 4th publish attempt is blocked (`429`) until the
-      rolling 24-hour window opens.
+    - Edit the active quote in place via **Edit kalimat** and confirm its
+      24-hour remaining time and `/kalimat-hari-ini/` feed position do not
+      reset. Delete and republish within 24 hours and confirm the 4th combined
+      publish/edit attempt is blocked (`429`) until the rolling 24-hour window
+      opens.
     - As a Senator (administrator or editor), verify `/kalimat-hari-ini/` shows
       no inline delete button and that active quotes can be searched, paginated,
       and removed with a mandatory reason (testing quick-reason chips and empty
@@ -366,6 +376,12 @@ Use this checklist to verify a deployment on a staging or local WordPress site:
       the built-in **Like / Dislike** controls alongside **Bagikan** below post
       tags. Place `[penalis_share_article]` manually inside a post and verify
       the auto-bar does not render a duplicate.
+    - Highlight 15–320 characters (prose or multi-line poetry, up to 8 lines)
+      inside a published single post body and confirm **Bagikan Kutipan**
+      appears as a floating pill on desktop and a bottom dock on mobile, opens
+      the `article_quote` Share Card modal with `dari karya tulis “...”` and
+      publish date, and stays hidden when highlighting inside TOC, headings
+      outside content, or code blocks.
 13. **Built-in Post Reactions (`Penalis_Reactions`)**
     - Click **Like**, reload to confirm cookie persistence, click again to undo,
       and test direct switching between **Like** and **Dislike**.

@@ -96,9 +96,10 @@ unauthorized publishing:
    - Blocks non-allowlisted write routes and verifies media parent ownership
      before upload processing begins. For `#KalimatHariIni`, active writers are
      allowlisted exclusively for `POST /penalis/v1/quotes` and
-     `DELETE /penalis/v1/quotes/me`; `DELETE /penalis/v1/quotes/{user_id}` is
-     refused for writers at `rest_pre_dispatch` (`penalis_rest_forbidden`) as
-     well as by `require_reviewer()`.
+     `POST`/`PUT`/`PATCH`/`DELETE /penalis/v1/quotes/me`;
+     `DELETE /penalis/v1/quotes/{user_id}` is refused for writers at
+     `rest_pre_dispatch` (`penalis_rest_forbidden`) as well as by
+     `require_reviewer()`.
 5. **REST Post & Media Insert Filters (`rest_pre_insert_post`, `rest_pre_insert_attachment`):**
    - Forces `post_author` to the authenticated session user.
    - Refuses `status: publish` (`403 penalis_publish_forbidden`).
@@ -157,11 +158,13 @@ unauthorized publishing:
   - **Plain-Text & Length Enforcement:** Server-side `Penalis_Policy::normalize_daily_quote()`
     strips all HTML tags, collapses horizontal whitespace, removes blank lines,
     and rejects submissions exceeding `200` UTF-8 characters or `3` lines.
-  - **Per-User Advisory Lock & Rolling Quota:** Publish and delete operations
-    acquire `GET_LOCK('penalis_daily_quote_' . $user_id)` so concurrent
-    requests cannot bypass the single-active-quote check or the rolling 3
-    publishes per 24 hours quota (`_penalis_daily_quote_publishes`). Deleting an
-    active quote never restores used quota slots.
+  - **Per-User Advisory Lock & Rolling Quota:** Publish, update (edit), and
+    delete operations acquire `GET_LOCK('penalis_daily_quote_' . $user_id)` so
+    concurrent requests cannot bypass the single-active-quote check or the
+    rolling 3 publishes/edits per 24 hours limit (`_penalis_daily_quote_publishes`).
+    Editing preserves original `created_at` and `expires_at` (preventing timer
+    extensions or public feed bumping), and deleting an active quote never
+    restores used quota slots.
   - **Immediate Suspension & Role Separation:** Active quotes are only returned
     while `Penalis_Account_Status::can_write()` holds, so suspending a writer
     hides their quote immediately. Staff moderation (`DELETE /penalis/v1/quotes/{user_id}`
@@ -176,10 +179,12 @@ unauthorized publishing:
     and author profiles are encoded with `JSON_HEX_TAG | JSON_HEX_AMP` to prevent
     script-tag breakout, and `Penalis_Article_Share` strictly refuses non-`post`
     or non-`publish` records so drafts, pending reviews, and private posts can
-    never be serialized into public markup. Image assets (`brandLogoUrl`,
-    `brandIconUrl`, avatars, featured covers) are normalized to same-origin URLs
-    via `Penalis_Dashboard::ensure_same_origin_url()` so Canvas 2D export never
-    taints or leaks cross-origin credentials.
+    never be serialized into public markup. Reader-highlighted quote text from
+    `src/share-card/selectionShare.ts` is rendered strictly through Canvas 2D
+    `fillText()` and `textContent`/clipboard (never injected into `innerHTML`).
+    Image assets (`brandLogoUrl`, `brandIconUrl`, avatars, featured covers) are
+    normalized to same-origin URLs via `Penalis_Dashboard::ensure_same_origin_url()`
+    so Canvas 2D export never taints or leaks cross-origin credentials.
 - **Post Reactions & Views Abuse Controls (`Penalis_Reactions`, `Penalis_Views`):**
   - Public endpoints (`POST /penalis/v1/posts/{id}/reaction` and
     `POST /penalis/v1/posts/{id}/view`) strictly require a published `post`

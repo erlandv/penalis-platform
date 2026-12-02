@@ -79,12 +79,16 @@ register -> verify email -> active writer -> write draft in /dashboard/ -> submi
   submitted articles under **Penalis → Review Karya Tulis** (with a unified
   overview at **Penalis → Ringkasan**).
 - Active writers receive the `penalis_writer` role and use `/dashboard/` for
-  overview (including the 24-hour **#KalimatHariIni** social-note composer),
-  notifications, own articles, editor, media, profile, and settings.
+  overview (including the 24-hour **#KalimatHariIni** social-note composer and
+  an optional dismissible **Event Penalis Selanjutnya** announcement banner
+  bridged from `penalis-event` when an edition is open), notifications, own
+  articles, editor, media, profile, and settings.
 - Active writers may also publish one short **#KalimatHariIni** sentence (max
-  200 characters, 3 lines, no history, 24-hour TTL, up to 3 publishes per
-  rolling 24 hours) that renders as a social-note card on `/author/<username>/`
-  and in the public `/kalimat-hari-ini/` showcase (`[penalis_kalimat_hari_ini]`,
+  200 characters, 3 lines, no history, 24-hour TTL) and edit it in place
+  without resetting its 24-hour expiry or bumping its `/kalimat-hari-ini/` feed
+  order, bounded silently by a rolling limit of 3 publishes/edits per 24 hours.
+  Active quotes render as social-note cards on `/author/<username>/` and in the
+  public `/kalimat-hari-ini/` showcase (`[penalis_kalimat_hari_ini]`,
   auto-created on activation/upgrade). When a Senator deletes an active quote,
   a deletion reason (max 300 characters, with quick-reason presets) is required
   and the writer receives a dashboard-only `quote_removed` notification (no
@@ -92,11 +96,13 @@ register -> verify email -> active writer -> write draft in /dashboard/ -> submi
 - Visitors, writers, and Senators can generate client-side Canvas 2D
   **Shareable Social Cards** (Instagram Story `9:16` and Feed `1:1` PNGs in
   three themes — **Kertas**, **Senja**, **Malam** — plus in-modal link/quote
-  copy) from a single unified **Bagikan** trigger for writer profiles (with
+  copy) from unified **Bagikan** triggers for writer profiles (with
   `Karya Terbit`, `Total Views`, and `Total Likes`), active `#KalimatHariIni`
-  quotes, and published articles (`dd/mm/yyyy` date format; via the single-post
+  quotes, published articles (`dd/mm/yyyy` date format; via the single-post
   auto-bar, `[penalis_share_article]` shortcode, author archive work cards, and
-  Dashboard **Daftar Karya**).
+  Dashboard **Daftar Karya**), and reader-highlighted article excerpts
+  (`article_quote` via **Sorot Kutipan Pembaca**, 15–320 chars / max 8 lines on
+  single posts, toggleable in **Penalis → Pengaturan → Tampilan Artikel**).
 - Built-in article engagement and reading utilities replace five external
   plugins natively inside `penalis-platform`:
   - **Post Reactions (`Penalis_Reactions`)** replaces *Posts Like Dislike* with
@@ -339,17 +345,19 @@ readme.txt                  WordPress plugin readme and changelog
   - Use `<MediaPickerDialog>` in `src/components/MediaSelection.tsx` for media
     upload/selection modals, `<ShareCardModal>` in
     `src/components/ShareCardModal.tsx` (backed by `src/lib/shareCard.ts`) for
-    all React share triggers (`profile`, `quote`, `article`), `<HoneypotField>`
+    all React share triggers (`profile`, `quote`, `article`, `article_quote`), `<HoneypotField>`
     and `<VerifiedWriterBadge>` in `src/components/ui.tsx`,
     `validatePasswordPair()` in `src/lib/validation.ts`, `toActiveChallenge()`
     in `src/lib/otp.ts`, and `isStaleEditorialError()` in `src/lib/api.ts`.
   - Use the single `useNotifications()` controller
-    (`src/features/notifications/useNotifications.ts`) for every notification
-    surface — the header bell (`src/components/NotificationBell.tsx`), the
-    **Notifikasi** view, and the overview panel — and render rows with
-    `<NotificationList>` (`src/features/notifications/NotificationList.tsx`) so
-    the unread badge can never disagree with the feed. Never fetch
-    `/notifications` directly from a component.
+    (`src/features/notifications/useNotifications.ts`) and shared
+    `openNotificationArticle()` handler in `App.tsx` (auto-marking unread items
+    as read on open) for every notification surface — the compact header bell
+    (`src/components/NotificationBell.tsx`), the **Notifikasi** view, and the
+    overview panel — and render rows with `<NotificationList>`
+    (`src/features/notifications/NotificationList.tsx`) so the unread badge can
+    never disagree with the feed. Never fetch `/notifications` directly from a
+    component.
 - **Two token worlds (never mix them):**
   - Email verification codes (`Penalis_Otp`): six digits from `random_int()`,
     bound to a purpose (`registration`, `legacy`, `email_change`) and an opaque
