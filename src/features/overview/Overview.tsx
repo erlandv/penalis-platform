@@ -30,6 +30,7 @@ import {
 import { NotificationList } from '../notifications/NotificationList';
 import type { NotificationsController } from '../notifications/useNotifications';
 import { DailyQuotePanel } from '../quotes/DailyQuotePanel';
+import { OpenEventBanner } from './OpenEventBanner';
 
 const PREVIEW_NOTIFICATIONS = 3;
 const PREVIEW_ARTICLES = 3;
@@ -173,6 +174,7 @@ export function Overview({
   const counts = data?.counts ?? account.counts;
   const visibleNotifications = notificationData?.items.slice(0, PREVIEW_NOTIFICATIONS) ?? [];
   const canSeeNotifications = canReceiveNotifications(account);
+  const openEvent = role === 'writer' ? (getBootstrap().openEvent ?? null) : null;
 
   const heroCopy =
     role === 'writer'
@@ -312,6 +314,8 @@ export function Overview({
           </button>
         </div>
       ) : null}
+
+      {openEvent ? <OpenEventBanner event={openEvent} /> : null}
 
       {role === 'writer' && getBootstrap().config?.quoteEnabled !== false ? <DailyQuotePanel account={account} /> : null}
 

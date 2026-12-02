@@ -7592,6 +7592,65 @@ penalis_assert(
 	'render_spa_mount() adds translate="no" to the SPA root.'
 );
 
+// 9. Penalis Event open-registration announcement bridge on the writer dashboard.
+penalis_same(
+	null,
+	Penalis_Dashboard::open_event_announcement(),
+	'open_event_announcement() returns null gracefully when penalis-event is not loaded.'
+);
+
+$penalis_event_sanitized = Penalis_Dashboard::sanitize_open_event_payload(
+	array(
+		'id'             => 7,
+		'seriesName'     => '  Hari Raya Tulisan  ',
+		'name'           => 'Fragmen 2',
+		'dateLabel'      => 'Minggu, 15 Des 2026',
+		'timeLabel'      => '13:00 – 17:00 WIB',
+		'venue'          => 'Kedai Buku Bandung',
+		'remainingSeats' => -3,
+		'capacity'       => 40,
+		'url'            => 'https://penalis.com/event/hari-raya-tulisan/fragmen-2/',
+	)
+);
+penalis_assert( is_array( $penalis_event_sanitized ), 'sanitize_open_event_payload() accepts a valid open event.' );
+penalis_same( 'Hari Raya Tulisan', $penalis_event_sanitized['seriesName'], 'Series name is trimmed and sanitized.' );
+penalis_same( 0, $penalis_event_sanitized['remainingSeats'], 'Negative remainingSeats clamps to 0.' );
+penalis_same(
+	null,
+	Penalis_Dashboard::sanitize_open_event_payload( array( 'id' => 7, 'name' => '', 'url' => 'https://penalis.com/event/' ) ),
+	'sanitize_open_event_payload() rejects payloads with an empty edition name.'
+);
+
+$penalis_event_filter_cb = static function () {
+	return array(
+		'id'             => 9,
+		'seriesName'     => 'Bahas Karya',
+		'name'           => 'Fragmen 4',
+		'dateLabel'      => 'Sabtu, 21 Des 2026',
+		'timeLabel'      => '14:00 – 16:30 WIB',
+		'venue'          => 'Perpustakaan Kota',
+		'remainingSeats' => 8,
+		'capacity'       => 30,
+		'url'            => 'https://penalis.com/event/bahas-karya/fragmen-4/',
+	);
+};
+add_filter( 'penalis_platform_open_event', $penalis_event_filter_cb );
+$penalis_event_via_filter = Penalis_Dashboard::open_event_announcement();
+penalis_assert( is_array( $penalis_event_via_filter ), 'open_event_announcement() honors penalis_platform_open_event filter overrides.' );
+penalis_same( 8, $penalis_event_via_filter['remainingSeats'], 'Filtered open event preserves remainingSeats.' );
+remove_filter( 'penalis_platform_open_event', $penalis_event_filter_cb );
+
+$penalis_event_suppress_cb = static function () {
+	return false;
+};
+add_filter( 'penalis_platform_open_event', $penalis_event_suppress_cb );
+penalis_same(
+	null,
+	Penalis_Dashboard::open_event_announcement(),
+	'Returning false from penalis_platform_open_event suppresses the banner.'
+);
+remove_filter( 'penalis_platform_open_event', $penalis_event_suppress_cb );
+
 penalis_reset();
 
 /* -------------------------------------------------------------------------

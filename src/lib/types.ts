@@ -80,6 +80,19 @@ export interface DashboardFrontendConfig {
   quoteRemovalPresets?: string[];
 }
 
+export interface OpenEventAnnouncement {
+  id: number;
+  seriesName: string;
+  name: string;
+  dateLabel: string;
+  timeLabel: string;
+  venue: string;
+  remainingSeats: number;
+  capacity: number;
+  thumbnailUrl?: string;
+  url: string;
+}
+
 export interface DashboardBootstrap {
   restUrl: string;
   wpRestUrl: string;
@@ -113,6 +126,8 @@ export interface DashboardBootstrap {
   brandIconUrl?: string;
   /** Server-managed site configuration (URLs, limits, presets). */
   config?: DashboardFrontendConfig;
+  /** Single currently open Penalis community event from `penalis-event`, if any. */
+  openEvent?: OpenEventAnnouncement | null;
   user: BootstrapUser | null;
 }
 

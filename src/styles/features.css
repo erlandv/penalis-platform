@@ -641,6 +641,155 @@
 }
 
 /* ==========================================================================
+   Penalis Event open-registration announcement banner (Overview)
+   ========================================================================== */
+
+.penalis-event-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.05rem 1.2rem;
+  border: 1px solid rgba(124, 58, 237, 0.22);
+  border-radius: var(--penalis-radius-lg, 14px);
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.06) 0%, var(--penalis-surface) 58%, rgba(15, 118, 110, 0.04) 100%);
+  box-shadow: var(--penalis-shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.04));
+}
+
+.penalis-event-banner__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.penalis-event-banner__eyebrow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+  min-width: 0;
+}
+
+.penalis-event-banner__kicker {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--penalis-accent-strong, var(--penalis-accent));
+}
+
+.penalis-dashboard-root .penalis-event-banner__dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--penalis-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.penalis-dashboard-root .penalis-event-banner__dismiss:hover {
+  background: var(--penalis-surface-alt);
+  border-color: var(--penalis-border);
+  color: var(--penalis-text);
+}
+
+.penalis-dashboard-root .penalis-event-banner__dismiss:focus-visible {
+  outline: 2px solid var(--penalis-accent);
+  outline-offset: 2px;
+}
+
+.penalis-dashboard-root .penalis-event-banner__dismiss svg {
+  width: 16px;
+  height: 16px;
+}
+
+.penalis-event-banner__body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.25rem;
+}
+
+.penalis-event-banner__info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.penalis-event-banner__title {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--penalis-text);
+}
+
+.penalis-event-banner__meta {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--penalis-muted);
+}
+
+.penalis-event-banner__seats {
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  color: var(--penalis-accent-strong, var(--penalis-accent));
+}
+
+.penalis-event-banner__seats.is-low {
+  color: #b45309;
+}
+
+.penalis-event-banner__actions {
+  flex-shrink: 0;
+}
+
+.penalis-dashboard-root .penalis-event-banner__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+
+.penalis-dashboard-root .penalis-event-banner__cta svg {
+  width: 15px;
+  height: 15px;
+}
+
+@media (max-width: 640px) {
+  .penalis-event-banner {
+    padding: 0.95rem 1rem;
+  }
+
+  .penalis-event-banner__body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .penalis-event-banner__actions {
+    width: 100%;
+  }
+
+  .penalis-dashboard-root .penalis-event-banner__cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ==========================================================================
    #KalimatHariIni writer panel (Overview)
    ========================================================================== */
 
