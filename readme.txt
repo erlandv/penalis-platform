@@ -3,7 +3,7 @@ Contributors: penalis
 Tags: writing, dashboard, editorial, publishing, community
 Requires at least: 6.0
 Requires PHP: 8.2
-Stable tag: 2.8.0
+Stable tag: 2.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,10 @@ by MIME type and by inspecting the image header (`getimagesize()`), so SVG and
 renamed executable files are rejected.
 
 == Changelog ==
+
+= 2.8.1 =
+* Fix: Remove automatic hierarchical numbering from the built-in Table of Contents (`Penalis_Toc`, `assets/css/toc.css`) and switch to an unnumbered editorial `<ul>` list with subtle depth markers (dot, hollow ring, and dash) and indentation, preventing duplicate or mismatched numbers on author-numbered and hybrid headings.
+* Improvement: Switch Table of Contents click navigation (`assets/js/toc.js`) to hashless anchor scrolling so normal clicks jump smoothly to headings while keeping the browser address bar URL clean (no `#fragment`), while preserving `<a href="#judul-bagian">` markup, modifier-click behavior, accessible focus handoff (`preventScroll`), SEO sitelinks, and right-click deep-link copying.
 
 = 2.8.0 =
 * Feature: Unify signed-in session management across username, verified email, and password changes via `Penalis_Account_Status::rotate_sessions_keep_current()`. Other devices are signed out immediately while the active browser stays logged in (preserving prior remember-me duration, re-issuing the WordPress auth cookie with `set_logged_in_cookie` synchronization, and returning fresh `nonce` and `logoutUrl` values consumed by `syncSessionCredentials()` in the dashboard SPA without forced login redirects).
