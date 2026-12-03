@@ -122,8 +122,8 @@ button.penalis-toc__toggle:focus-visible {
 
 a.penalis-toc__link {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
+  align-items: flex-start;
+  gap: 0.55rem;
   padding: 0.28rem 0.45rem;
   margin-left: -0.45rem;
   border-radius: 8px;
@@ -132,6 +132,14 @@ a.penalis-toc__link {
   line-height: 1.45;
   text-decoration: none;
   transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.penalis-toc__item--depth-1 a.penalis-toc__link {
+  font-size: 0.87rem;
+}
+
+.penalis-toc__item--depth-2 a.penalis-toc__link {
+  font-size: 0.84rem;
 }
 
 a.penalis-toc__link:hover {
@@ -145,12 +153,34 @@ a.penalis-toc__link:focus-visible {
   outline-offset: 2px;
 }
 
-.penalis-toc__num {
-  color: #7c3aed;
-  font-weight: 600;
-  font-size: 0.84rem;
-  font-variant-numeric: tabular-nums;
+.penalis-toc__marker {
+  width: 5px;
+  height: 5px;
+  margin-top: 0.55em;
+  border-radius: 999px;
+  background: #7c3aed;
+  opacity: 0.65;
+  box-sizing: border-box;
   flex-shrink: 0;
+  transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.penalis-toc__item--depth-1 .penalis-toc__marker {
+  background: transparent;
+  border: 1.5px solid #8b5cf6;
+  opacity: 0.8;
+}
+
+.penalis-toc__item--depth-2 .penalis-toc__marker {
+  width: 6px;
+  height: 1.5px;
+  margin-top: 0.68em;
+  background: #a78bfa;
+  opacity: 0.85;
+}
+
+a.penalis-toc__link:hover .penalis-toc__marker {
+  opacity: 1;
 }
 
 .penalis-toc__text {
@@ -160,6 +190,10 @@ a.penalis-toc__link:focus-visible {
 /* Keep anchored headings clear of sticky site navigation bars. */
 .penalis-toc-heading {
   scroll-margin-top: 96px;
+}
+
+.penalis-toc-heading:focus:not(:focus-visible) {
+  outline: none;
 }
 
 @media (max-width: 640px) {
@@ -182,13 +216,22 @@ a.penalis-toc__link:focus-visible {
   a.penalis-toc__link {
     font-size: 0.875rem;
   }
+
+  .penalis-toc__item--depth-1 a.penalis-toc__link {
+    font-size: 0.845rem;
+  }
+
+  .penalis-toc__item--depth-2 a.penalis-toc__link {
+    font-size: 0.82rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .penalis-toc__header,
   button.penalis-toc__toggle,
   .penalis-toc__chevron,
-  a.penalis-toc__link {
+  a.penalis-toc__link,
+  .penalis-toc__marker {
     transition: none;
   }
 }

@@ -1325,8 +1325,12 @@ Penalis Platform:
   `DOMDocument` over the whole document (preventing HTML5/Gutenberg/Elementor
   markup corruption), injects unique lowercase hyphenated anchors
   (`#judul-bagian`, preserving existing `id` attributes and adding
-  `penalis-toc-heading` for sticky-header `scroll-margin-top`), and computes
-  hierarchical decimal numbering (`1.`, `1.1.`, `2.`).
+  `penalis-toc-heading` for sticky-header `scroll-margin-top`), and renders an
+  unnumbered indented editorial list (`<ul>` with subtle depth markers so
+  author-numbered headings never produce duplicate numbers). Normal clicks in
+  `assets/js/toc.js` scroll to the heading without mutating the browser URL
+  fragment, while keeping `<a href="#judul-bagian">` intact for SEO, right-click
+  deep links, and no-JS fallback.
 - **Configurable defaults & coexistence:** Defaults to title `Table of Contents`,
   minimum `4` headings, `top` insertion, collapsed state (`Tampilkan` /
   `Sembunyikan`), and smooth scroll — all editable in **Penalis → Pengaturan →

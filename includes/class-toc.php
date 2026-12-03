@@ -465,7 +465,7 @@ final class Penalis_Toc {
 	 *
 	 * @param string              $content  Post HTML content.
 	 * @param array<string,mixed> $override Optional settings overrides (`has_placeholder`, etc.).
-	 * @return array{content:string,headings:array<int,array{id:string,level:int,label:string,number:string}>,rendered:bool}
+	 * @return array{content:string,headings:array<int,array{id:string,level:int,label:string}>,rendered:bool}
 	 */
 	public static function process_content( $content, array $override = array() ) {
 		$settings        = self::sanitize_settings( array_merge( self::get_settings(), $override ) );
@@ -508,10 +508,9 @@ final class Penalis_Toc {
 				$attrs = self::add_heading_class( $attrs, 'penalis-toc-heading' );
 
 				$headings[] = array(
-					'id'     => $id,
-					'level'  => $level,
-					'label'  => $label,
-					'number' => '',
+					'id'    => $id,
+					'level' => $level,
+					'label' => $label,
 				);
 
 				$prefix = '';
@@ -533,7 +532,6 @@ final class Penalis_Toc {
 			);
 		}
 
-		$headings = self::assign_hierarchical_numbers( $headings );
 		$toc_html = self::render_toc_html( $headings, $settings );
 
 		if ( $has_placeholder ) {
@@ -581,57 +579,10 @@ final class Penalis_Toc {
 	}
 
 	/**
-	 * Assign hierarchical decimal numbers (`1.`, `1.1.`, `2.`) to heading entries.
-	 *
-	 * Normalizes depths relative to the highest (smallest number) heading level
-	 * present so articles starting at `H3` still number cleanly from `1.`.
-	 *
-	 * @param array<int,array{id:string,level:int,label:string,number:string}> $headings Headings list.
-	 * @return array<int,array{id:string,level:int,label:string,number:string}>
-	 */
-	public static function assign_hierarchical_numbers( array $headings ) {
-		if ( empty( $headings ) ) {
-			return array();
-		}
-
-		$min_level = min( array_column( $headings, 'level' ) );
-		$counters  = array();
-
-		foreach ( $headings as $index => $heading ) {
-			$depth = max( 0, (int) $heading['level'] - $min_level );
-
-			// Drop deeper counters whenever heading level steps back up.
-			foreach ( array_keys( $counters ) as $c_depth ) {
-				if ( $c_depth > $depth ) {
-					unset( $counters[ $c_depth ] );
-				}
-			}
-
-			// Ensure parent depths exist even if an article skips H2 -> H4.
-			for ( $d = 0; $d < $depth; $d++ ) {
-				if ( ! isset( $counters[ $d ] ) ) {
-					$counters[ $d ] = 1;
-				}
-			}
-
-			$counters[ $depth ] = isset( $counters[ $depth ] ) ? $counters[ $depth ] + 1 : 1;
-
-			$parts = array();
-			for ( $d = 0; $d <= $depth; $d++ ) {
-				$parts[] = (string) $counters[ $d ];
-			}
-
-			$headings[ $index ]['number'] = implode( '.', $parts ) . '.';
-		}
-
-		return $headings;
-	}
-
-	/**
 	 * Render the accessible Table of Contents card markup.
 	 *
-	 * @param array<int,array{id:string,level:int,label:string,number:string}> $headings Numbered headings.
-	 * @param array<string,mixed>                                              $settings Normalized TOC settings.
+	 * @param array<int,array{id:string,level:int,label:string}> $headings Parsed headings.
+	 * @param array<string,mixed>                                $settings Normalized TOC settings.
 	 * @return string
 	 */
 	public static function render_toc_html( array $headings, array $settings ) {
@@ -655,13 +606,12 @@ final class Penalis_Toc {
 			$list_items .= sprintf(
 				'<li class="penalis-toc__item penalis-toc__item--depth-%1$d">'
 				. '<a class="penalis-toc__link" href="#%2$s">'
-				. '<span class="penalis-toc__num" aria-hidden="true">%3$s</span>'
-				. '<span class="penalis-toc__text">%4$s</span>'
+				. '<span class="penalis-toc__marker" aria-hidden="true"></span>'
+				. '<span class="penalis-toc__text">%3$s</span>'
 				. '</a>'
 				. '</li>',
 				$depth,
 				esc_attr( $heading['id'] ),
-				esc_html( $heading['number'] ),
 				esc_html( $heading['label'] )
 			);
 		}
@@ -695,7 +645,7 @@ final class Penalis_Toc {
 			. '</button>'
 			. '</div>'
 			. '<div class="penalis-toc__body" id="%6$s"%8$s>'
-			. '<ol class="penalis-toc__list">%9$s</ol>'
+			. '<ul class="penalis-toc__list">%9$s</ul>'
 			. '</div>'
 			. '</nav>',
 			$state_class,

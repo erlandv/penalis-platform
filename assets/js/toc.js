@@ -37,26 +37,49 @@
         });
       }
 
-      if (smooth && !prefersReducedMotion) {
-        var links = nav.querySelectorAll('a.penalis-toc__link[href^="#"]');
-        for (var j = 0; j < links.length; j += 1) {
-          links[j].addEventListener('click', function (event) {
-            var href = event.currentTarget.getAttribute('href');
-            if (!href || href.length < 2) {
-              return;
+      var links = nav.querySelectorAll('a.penalis-toc__link[href^="#"]');
+      for (var j = 0; j < links.length; j += 1) {
+        links[j].addEventListener('click', function (event) {
+          if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
+            return;
+          }
+
+          var href = event.currentTarget.getAttribute('href');
+          if (!href || href.length < 2) {
+            return;
+          }
+
+          var targetId = href.slice(1);
+          var target = document.getElementById(targetId);
+          if (!target) {
+            return;
+          }
+
+          event.preventDefault();
+
+          if (!target.hasAttribute('tabindex')) {
+            target.setAttribute('tabindex', '-1');
+          }
+          if (typeof target.focus === 'function') {
+            try {
+              target.focus({ preventScroll: true });
+            } catch (e) {
+              // Ignore browsers that do not accept focus options.
             }
-            var targetId = href.slice(1);
-            var target = document.getElementById(targetId);
-            if (!target) {
-              return;
-            }
-            event.preventDefault();
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            if (window.history && typeof window.history.replaceState === 'function') {
-              window.history.replaceState(null, '', '#' + encodeURIComponent(targetId));
-            }
+          }
+
+          target.scrollIntoView({
+            behavior: smooth && !prefersReducedMotion ? 'smooth' : 'auto',
+            block: 'start'
           });
-        }
+        });
       }
     })(containers[i]);
   }

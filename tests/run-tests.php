@@ -7376,25 +7376,27 @@ $penalis_short_res     = Penalis_Toc::process_content( $penalis_short_article );
 penalis_same( false, $penalis_short_res['rendered'], 'Articles below min_headings do not render a TOC.' );
 penalis_same( $penalis_short_article, $penalis_short_res['content'], 'Articles below min_headings are returned untouched.' );
 
-// Content meeting min_headings renders collapsed TOC with nested numbering and lowercase anchors.
+// Content meeting min_headings renders collapsed unnumbered TOC with indented hierarchy and lowercase anchors.
 $penalis_long_article = '<p>Pengantar cerita.</p>'
-	. '<h2 class="wp-block-heading">Bagian Pertama</h2><p>Isi 1.</p>'
+	. '<h2 class="wp-block-heading">1. Bagian Pertama</h2><p>Isi 1.</p>'
 	. '<h3>Sub Bagian A</h3><p>Isi 1a.</p>'
 	. '<h4>Diabaikan</h4><p>Level 4 dilewati default.</p>'
 	. '<h3 id="custom-anchor">Sub Bagian B</h3><p>Isi 1b.</p>'
-	. '<h2>Bagian Pertama</h2><p>Penutup.</p>';
+	. '<h2>1. Bagian Pertama</h2><p>Penutup.</p>';
 
 $penalis_long_res = Penalis_Toc::process_content( $penalis_long_article );
 penalis_same( true, $penalis_long_res['rendered'], 'Articles with >= 4 matching headings render a TOC.' );
 penalis_same( 4, count( $penalis_long_res['headings'] ), 'Default levels H2/H3 skip H4.' );
-penalis_same( 'bagian-pertama', $penalis_long_res['headings'][0]['id'], 'First H2 gets lowercase slug anchor.' );
-penalis_same( '1.', $penalis_long_res['headings'][0]['number'], 'First H2 numbered 1.' );
-penalis_same( '1.1.', $penalis_long_res['headings'][1]['number'], 'First H3 numbered 1.1.' );
+penalis_same( '1-bagian-pertama', $penalis_long_res['headings'][0]['id'], 'First H2 gets lowercase slug anchor.' );
+penalis_same( '1. Bagian Pertama', $penalis_long_res['headings'][0]['label'], 'Numbered heading preserves author text cleanly.' );
 penalis_same( 'custom-anchor', $penalis_long_res['headings'][2]['id'], 'Existing heading id attribute is preserved.' );
-penalis_same( '1.2.', $penalis_long_res['headings'][2]['number'], 'Second H3 numbered 1.2.' );
-penalis_same( 'bagian-pertama-2', $penalis_long_res['headings'][3]['id'], 'Duplicate heading gets -2 suffix.' );
-penalis_same( '2.', $penalis_long_res['headings'][3]['number'], 'Second H2 numbered 2.' );
+penalis_same( '1-bagian-pertama-2', $penalis_long_res['headings'][3]['id'], 'Duplicate heading gets -2 suffix.' );
 penalis_assert( 0 === strpos( $penalis_long_res['content'], '<nav class="penalis-toc is-collapsed"' ), 'Top position prepends collapsed TOC box.' );
+penalis_assert( false !== strpos( $penalis_long_res['content'], '<ul class="penalis-toc__list">' ), 'TOC renders an unnumbered unordered list.' );
+penalis_assert( false === strpos( $penalis_long_res['content'], 'penalis-toc__num' ), 'TOC omits automatic numbering spans so numbered headings never duplicate.' );
+penalis_assert( false !== strpos( $penalis_long_res['content'], 'penalis-toc__item--depth-0' ), 'Top-level headings receive depth-0 class.' );
+penalis_assert( false !== strpos( $penalis_long_res['content'], 'penalis-toc__item--depth-1' ), 'Nested H3 headings receive depth-1 class.' );
+penalis_assert( false !== strpos( $penalis_long_res['content'], 'penalis-toc__marker' ), 'TOC items render subtle visual markers.' );
 penalis_assert( false !== strpos( $penalis_long_res['content'], 'aria-expanded="false"' ), 'Collapsed TOC sets aria-expanded="false".' );
 penalis_assert( false !== strpos( $penalis_long_res['content'], 'Tampilkan' ), 'Collapsed TOC renders Tampilkan toggle label.' );
 penalis_assert( false !== strpos( $penalis_long_res['content'], 'class="wp-block-heading penalis-toc-heading"' ), 'Heading class merges cleanly with existing classes.' );

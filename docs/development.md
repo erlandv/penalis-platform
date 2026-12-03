@@ -107,7 +107,7 @@ composer check           # Run composer lint + php tests/run-tests.php
   overrides (`Penalis_Reactions`), built-in post views counter, PVC migration,
   Atlas `pvc_get_post_views()` / `posts_clauses` bridge, and admin overrides
   (`Penalis_Views`), built-in Table of Contents parsing, lowercase slug anchors,
-  hierarchical numbering, shortcode, legacy `_lwptoc_settings` fallback, and
+  unnumbered indented list rendering, shortcode, legacy `_lwptoc_settings` fallback, and
   Rank Math registration (`Penalis_Toc`), and timezone-aware / Indonesian date
   formatting (`Penalis_Datetime` with IANA and fixed-offset site timezones,
   including Jakarta and year rollover).
