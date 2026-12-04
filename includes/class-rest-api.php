@@ -335,6 +335,16 @@ final class Penalis_Rest_Api {
 
 		register_rest_route(
 			self::NAMESPACE_V1,
+			'/account/onboarding/dismiss',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( __CLASS__, 'dismiss_onboarding' ),
+				'permission_callback' => array( __CLASS__, 'require_active_writer' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE_V1,
 			'/articles',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
@@ -1003,6 +1013,7 @@ final class Penalis_Rest_Api {
 				'counts'                  => $counts,
 				'unreadNotifications'     => Penalis_Editorial_Notifications::count_unread( $user_id ),
 				'notificationPreferences' => Penalis_Editorial_Notifications::get_preferences( $user_id ),
+				'onboardingDismissed'     => Penalis_Account_Status::is_onboarding_dismissed( $user_id ),
 				'registrationOn'          => Penalis_Registration::is_registration_enabled(),
 			),
 			200
@@ -1109,6 +1120,18 @@ final class Penalis_Rest_Api {
 		if ( array_key_exists( 'instagram', $input ) ) {
 			Penalis_Account_Status::set_instagram( $user_id, (string) $input['instagram'] );
 		}
+
+		return self::get_account();
+	}
+
+	/**
+	 * Permanently dismiss the writer onboarding checklist for the current account.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function dismiss_onboarding() {
+		$user_id = get_current_user_id();
+		Penalis_Account_Status::set_onboarding_dismissed( $user_id, true );
 
 		return self::get_account();
 	}

@@ -101,7 +101,9 @@ composer check           # Run composer lint + php tests/run-tests.php
   deduplication, `mark_selection_quote_boundaries()`, `enable_selection_quote_share`
   toggle, and `penalis_auto_append_article_share` opt-out filter),
   `Penalis_Dashboard::brand_assets()`, `Penalis_Dashboard::open_event_announcement()`
-  (`penalis_platform_open_event` bridge & payload sanitization), built-in default
+  (`penalis_platform_open_event` bridge & payload sanitization), writer
+  onboarding dismissal persistence and REST guard (`Penalis_Account_Status`,
+  `POST /account/onboarding/dismiss`), built-in default
   featured image (`Penalis_Default_Thumbnail`), legacy One User Avatar backup &
   fallback resolution (`Penalis_Avatar`), built-in post reactions & admin
   overrides (`Penalis_Reactions`), built-in post views counter, PVC migration,
@@ -126,7 +128,9 @@ composer check           # Run composer lint + php tests/run-tests.php
   wrapping, filenames, and copy-to-clipboard metadata (`shareCard.test.ts`),
   reader text-selection quote normalization, length/line bounds, and popover
   positioning (`src/share-card/selectionShare.test.ts`), open-event announcement
-  dismissal and meta formatting (`src/features/overview/openEvent.test.ts`),
+  per-account dismissal and meta formatting (`src/features/overview/openEvent.test.ts`),
+  writer onboarding checklist progress and visibility rules
+  (`src/features/overview/onboarding.test.ts`),
   lazy-chunk retry/preload helpers (`lazyWithRetry.test.ts`), public authors
   URL query state (`src/authors/query.test.ts`), public `#KalimatHariIni` URL
   query state and client-side quote normalization/time formatting

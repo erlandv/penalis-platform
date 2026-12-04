@@ -14,6 +14,7 @@ import type {
   ArticleList,
   DashboardNotification,
   DashboardRole,
+  ProfileFocus,
   ReviewQueueList,
 } from '../../lib/types';
 import { editorialStateLabel, formatArticleDateLabel, formatNumber, getTimeGreeting } from '../../lib/format';
@@ -30,6 +31,8 @@ import {
 import { NotificationList } from '../notifications/NotificationList';
 import type { NotificationsController } from '../notifications/useNotifications';
 import { DailyQuotePanel } from '../quotes/DailyQuotePanel';
+import { OnboardingCard } from './OnboardingCard';
+import { shouldShowOnboarding } from './onboarding';
 import { OpenEventBanner } from './OpenEventBanner';
 
 const PREVIEW_NOTIFICATIONS = 3;
@@ -40,6 +43,8 @@ export function Overview({
   role,
   notifications,
   onOpenEditor,
+  onOpenProfile,
+  onAccountUpdated,
   onOpenNotificationArticle,
   onOpenArticles,
   onOpenNotifications,
@@ -49,6 +54,8 @@ export function Overview({
   role: DashboardRole;
   notifications: NotificationsController;
   onOpenEditor: () => void;
+  onOpenProfile: (focus: ProfileFocus) => void;
+  onAccountUpdated: (account: Account) => void;
   /** Open the target of a notification (marks read and navigates consistently across dashboard). */
   onOpenNotificationArticle: (item: DashboardNotification) => void;
   onOpenArticles: () => void;
@@ -151,6 +158,7 @@ export function Overview({
   const visibleNotifications = notificationData?.items.slice(0, PREVIEW_NOTIFICATIONS) ?? [];
   const canSeeNotifications = canReceiveNotifications(account);
   const openEvent = role === 'writer' ? (getBootstrap().openEvent ?? null) : null;
+  const showOnboarding = shouldShowOnboarding(account, role, counts);
 
   const heroCopy =
     role === 'writer'
@@ -182,6 +190,16 @@ export function Overview({
           )}
         </div>
       </section>
+
+      {showOnboarding ? (
+        <OnboardingCard
+          account={account}
+          counts={counts}
+          onOpenProfile={onOpenProfile}
+          onOpenEditor={onOpenEditor}
+          onAccountUpdated={onAccountUpdated}
+        />
+      ) : null}
 
       {staff ? (
         <>
@@ -291,7 +309,9 @@ export function Overview({
         </div>
       ) : null}
 
-      {openEvent ? <OpenEventBanner event={openEvent} /> : null}
+      {openEvent ? (
+        <OpenEventBanner key={`${account.id}:${openEvent.id}`} event={openEvent} accountId={account.id} />
+      ) : null}
 
       {role === 'writer' && getBootstrap().config?.quoteEnabled !== false ? <DailyQuotePanel account={account} /> : null}
 

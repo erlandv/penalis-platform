@@ -2,7 +2,7 @@
  * Writer profile: identity fields, public name preference, and profile photo.
  */
 
-import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { AvatarCropper } from '../../components/AvatarCropper';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Icon } from '../../components/icons';
@@ -12,7 +12,7 @@ import { accountApi, ApiError } from '../../lib/api';
 import { getBootstrap } from '../../lib/bootstrap';
 import { AVATAR_ACCEPT, validateAvatarFile } from '../../lib/crop';
 import { displayNameOptions } from '../../lib/profile';
-import type { Account, DisplayNameMode, FieldErrors } from '../../lib/types';
+import type { Account, DisplayNameMode, FieldErrors, ProfileFocus } from '../../lib/types';
 import {
   BIO_MAX_LENGTH,
   collapseBioNewlines,
@@ -26,9 +26,13 @@ import { useToast } from '../../components/toastContext';
 export function Profile({
   account,
   onUpdated,
+  focusTarget = null,
+  onFocusHandled,
 }: {
   account: Account;
   onUpdated: (account: Account) => void;
+  focusTarget?: ProfileFocus;
+  onFocusHandled?: () => void;
 }) {
   const [firstName, setFirstName] = useState(account.firstName);
   const [lastName, setLastName] = useState(account.lastName);
@@ -46,7 +50,55 @@ export function Profile({
   const [cropTarget, setCropTarget] = useState<File | null>(null);
   const [confirmRemoveAvatar, setConfirmRemoveAvatar] = useState(false);
   const [showProfileCard, setShowProfileCard] = useState(false);
+  const [highlightedField, setHighlightedField] = useState<ProfileFocus>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+  const avatarSectionRef = useRef<HTMLElement>(null);
+  const avatarButtonRef = useRef<HTMLButtonElement>(null);
+  const instagramFieldRef = useRef<HTMLLabelElement>(null);
+  const instagramInputRef = useRef<HTMLInputElement>(null);
+  const bioFieldRef = useRef<HTMLLabelElement>(null);
+  const bioInputRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!focusTarget) {
+      return;
+    }
+
+    setHighlightedField(focusTarget);
+
+    const frame = window.requestAnimationFrame(() => {
+      if (focusTarget === 'avatar') {
+        avatarSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        avatarButtonRef.current?.focus({ preventScroll: true });
+      } else if (focusTarget === 'instagram') {
+        instagramFieldRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        instagramInputRef.current?.focus({ preventScroll: true });
+      } else if (focusTarget === 'bio') {
+        bioFieldRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        bioInputRef.current?.focus({ preventScroll: true });
+      }
+
+      onFocusHandled?.();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+    };
+  }, [focusTarget, onFocusHandled]);
+
+  useEffect(() => {
+    if (!highlightedField) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setHighlightedField(null);
+    }, 2400);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [highlightedField]);
 
   const hasAvatar = account.hasAvatar ?? account.avatarId > 0;
 
@@ -189,7 +241,11 @@ export function Profile({
         }
       />
 
-      <section className="penalis-avatar" aria-label="Foto profil">
+      <section
+        ref={avatarSectionRef}
+        className={`penalis-avatar${highlightedField === 'avatar' ? ' is-highlighted' : ''}`}
+        aria-label="Foto profil"
+      >
         <img className="penalis-avatar__preview" src={account.avatarUrl} alt="" width={96} height={96} />
 
         <div className="penalis-avatar__body">
@@ -200,6 +256,7 @@ export function Profile({
 
           <div className="penalis-actions-row">
             <button
+              ref={avatarButtonRef}
               type="button"
               className="penalis-button penalis-button--ghost"
               onClick={openFilePicker}
@@ -296,9 +353,13 @@ export function Profile({
           </label>
         ) : null}
 
-        <label className="penalis-field">
+        <label
+          ref={instagramFieldRef}
+          className={`penalis-field${highlightedField === 'instagram' ? ' is-highlighted' : ''}`}
+        >
           <span>Username Instagram</span>
           <input
+            ref={instagramInputRef}
             type="text"
             value={instagram}
             onChange={(event) => setInstagram(event.target.value)}
@@ -311,9 +372,13 @@ export function Profile({
           <FieldError errors={errors} name="instagram" />
         </label>
 
-        <label className="penalis-field">
+        <label
+          ref={bioFieldRef}
+          className={`penalis-field${highlightedField === 'bio' ? ' is-highlighted' : ''}`}
+        >
           <span>Bio</span>
           <textarea
+            ref={bioInputRef}
             value={description}
             onChange={(event) => setDescription(collapseBioNewlines(event.target.value))}
             rows={5}

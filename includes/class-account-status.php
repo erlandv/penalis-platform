@@ -28,6 +28,8 @@ final class Penalis_Account_Status {
 	public const META_INSTAGRAM         = '_penalis_instagram';
 	public const META_SENATOR           = '_penalis_is_senator';
 
+	public const META_ONBOARDING_DISMISSED = '_penalis_onboarding_dismissed';
+
 	public const META_EMAIL_CHANGE_NEW = '_penalis_email_change_new_email';
 
 	public const LOG_LIMIT = 20;
@@ -132,6 +134,37 @@ final class Penalis_Account_Status {
 		}
 
 		delete_user_meta( $user_id, self::META_SENATOR );
+	}
+
+	/**
+	 * Whether a writer has permanently dismissed the dashboard onboarding checklist.
+	 *
+	 * @param int $user_id User ID.
+	 * @return bool
+	 */
+	public static function is_onboarding_dismissed( $user_id ) {
+		return '1' === (string) get_user_meta( (int) $user_id, self::META_ONBOARDING_DISMISSED, true );
+	}
+
+	/**
+	 * Persist or clear the writer dashboard onboarding dismissal state.
+	 *
+	 * @param int  $user_id   User ID.
+	 * @param bool $dismissed Whether the onboarding checklist is dismissed.
+	 * @return void
+	 */
+	public static function set_onboarding_dismissed( $user_id, $dismissed = true ) {
+		$user_id = (int) $user_id;
+		if ( $user_id <= 0 ) {
+			return;
+		}
+
+		if ( $dismissed ) {
+			update_user_meta( $user_id, self::META_ONBOARDING_DISMISSED, '1' );
+			return;
+		}
+
+		delete_user_meta( $user_id, self::META_ONBOARDING_DISMISSED );
 	}
 
 	/**

@@ -1184,3 +1184,338 @@
     justify-content: center;
   }
 }
+
+/* ==========================================================================
+   Writer onboarding checklist card (Overview) & Profile deep-focus highlight
+   ========================================================================== */
+
+.penalis-onboarding {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.2rem 1.3rem;
+  border: 1px solid var(--penalis-accent-border);
+  border-radius: var(--penalis-radius);
+  background: linear-gradient(
+    135deg,
+    rgba(124, 58, 237, 0.045) 0%,
+    var(--penalis-surface) 55%
+  );
+  box-shadow: var(--penalis-accent-shadow);
+}
+
+.penalis-onboarding__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.penalis-onboarding__eyebrow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+  min-width: 0;
+}
+
+.penalis-onboarding__kicker {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--penalis-accent-strong);
+}
+
+.penalis-onboarding__counter {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  background: var(--penalis-accent-soft);
+  color: var(--penalis-accent-strong);
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.penalis-dashboard-root button.penalis-onboarding__dismiss {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: auto;
+  margin: 0;
+  padding: 0.28rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: var(--penalis-radius-xs);
+  background: transparent;
+  background-image: none;
+  color: var(--penalis-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.penalis-dashboard-root button.penalis-onboarding__dismiss:hover:not(:disabled) {
+  background: var(--penalis-surface);
+  border-color: var(--penalis-border);
+  color: var(--penalis-text);
+}
+
+.penalis-dashboard-root button.penalis-onboarding__dismiss:focus-visible {
+  outline: 2px solid var(--penalis-accent);
+  outline-offset: 2px;
+}
+
+.penalis-dashboard-root button.penalis-onboarding__dismiss svg {
+  width: 14px;
+  height: 14px;
+}
+
+.penalis-onboarding__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.penalis-onboarding__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--penalis-text);
+}
+
+.penalis-onboarding__subtitle {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.penalis-onboarding__progress {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--penalis-accent-soft);
+  overflow: hidden;
+}
+
+.penalis-onboarding__progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--penalis-accent);
+  transition: width 240ms ease;
+}
+
+.penalis-onboarding__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.penalis-onboarding__list-item {
+  min-width: 0;
+  display: flex;
+}
+
+/*
+ * Active WordPress themes often apply `white-space: nowrap`, fixed `height`,
+ * and `margin-bottom` to all `<button>` elements. Reset those explicitly so
+ * step descriptions wrap cleanly inside the 2-column card grid.
+ */
+.penalis-dashboard-root .penalis-onboarding__item,
+.penalis-dashboard-root button.penalis-onboarding__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--penalis-border);
+  border-radius: var(--penalis-radius-md);
+  background: var(--penalis-surface);
+  background-image: none;
+  color: var(--penalis-text);
+  font: inherit;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: normal;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: break-word;
+  box-sizing: border-box;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.penalis-dashboard-root button.penalis-onboarding__item {
+  cursor: pointer;
+}
+
+.penalis-dashboard-root button.penalis-onboarding__item:hover {
+  border-color: var(--penalis-accent);
+  background: var(--penalis-surface-alt);
+  box-shadow: var(--penalis-accent-shadow);
+}
+
+.penalis-dashboard-root button.penalis-onboarding__item:focus-visible {
+  outline: none;
+  border-color: var(--penalis-accent);
+  box-shadow: var(--penalis-accent-ring);
+}
+
+.penalis-dashboard-root .penalis-onboarding__item.is-done {
+  background: var(--penalis-surface-alt);
+  border-color: var(--penalis-border);
+  opacity: 0.82;
+}
+
+.penalis-onboarding__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  margin-top: 0.05rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--penalis-accent-border);
+  background: var(--penalis-accent-soft);
+  color: var(--penalis-accent-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.penalis-onboarding__check.is-done {
+  border-color: var(--penalis-success-border);
+  background: var(--penalis-success-soft);
+  color: var(--penalis-success);
+}
+
+.penalis-onboarding__check svg {
+  width: 14px;
+  height: 14px;
+}
+
+.penalis-onboarding__item-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  height: 100%;
+  white-space: normal;
+}
+
+.penalis-onboarding__item-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--penalis-text);
+  white-space: normal;
+}
+
+.penalis-onboarding__item.is-done .penalis-onboarding__item-title {
+  color: var(--penalis-muted);
+  text-decoration: line-through;
+}
+
+.penalis-onboarding__optional {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.42rem;
+  border-radius: 999px;
+  background: var(--penalis-surface-alt);
+  border: 1px solid var(--penalis-border);
+  color: var(--penalis-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.penalis-onboarding__item-desc {
+  display: block;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--penalis-muted);
+  white-space: normal;
+}
+
+.penalis-onboarding__item-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--penalis-accent);
+  white-space: nowrap;
+}
+
+.penalis-onboarding__item-action svg {
+  width: 15px;
+  height: 15px;
+  transition: transform 140ms ease;
+}
+
+.penalis-dashboard-root button.penalis-onboarding__item:hover .penalis-onboarding__item-action svg {
+  transform: translateX(2px);
+}
+
+.penalis-onboarding__item-status {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--penalis-success);
+  white-space: nowrap;
+}
+
+/* Brief visual highlight when arriving at a Profile field from the onboarding checklist. */
+.penalis-avatar.is-highlighted {
+  border-color: var(--penalis-accent);
+  box-shadow: var(--penalis-accent-ring);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.penalis-field.is-highlighted {
+  padding: 0.65rem 0.75rem;
+  margin: -0.65rem -0.75rem;
+  border-radius: var(--penalis-radius-md);
+  background: var(--penalis-accent-soft);
+  box-shadow: var(--penalis-accent-ring);
+  transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+
+@media (max-width: 780px) {
+  .penalis-onboarding__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .penalis-onboarding {
+    padding: 1rem;
+  }
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildOpenEventMetaParts,
   DISMISSED_EVENT_STORAGE_KEY,
+  dismissedEventStorageKey,
   dismissOpenEvent,
   formatOpenEventTitle,
   isOpenEventDismissed,
@@ -18,23 +19,28 @@ function createMemoryStorage() {
 }
 
 describe('openEvent helpers', () => {
-  it('persists dismissal per edition ID and resurfaces for new editions', () => {
+  it('persists dismissal per edition ID and account ID, isolating different accounts', () => {
     const storage = createMemoryStorage();
 
-    expect(isOpenEventDismissed(12, storage)).toBe(false);
-    dismissOpenEvent(12, storage);
+    expect(dismissedEventStorageKey(42)).toBe(`${DISMISSED_EVENT_STORAGE_KEY}_42`);
+    expect(dismissedEventStorageKey()).toBe(DISMISSED_EVENT_STORAGE_KEY);
 
-    expect(storage.getItem(DISMISSED_EVENT_STORAGE_KEY)).toBe('12');
-    expect(isOpenEventDismissed(12, storage)).toBe(true);
-    expect(isOpenEventDismissed(13, storage)).toBe(false);
+    expect(isOpenEventDismissed(12, 42, storage)).toBe(false);
+    expect(isOpenEventDismissed(12, 99, storage)).toBe(false);
+    dismissOpenEvent(12, 42, storage);
+
+    expect(storage.getItem(`${DISMISSED_EVENT_STORAGE_KEY}_42`)).toBe('12');
+    expect(isOpenEventDismissed(12, 42, storage)).toBe(true);
+    expect(isOpenEventDismissed(12, 99, storage)).toBe(false);
+    expect(isOpenEventDismissed(13, 42, storage)).toBe(false);
   });
 
   it('handles invalid event IDs and missing storage safely', () => {
     const storage = createMemoryStorage();
-    dismissOpenEvent(0, storage);
-    expect(storage.getItem(DISMISSED_EVENT_STORAGE_KEY)).toBeNull();
-    expect(isOpenEventDismissed(0, storage)).toBe(false);
-    expect(isOpenEventDismissed(12, null)).toBe(false);
+    dismissOpenEvent(0, 42, storage);
+    expect(storage.getItem(`${DISMISSED_EVENT_STORAGE_KEY}_42`)).toBeNull();
+    expect(isOpenEventDismissed(0, 42, storage)).toBe(false);
+    expect(isOpenEventDismissed(12, 42, null)).toBe(false);
   });
 
   it('formats event titles without duplicating series names', () => {

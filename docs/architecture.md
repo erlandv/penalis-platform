@@ -523,6 +523,7 @@ activation). Removed only on opt-in destructive uninstall (`uninstall.php`).
 | `_penalis_email_change_new_email` | Candidate email address awaiting confirmation |
 | `_penalis_display_name_mode` | Public name mode (`auto`, `first`, `last`, `username`, `custom`) |
 | `_penalis_instagram` | Normalized optional Instagram handle (without leading `@`, max 30 chars) for internal admin use |
+| `_penalis_onboarding_dismissed` | Flag (`1`) indicating the writer permanently dismissed the dashboard onboarding checklist |
 | `_penalis_author_history` | Historical author slugs for 301 redirects |
 | `_penalis_author_history_reserved` | Indexed reservation rows preventing slug reuse |
 | `_penalis_needs_password` | Flag (`1`) for admin-vouched legacy accounts without a password |
@@ -1367,9 +1368,10 @@ edition is open for registration:
   REST round-trips). `OpenEventBanner.tsx` displays the segment/fragment title,
   schedule & venue, remaining slot count (*"Kapasitas terbatas! Tersisa X dari Y
   slot"*), a **Daftar sekarang** link, and a dismiss button (`×`) that stores
-  only the dismissed edition ID in `localStorage` (`penalis_dismissed_event_id`)
-  so future editions automatically resurface; it also guards `seats <= 0` so a
-  full edition never renders.
+  only the dismissed edition ID in `localStorage` scoped per account
+  (`penalis_dismissed_event_id_<accountId>`) so multi-account logins in the same
+  browser stay isolated and future editions automatically resurface; it also
+  guards `seats <= 0` so a full edition never renders.
 
 ### 7.25 Account Settings Layout, Session Rotation & Delete-Account Guidance
 `/dashboard/?view=settings` (`src/features/settings/Settings.tsx`) uses a
@@ -1396,6 +1398,33 @@ confirmations:
   requests to the configurable contact page (`Penalis_Config::general()['contact_url']`,
   default `/kontak/`, editable under **Penalis → Pengaturan → Umum & Halaman →
   Tautan Legal & Kontak** and exported as `window.penalisDashboard.config.contactUrl`).
+
+### 7.26 Writer Onboarding Checklist (`OnboardingCard.tsx`, `onboarding.ts`, `POST /account/onboarding/dismiss`)
+Displays a non-blocking, server-driven progress card on **Ringkasan** (directly
+below the greeting hero) for all active writers (`role === 'writer'`) whose
+checklist is still incomplete and who have not permanently dismissed it. Staff
+accounts (Senators), `pending_verification`, and `suspended` accounts never see
+the card:
+- **Live completion state (`src/features/overview/onboarding.ts`):** Derives
+  four steps directly from live `Account` and Overview `counts` data with zero
+  extra fetches: (1) **Pasang foto profil** (`hasAvatar`), (2) **Tulis bio
+  singkat** (`description`), (3) **Tambahkan username Instagram** (`instagram`,
+  badged *Opsional*), and (4) **Buat karya pertamamu** (`counts.all > 0`).
+  Headlines adapt automatically between brand-new writers (`counts.all === 0`,
+  *Langkah Awal*) and returning writers with incomplete profiles (*Kelengkapan
+  Profil*), and the card hides automatically once all four steps are complete.
+- **Deep-focus navigation into `Profil` (`ProfileFocus`):** Clicking an
+  incomplete profile step switches to `/dashboard/?view=profile`, smoothly
+  scrolls to the matching section (`avatar`, `bio`, or `instagram`), focuses the
+  target control (`Ganti foto` button, Bio `<textarea>`, or Instagram `<input>`),
+  and applies a brief accent highlight (`.is-highlighted`) before clearing.
+  Clicking **Buat karya pertamamu** opens the article editor directly.
+- **Permanent server-side dismissal:** Clicking **Sembunyikan** calls
+  `POST /penalis/v1/account/onboarding/dismiss` (`require_active_writer`),
+  persisting `_penalis_onboarding_dismissed = 1` via
+  `Penalis_Account_Status::set_onboarding_dismissed()` so dismissal stays in
+  sync across devices and is exposed as `onboardingDismissed` on
+  `GET /penalis/v1/account` (and cleaned up during opt-in uninstall).
 
 
 

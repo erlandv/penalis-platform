@@ -34,6 +34,7 @@ delete_metadata( 'user', 0, '_penalis_legacy_avatar_id', '', true );
 delete_metadata( 'user', 0, '_penalis_daily_quote', '', true );
 delete_metadata( 'user', 0, '_penalis_daily_quote_expires', '', true );
 delete_metadata( 'user', 0, '_penalis_daily_quote_publishes', '', true );
+delete_metadata( 'user', 0, '_penalis_onboarding_dismissed', '', true );
 
 // Remove derived standalone avatar files when the site owner opted into data removal.
 $penalis_uploads = wp_upload_dir();
@@ -187,6 +188,7 @@ $penalis_meta_keys = array(
 	'_penalis_status_log',
 	'_penalis_display_name_mode',
 	'_penalis_instagram',
+	'_penalis_onboarding_dismissed',
 	'_penalis_otp_registration',
 	'_penalis_otp_legacy',
 	'_penalis_otp_email_change',

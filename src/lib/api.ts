@@ -385,6 +385,14 @@ export const accountApi = {
 
   /** Detach the profile photo and fall back to the site default. */
   removeAvatar: () => request<Account>('/account/avatar', { method: 'DELETE' }),
+
+  /** Permanently dismiss the writer onboarding checklist on Ringkasan. */
+  dismissOnboarding: () =>
+    request<Account>('/account/onboarding/dismiss', {
+      method: 'POST',
+      fallbackMessage: 'Panduan langkah awal tidak dapat disembunyikan. Silakan coba lagi.',
+      retryAuth: true,
+    }),
 };
 
 /* ----------------------------- Registration ---------------------------- */

@@ -20,6 +20,7 @@ import type {
   DashboardNotification,
   EditorFocus,
   FieldErrors,
+  ProfileFocus,
   ViewName,
 } from '../lib/types';
 import { hasErrors, validatePasswordPair } from '../lib/validation';
@@ -190,6 +191,7 @@ export function App() {
   const [editorFocus, setEditorFocus] = useState<EditorFocus>(() =>
     readParam(DEEPLINK.editorFocus) === EDITOR_FOCUS_FEEDBACK ? 'feedback' : null,
   );
+  const [profileFocus, setProfileFocus] = useState<ProfileFocus>(null);
   /*
    * Article open in the reviewer reader (`?view=review&id=<post_id>`).
    *
@@ -303,6 +305,7 @@ export function App() {
       setEditorFocus(
         requested === 'editor' && readParam(DEEPLINK.editorFocus) === EDITOR_FOCUS_FEEDBACK ? 'feedback' : null,
       );
+      setProfileFocus(null);
       setReviewingId(requested === 'review' ? articleId : undefined);
     };
 
@@ -368,6 +371,10 @@ export function App() {
     }, 2000);
     return () => clearTimeout(timer);
   }, [account]);
+
+  const clearProfileFocus = useCallback(() => {
+    setProfileFocus(null);
+  }, []);
 
   const handleNotificationsChanged = useCallback((unreadCount: number) => {
     setAccount((prev) => {
@@ -510,6 +517,10 @@ export function App() {
       setEditorFocus(null);
     }
 
+    if (next === 'profile') {
+      setProfileFocus(null);
+    }
+
     /*
      * The nav item is the queue, not a submission: leaving Review through the
      * menu closes any reader that a notification deep-link had opened, so the
@@ -536,6 +547,20 @@ export function App() {
 
     setView(next);
     writeViewUrl(next);
+  };
+
+  const openProfile = (focus: ProfileFocus = null) => {
+    if (!canAccessView(role, 'profile')) {
+      return;
+    }
+
+    const sameView = view === 'profile';
+    setProfileFocus(focus);
+    setView('profile');
+
+    if (!sameView) {
+      writeViewUrl('profile');
+    }
   };
 
   const openEditor = (id?: number, focus: EditorFocus = null) => {
@@ -628,6 +653,8 @@ export function App() {
             role={role}
             notifications={notifications}
             onOpenEditor={() => openEditor()}
+            onOpenProfile={openProfile}
+            onAccountUpdated={setAccount}
             onOpenNotificationArticle={openNotificationArticle}
             onOpenArticles={() => navigate('articles')}
             onOpenNotifications={() => navigate('notifications')}
@@ -679,7 +706,14 @@ export function App() {
       case 'media':
         return <Media />;
       case 'profile':
-        return <Profile account={account} onUpdated={setAccount} />;
+        return (
+          <Profile
+            account={account}
+            onUpdated={setAccount}
+            focusTarget={profileFocus}
+            onFocusHandled={clearProfileFocus}
+          />
+        );
       case 'settings':
         return (
           <Settings

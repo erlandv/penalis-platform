@@ -10,6 +10,20 @@ import type { OpenEventAnnouncement } from '../../lib/types';
 
 export const DISMISSED_EVENT_STORAGE_KEY = 'penalis_dismissed_event_id';
 
+/**
+ * Resolve the localStorage key for event banner dismissal.
+ *
+ * Scoped per account ID so dismissing an event banner in one writer account
+ * does not hide it for another account signed into the same browser.
+ */
+export function dismissedEventStorageKey(accountId?: number): string {
+  if (typeof accountId === 'number' && Number.isInteger(accountId) && accountId > 0) {
+    return `${DISMISSED_EVENT_STORAGE_KEY}_${accountId}`;
+  }
+
+  return DISMISSED_EVENT_STORAGE_KEY;
+}
+
 function resolveStorage(override?: Pick<Storage, 'getItem' | 'setItem'> | null): Storage | null {
   if (override !== undefined) {
     return override as Storage | null;
@@ -26,6 +40,7 @@ function resolveStorage(override?: Pick<Storage, 'getItem' | 'setItem'> | null):
 
 export function isOpenEventDismissed(
   eventId: number,
+  accountId?: number,
   storage?: Pick<Storage, 'getItem' | 'setItem'> | null,
 ): boolean {
   if (!Number.isInteger(eventId) || eventId <= 0) {
@@ -38,7 +53,7 @@ export function isOpenEventDismissed(
   }
 
   try {
-    return store.getItem(DISMISSED_EVENT_STORAGE_KEY) === String(eventId);
+    return store.getItem(dismissedEventStorageKey(accountId)) === String(eventId);
   } catch {
     return false;
   }
@@ -46,6 +61,7 @@ export function isOpenEventDismissed(
 
 export function dismissOpenEvent(
   eventId: number,
+  accountId?: number,
   storage?: Pick<Storage, 'getItem' | 'setItem'> | null,
 ): void {
   if (!Number.isInteger(eventId) || eventId <= 0) {
@@ -58,7 +74,7 @@ export function dismissOpenEvent(
   }
 
   try {
-    store.setItem(DISMISSED_EVENT_STORAGE_KEY, String(eventId));
+    store.setItem(dismissedEventStorageKey(accountId), String(eventId));
   } catch {
     // Ignore quota or private-mode storage errors.
   }

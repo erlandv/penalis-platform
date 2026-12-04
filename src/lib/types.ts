@@ -166,6 +166,12 @@ export type EditorialAction =
  */
 export type EditorFocus = 'feedback' | null;
 
+/**
+ * Section of the profile view to reveal and focus when arriving from the
+ * writer onboarding checklist on Ringkasan.
+ */
+export type ProfileFocus = 'avatar' | 'bio' | 'instagram' | null;
+
 export interface ReviewHistoryEntry {
   action: EditorialAction | string;
   actionLabel: string;
@@ -260,6 +266,7 @@ export interface Account {
   counts: AccountCounts;
   unreadNotifications?: number;
   notificationPreferences?: NotificationPreferences;
+  onboardingDismissed?: boolean;
   registrationOn: boolean;
 }
 

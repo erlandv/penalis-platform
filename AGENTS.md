@@ -79,10 +79,12 @@ register -> verify email -> active writer -> write draft in /dashboard/ -> submi
   submitted articles under **Penalis → Review Karya Tulis** (with a unified
   overview at **Penalis → Ringkasan**).
 - Active writers receive the `penalis_writer` role and use `/dashboard/` for
-  overview (including the 24-hour **#KalimatHariIni** social-note composer and
-  an optional dismissible **Event Penalis Selanjutnya** announcement banner
-  bridged from `penalis-event` when an edition is open), notifications, own
-  articles, editor, media, profile, and settings.
+  overview (including a dismissible **Langkah Awal** / **Kelengkapan Profil**
+  onboarding checklist card with deep-focus links into `Profil` and the editor,
+  persisted via `_penalis_onboarding_dismissed`, the 24-hour **#KalimatHariIni**
+  social-note composer, and an optional dismissible **Event Penalis
+  Selanjutnya** announcement banner bridged from `penalis-event` when an edition
+  is open), notifications, own articles, editor, media, profile, and settings.
 - Active writers may also publish one short **#KalimatHariIni** sentence (max
   200 characters, 3 lines, no history, 24-hour TTL) and edit it in place
   without resetting its 24-hour expiry or bumping its `/kalimat-hari-ini/` feed

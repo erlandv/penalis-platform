@@ -7704,6 +7704,55 @@ penalis_same(
 );
 remove_filter( 'penalis_platform_open_event', $penalis_event_suppress_cb );
 
+// 10. Writer dashboard onboarding checklist dismissal persistence and REST endpoint.
+penalis_reset();
+$GLOBALS['wpdb'] = new Penalis_Test_WPDB();
+penalis_auth_writer( 88 );
+$GLOBALS['penalis_test_current_user'] = 88;
+
+penalis_same(
+	false,
+	Penalis_Account_Status::is_onboarding_dismissed( 88 ),
+	'Writer onboarding dismissal defaults to false.'
+);
+$onboarding_before = Penalis_Rest_Api::get_account()->get_data();
+penalis_same(
+	false,
+	$onboarding_before['onboardingDismissed'],
+	'Account payload reports onboardingDismissed=false before dismissal.'
+);
+penalis_assert(
+	null === penalis_guard( 88, '/penalis/v1/account/onboarding/dismiss', 'POST' ),
+	'An active writer is allowed to POST /penalis/v1/account/onboarding/dismiss.'
+);
+
+$onboarding_response = Penalis_Rest_Api::dismiss_onboarding();
+penalis_assert( $onboarding_response instanceof WP_REST_Response, 'dismiss_onboarding() returns a REST response.' );
+$onboarding_after = $onboarding_response->get_data();
+penalis_same(
+	true,
+	$onboarding_after['onboardingDismissed'],
+	'dismiss_onboarding() returns updated account payload with onboardingDismissed=true.'
+);
+penalis_same(
+	true,
+	Penalis_Account_Status::is_onboarding_dismissed( 88 ),
+	'dismiss_onboarding() persists _penalis_onboarding_dismissed user meta.'
+);
+
+Penalis_Account_Status::set_onboarding_dismissed( 88, false );
+penalis_same(
+	false,
+	Penalis_Account_Status::is_onboarding_dismissed( 88 ),
+	'set_onboarding_dismissed( ..., false ) clears the dismissal flag.'
+);
+
+$GLOBALS['penalis_test_users'][89] = new WP_User( 89, array( 'subscriber' ) );
+Penalis_Account_Status::initialize_pending( 89 );
+$pending_dismiss_guard = penalis_guard( 89, '/penalis/v1/account/onboarding/dismiss', 'POST' );
+penalis_assert( is_wp_error( $pending_dismiss_guard ), 'A pending account cannot dismiss writer onboarding.' );
+penalis_same( 'penalis_account_inactive', $pending_dismiss_guard->get_error_code(), 'Pending onboarding dismissal returns penalis_account_inactive.' );
+
 penalis_reset();
 
 /* -------------------------------------------------------------------------

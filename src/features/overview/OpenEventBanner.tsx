@@ -15,8 +15,14 @@ import {
   isOpenEventDismissed,
 } from './openEvent';
 
-export function OpenEventBanner({ event }: { event: OpenEventAnnouncement }) {
-  const [dismissed, setDismissed] = useState(() => isOpenEventDismissed(event.id));
+export function OpenEventBanner({
+  event,
+  accountId,
+}: {
+  event: OpenEventAnnouncement;
+  accountId: number;
+}) {
+  const [dismissed, setDismissed] = useState(() => isOpenEventDismissed(event.id, accountId));
 
   const capacity = Math.max(1, event.capacity);
   const seats = Math.max(0, Math.min(capacity, event.remainingSeats));
@@ -30,7 +36,7 @@ export function OpenEventBanner({ event }: { event: OpenEventAnnouncement }) {
   const isLowSeats = seats <= 10;
 
   const handleDismiss = () => {
-    dismissOpenEvent(event.id);
+    dismissOpenEvent(event.id, accountId);
     setDismissed(true);
   };
 
