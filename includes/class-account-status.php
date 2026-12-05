@@ -30,7 +30,13 @@ final class Penalis_Account_Status {
 
 	public const META_ONBOARDING_DISMISSED = '_penalis_onboarding_dismissed';
 
-	public const META_EMAIL_CHANGE_NEW = '_penalis_email_change_new_email';
+	public const META_EMAIL_CHANGE_NEW     = '_penalis_email_change_new_email';
+	public const META_EMAIL_CHANGE_EXPIRES = '_penalis_email_change_expires';
+
+	/**
+	 * Lifetime of an unconfirmed email-change request in seconds (1 hour).
+	 */
+	public const EMAIL_CHANGE_TTL = 3600;
 
 	public const LOG_LIMIT = 20;
 
@@ -664,27 +670,71 @@ final class Penalis_Account_Status {
 	}
 
 	/**
-	 * Store the candidate address for a pending email change.
+	 * Store the candidate address for a pending email change with an automatic
+	 * expiration timestamp so abandoned requests never linger permanently.
 	 *
 	 * The address is only a display hint until the OTP challenge is consumed;
 	 * the challenge itself is the authority.
 	 *
 	 * @param int    $user_id   User ID.
 	 * @param string $new_email Requested address.
+	 * @param int    $ttl       Pending lifetime in seconds (default 1 hour).
 	 * @return bool
 	 */
-	public static function set_pending_email( $user_id, $new_email ) {
-		return update_user_meta( (int) $user_id, self::META_EMAIL_CHANGE_NEW, sanitize_email( (string) $new_email ) );
+	public static function set_pending_email( $user_id, $new_email, $ttl = self::EMAIL_CHANGE_TTL ) {
+		$user_id = (int) $user_id;
+		$email   = sanitize_email( (string) $new_email );
+
+		if ( $user_id <= 0 || '' === $email ) {
+			return false;
+		}
+
+		$expires = time() + max( 60, (int) $ttl );
+		update_user_meta( $user_id, self::META_EMAIL_CHANGE_EXPIRES, $expires );
+
+		return (bool) update_user_meta( $user_id, self::META_EMAIL_CHANGE_NEW, $email );
 	}
 
 	/**
-	 * Read the pending email change for a user.
+	 * Read the still-valid pending email change for a user.
+	 *
+	 * Automatically discards expired requests (and legacy pre-TTL records whose
+	 * OTP challenge is no longer active) so stale pending addresses disappear
+	 * cleanly without manual intervention.
 	 *
 	 * @param int $user_id User ID.
 	 * @return string
 	 */
 	public static function get_pending_email( $user_id ) {
-		return (string) get_user_meta( (int) $user_id, self::META_EMAIL_CHANGE_NEW, true );
+		$user_id = (int) $user_id;
+		$email   = (string) get_user_meta( $user_id, self::META_EMAIL_CHANGE_NEW, true );
+
+		if ( '' === $email ) {
+			return '';
+		}
+
+		$expires = (int) get_user_meta( $user_id, self::META_EMAIL_CHANGE_EXPIRES, true );
+
+		if ( $expires > 0 ) {
+			if ( $expires <= time() ) {
+				if ( class_exists( 'Penalis_Otp' ) ) {
+					Penalis_Otp::clear_purpose( 'email_change', $user_id );
+				}
+				self::clear_email_change( $user_id );
+				return '';
+			}
+
+			return $email;
+		}
+
+		// Legacy pre-TTL record (saved before `_penalis_email_change_expires`
+		// existed): keep it only while its OTP challenge is still live.
+		if ( class_exists( 'Penalis_Otp' ) && '' === Penalis_Otp::current( 'email_change', $user_id ) ) {
+			self::clear_email_change( $user_id );
+			return '';
+		}
+
+		return $email;
 	}
 
 	/**
@@ -694,7 +744,9 @@ final class Penalis_Account_Status {
 	 * @return void
 	 */
 	public static function clear_email_change( $user_id ) {
-		delete_user_meta( (int) $user_id, self::META_EMAIL_CHANGE_NEW );
+		$user_id = (int) $user_id;
+		delete_user_meta( $user_id, self::META_EMAIL_CHANGE_NEW );
+		delete_user_meta( $user_id, self::META_EMAIL_CHANGE_EXPIRES );
 	}
 
 	/**

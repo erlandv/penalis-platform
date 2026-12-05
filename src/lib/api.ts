@@ -369,6 +369,14 @@ export const accountApi = {
       method: 'POST',
     }),
 
+  /** Cancel a pending email change and invalidate its active OTP challenge. */
+  cancelEmailChange: () =>
+    request<Account>('/account/email', {
+      method: 'DELETE',
+      fallbackMessage: 'Permintaan perubahan email tidak dapat dibatalkan.',
+      retryAuth: true,
+    }),
+
   /** Upload a cropped profile photo to dedicated avatar storage. */
   setAvatar: (file: File) => {
     const form = new FormData();

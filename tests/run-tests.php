@@ -7848,6 +7848,52 @@ penalis_assert( $created_guide_id > 0, 'ensure_writer_guide_page() creates the /
 penalis_same( $created_guide_id, Penalis_Writer_Guide::page_id(), 'ensure_writer_guide_page() stores penalis_guide_page_id.' );
 penalis_same( $created_guide_id, Penalis_Activator::ensure_writer_guide_page(), 'ensure_writer_guide_page() is idempotent.' );
 
+// 12. Pending email-change 1-hour TTL expiration, legacy cleanup, and explicit cancel.
+penalis_reset();
+$GLOBALS['wpdb'] = new Penalis_Test_WPDB();
+penalis_auth_writer( 90 );
+$GLOBALS['penalis_test_users'][90]->user_email = 'lama90@example.com';
+$GLOBALS['penalis_test_users'][90]->user_pass  = 'hash:PasswordKuat90!';
+$GLOBALS['penalis_test_current_user']          = 90;
+
+$cancel_req_result = Penalis_Email_Change::request( 90, 'baru90@example.com', 'PasswordKuat90!' );
+penalis_assert( is_array( $cancel_req_result ), 'Email change request issues a challenge.' );
+$cancel_challenge_id = (string) $cancel_req_result['challenge_id'];
+$cancel_code         = penalis_last_code();
+penalis_same( 'baru90@example.com', Penalis_Account_Status::get_pending_email( 90 ), 'Pending email is visible before cancellation.' );
+penalis_assert(
+	(int) get_user_meta( 90, Penalis_Account_Status::META_EMAIL_CHANGE_EXPIRES, true ) > time(),
+	'set_pending_email() stores a future expiration timestamp.'
+);
+penalis_assert(
+	null === penalis_guard( 90, '/penalis/v1/account/email', 'DELETE' ),
+	'DELETE /penalis/v1/account/email is permitted by the REST access guard.'
+);
+
+$cancel_resp = Penalis_Rest_Api::cancel_email_change();
+penalis_assert( $cancel_resp instanceof WP_REST_Response, 'cancel_email_change() returns a REST response.' );
+penalis_same( '', $cancel_resp->get_data()['pendingEmail'], 'cancel_email_change() clears pendingEmail in the account payload.' );
+penalis_same( '', Penalis_Account_Status::get_pending_email( 90 ), 'Pending email meta is removed after cancellation.' );
+penalis_same( '', Penalis_Otp::current( 'email_change', 90 ), 'Active email_change OTP is invalidated after cancellation.' );
+
+$confirm_after_cancel = Penalis_Email_Change::confirm( 90, $cancel_challenge_id, $cancel_code );
+penalis_assert( is_wp_error( $confirm_after_cancel ), 'A previously issued OTP code cannot be confirmed after cancellation.' );
+penalis_same( 'lama90@example.com', $GLOBALS['penalis_test_users'][90]->user_email, 'Account email stays unchanged after cancelled confirmation attempt.' );
+
+// Automatic expiration after the 1-hour pending TTL clears stale state and blocks passwordless resend.
+Penalis_Account_Status::set_pending_email( 90, 'kadaluarsa@example.com' );
+update_user_meta( 90, Penalis_Account_Status::META_EMAIL_CHANGE_EXPIRES, time() - 5 );
+penalis_same( '', Penalis_Account_Status::get_pending_email( 90 ), 'Expired pending email is automatically cleared on read.' );
+penalis_same( '', (string) get_user_meta( 90, Penalis_Account_Status::META_EMAIL_CHANGE_NEW, true ), 'Expired pending email meta is deleted.' );
+$resend_after_expiry = Penalis_Email_Change::resend( 90 );
+penalis_assert( is_wp_error( $resend_after_expiry ), 'Resend refuses an expired pending email change.' );
+penalis_same( 'penalis_email_change_missing', $resend_after_expiry->get_error_code(), 'Resend returns penalis_email_change_missing after TTL expiry.' );
+
+// Legacy pre-TTL pending email without an active OTP is automatically cleaned up.
+update_user_meta( 90, Penalis_Account_Status::META_EMAIL_CHANGE_NEW, 'legacy_stale@example.com' );
+delete_user_meta( 90, Penalis_Account_Status::META_EMAIL_CHANGE_EXPIRES );
+penalis_same( '', Penalis_Account_Status::get_pending_email( 90 ), 'Legacy pre-TTL pending email with no active OTP is cleaned up automatically.' );
+
 penalis_reset();
 
 /* -------------------------------------------------------------------------

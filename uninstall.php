@@ -205,6 +205,7 @@ $penalis_meta_keys = array(
 	'_penalis_otp_legacy',
 	'_penalis_otp_email_change',
 	'_penalis_email_change_new_email',
+	'_penalis_email_change_expires',
 	'_penalis_last_email_failed_at',
 	'_penalis_last_email_failed_context',
 	'_penalis_notifications',

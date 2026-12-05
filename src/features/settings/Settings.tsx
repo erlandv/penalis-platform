@@ -32,7 +32,7 @@ import { PasswordInput } from '../../components/PasswordInput';
 import { PasswordMatchHint } from '../../components/PasswordMatchHint';
 import { PasswordStrengthMeter } from '../../components/PasswordStrengthMeter';
 import { useToast } from '../../components/toastContext';
-import { ErrorBanner, FieldError, FieldHint, PageHeading } from '../../components/ui';
+import { ErrorBanner, FieldError, FieldHint, Notice, PageHeading } from '../../components/ui';
 
 function SettingsSection({
   title,
@@ -200,6 +200,8 @@ export function Settings({
   const [emailChallenge, setEmailChallenge] = useState<ActiveChallenge | null>(null);
   const [emailCodeError, setEmailCodeError] = useState('');
   const [emailVerifying, setEmailVerifying] = useState(false);
+  const [emailResuming, setEmailResuming] = useState(false);
+  const [emailCancelling, setEmailCancelling] = useState(false);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -344,6 +346,63 @@ export function Settings({
     setEmailCodeError('');
     setEmailError('');
     setEmailErrors({});
+  };
+
+  const resumePendingEmail = async () => {
+    if (emailResuming || emailCancelling || !account.pendingEmail) {
+      return;
+    }
+
+    setEmailError('');
+    setEmailCodeError('');
+    setEmailResuming(true);
+
+    try {
+      const result = await accountApi.resendEmailChange();
+      setEmailChallenge(toActiveChallenge(result, result.pendingEmail || account.pendingEmail));
+      showToast('Kode verifikasi baru telah dikirim.');
+    } catch (caught) {
+      if (caught instanceof ApiError) {
+        setEmailError(caught.message);
+        if (caught.status === 409) {
+          try {
+            onUpdated(await accountApi.get());
+          } catch {
+            // Keep the server error visible even if refresh fails.
+          }
+        }
+      } else {
+        setEmailError('Kode verifikasi tidak dapat dikirim ulang.');
+      }
+    } finally {
+      setEmailResuming(false);
+    }
+  };
+
+  const cancelEmailChange = async () => {
+    if (emailCancelling || emailResuming) {
+      return;
+    }
+
+    setEmailError('');
+    setEmailCodeError('');
+    setEmailCancelling(true);
+
+    try {
+      const updated = await accountApi.cancelEmailChange();
+      setEmailChallenge(null);
+      setNewEmail('');
+      setEmailPassword('');
+      setEmailErrors({});
+      onUpdated(updated);
+      showToast('Permintaan perubahan email telah dibatalkan.');
+    } catch (caught) {
+      const message =
+        caught instanceof ApiError ? caught.message : 'Permintaan perubahan email tidak dapat dibatalkan.';
+      setEmailError(message);
+    } finally {
+      setEmailCancelling(false);
+    }
   };
 
   const togglePreference = (channel: keyof NotificationPreferences, action: EditorialAction, enabled: boolean) => {
@@ -581,13 +640,45 @@ export function Settings({
                 onVerify={verifyEmailChange}
                 onResend={resendEmailChange}
                 onEditEmail={editPendingEmail}
+                onCancel={() => void cancelEmailChange()}
+                cancelBusy={emailCancelling}
                 resendNoticeText="Kode verifikasi baru telah dikirim."
                 error={emailCodeError}
                 busy={emailVerifying}
                 verifyLabel="Konfirmasi email baru"
               />
             ) : (
-              <form className="penalis-form penalis-form--narrow" onSubmit={submitEmail} noValidate>
+              <>
+                {account.pendingEmail ? (
+                  <Notice tone="info">
+                    <div className="penalis-pending-email">
+                      <p>
+                        Perubahan email ke <strong>{account.pendingEmail}</strong> sedang menunggu konfirmasi kode
+                        OTP.
+                      </p>
+                      <div className="penalis-form__actions">
+                        <button
+                          type="button"
+                          className="penalis-button penalis-button--primary"
+                          onClick={() => void resumePendingEmail()}
+                          disabled={emailResuming || emailCancelling}
+                        >
+                          {emailResuming ? 'Mengirim…' : 'Kirim ulang kode'}
+                        </button>
+                        <button
+                          type="button"
+                          className="penalis-button penalis-button--ghost"
+                          onClick={() => void cancelEmailChange()}
+                          disabled={emailCancelling || emailResuming}
+                        >
+                          {emailCancelling ? 'Membatalkan…' : 'Batalkan'}
+                        </button>
+                      </div>
+                    </div>
+                  </Notice>
+                ) : null}
+
+                <form className="penalis-form penalis-form--narrow" onSubmit={submitEmail} noValidate>
                 <label className="penalis-field">
                   <span>Email Baru</span>
                   <input
@@ -631,6 +722,7 @@ export function Settings({
                   </button>
                 </div>
               </form>
+              </>
             )}
           </>
         ) : (

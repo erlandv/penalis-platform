@@ -184,6 +184,51 @@ final class Penalis_Email_Change {
 	}
 
 	/**
+	 * Cancel a pending email change and invalidate its active OTP challenge.
+	 *
+	 * Runs under the account's OTP advisory lock so cancellation cannot race
+	 * with an in-flight confirmation attempt.
+	 *
+	 * @param int $user_id Signed-in owner.
+	 * @return array|WP_Error
+	 */
+	public static function cancel( $user_id ) {
+		$user_id = (int) $user_id;
+
+		if ( $user_id <= 0 ) {
+			return new WP_Error( 'penalis_not_authenticated', 'Kamu harus login terlebih dahulu.', array( 'status' => 401 ) );
+		}
+
+		if ( ! self::can_change( $user_id ) ) {
+			return new WP_Error(
+				'penalis_email_change_forbidden',
+				'Alamat email akun ini belum dapat diubah. Silakan hubungi Senator Penalis.',
+				array( 'status' => 403 )
+			);
+		}
+
+		$result = Penalis_Account_Status::with_advisory_lock(
+			Penalis_Otp::lock_key( 'email_change', $user_id ),
+			5,
+			static function () use ( $user_id ) {
+				Penalis_Otp::clear_purpose( 'email_change', $user_id );
+				Penalis_Account_Status::clear_email_change( $user_id );
+
+				return array(
+					'message' => 'Permintaan perubahan email telah dibatalkan.',
+				);
+			},
+			new WP_Error(
+				'penalis_otp_busy',
+				'Permintaan sedang diproses. Silakan coba lagi sebentar.',
+				array( 'status' => 503 )
+			)
+		);
+
+		return $result;
+	}
+
+	/**
 	 * Consume an email-change challenge and apply the new address.
 	 *
 	 * @param int    $user_id      Signed-in owner.

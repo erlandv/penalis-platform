@@ -521,6 +521,7 @@ activation). Removed only on opt-in destructive uninstall (`uninstall.php`).
 | `_penalis_otp_legacy` | Pending legacy activation challenge |
 | `_penalis_otp_email_change` | Pending email-change challenge |
 | `_penalis_email_change_new_email` | Candidate email address awaiting confirmation |
+| `_penalis_email_change_expires` | Unix timestamp (default 1 hour TTL) after which an unconfirmed pending email change auto-expires |
 | `_penalis_display_name_mode` | Public name mode (`auto`, `first`, `last`, `username`, `custom`) |
 | `_penalis_instagram` | Normalized optional Instagram handle (without leading `@`, max 30 chars) for internal admin use |
 | `_penalis_onboarding_dismissed` | Flag (`1`) indicating the writer permanently dismissed the dashboard onboarding checklist |

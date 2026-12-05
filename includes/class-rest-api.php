@@ -268,18 +268,25 @@ final class Penalis_Rest_Api {
 			self::NAMESPACE_V1,
 			'/account/email',
 			array(
-				'methods'             => WP_REST_Server::CREATABLE,
-				'callback'            => array( __CLASS__, 'request_email_change' ),
-				'permission_callback' => array( __CLASS__, 'require_logged_in' ),
-				'args'                => array(
-					'new_email'        => array(
-						'type'     => 'string',
-						'required' => true,
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( __CLASS__, 'request_email_change' ),
+					'permission_callback' => array( __CLASS__, 'require_logged_in' ),
+					'args'                => array(
+						'new_email'        => array(
+							'type'     => 'string',
+							'required' => true,
+						),
+						'current_password' => array(
+							'type'     => 'string',
+							'required' => true,
+						),
 					),
-					'current_password' => array(
-						'type'     => 'string',
-						'required' => true,
-					),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( __CLASS__, 'cancel_email_change' ),
+					'permission_callback' => array( __CLASS__, 'require_logged_in' ),
 				),
 			)
 		);
@@ -1178,6 +1185,21 @@ final class Penalis_Rest_Api {
 		}
 
 		return new WP_REST_Response( $result, 202 );
+	}
+
+	/**
+	 * Cancel a pending email change and invalidate its active OTP challenge.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public static function cancel_email_change() {
+		$result = Penalis_Email_Change::cancel( get_current_user_id() );
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		return self::get_account();
 	}
 
 	/**

@@ -12,6 +12,16 @@
   gap: 0.75rem;
 }
 
+.penalis-pending-email {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.penalis-pending-email p {
+  margin: 0;
+}
+
 .penalis-field {
   display: flex;
   flex-direction: column;

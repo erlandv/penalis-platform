@@ -163,6 +163,34 @@ final class Penalis_Otp {
 	}
 
 	/**
+	 * Delete the stored challenge for a single OTP purpose without touching
+	 * other purposes or wiping rate-limit / failure tracking.
+	 *
+	 * Used when a writer cancels a pending email change so any code already
+	 * sent to the candidate address is immediately invalidated.
+	 *
+	 * @param string $purpose Purpose (`registration`, `legacy`, `email_change`).
+	 * @param int    $user_id User ID.
+	 * @return void
+	 */
+	public static function clear_purpose( $purpose, $user_id ) {
+		$user_id = (int) $user_id;
+
+		if ( $user_id <= 0 || ! in_array( $purpose, self::PURPOSES, true ) ) {
+			return;
+		}
+
+		$key   = '_penalis_otp_' . $purpose;
+		$state = get_user_meta( $user_id, $key, true );
+
+		if ( is_array( $state ) && isset( $state['id'] ) ) {
+			delete_transient( 'penalis_otp_' . hash( 'sha256', (string) $state['id'] ) );
+		}
+
+		delete_user_meta( $user_id, $key );
+	}
+
+	/**
 	 * Delete every stored challenge for a user.
 	 *
 	 * Called when an account changes status so a pending code cannot be used

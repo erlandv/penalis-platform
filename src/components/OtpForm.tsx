@@ -51,6 +51,10 @@ export interface OtpFormProps {
    * no change-address affordance is shown (registration verification).
    */
   onEditEmail?: () => void;
+  /** Optional cancel action rendered beside the primary verify button. */
+  onCancel?: () => void;
+  cancelLabel?: string;
+  cancelBusy?: boolean;
   /** Extra fields rendered above the submit button (for example a password). */
   children?: ReactNode;
 }
@@ -67,6 +71,9 @@ export function OtpForm({
   verifyLabel = 'Verifikasi Kode',
   resendNoticeText = 'Jika permintaan memenuhi syarat, kode verifikasi telah dikirim.',
   onEditEmail,
+  onCancel,
+  cancelLabel = 'Batalkan',
+  cancelBusy = false,
   children,
 }: OtpFormProps) {
   const fieldId = useId();
@@ -279,13 +286,33 @@ export function OtpForm({
 
       {children}
 
-      <button
-        type="submit"
-        className="penalis-button penalis-button--primary"
-        disabled={busy || !isOtpCodeComplete(code)}
-      >
-        {busy ? <Spinner label="Memverifikasi…" /> : verifyLabel}
-      </button>
+      {onCancel ? (
+        <div className="penalis-form__actions">
+          <button
+            type="submit"
+            className="penalis-button penalis-button--primary"
+            disabled={busy || cancelBusy || !isOtpCodeComplete(code)}
+          >
+            {busy ? <Spinner label="Memverifikasi…" /> : verifyLabel}
+          </button>
+          <button
+            type="button"
+            className="penalis-button penalis-button--ghost"
+            onClick={onCancel}
+            disabled={busy || cancelBusy || resending}
+          >
+            {cancelBusy ? 'Membatalkan…' : cancelLabel}
+          </button>
+        </div>
+      ) : (
+        <button
+          type="submit"
+          className="penalis-button penalis-button--primary"
+          disabled={busy || !isOtpCodeComplete(code)}
+        >
+          {busy ? <Spinner label="Memverifikasi…" /> : verifyLabel}
+        </button>
+      )}
 
       <p className="penalis-otp-resend">
         Belum menerima kode?{' '}
