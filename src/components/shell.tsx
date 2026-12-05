@@ -182,6 +182,7 @@ function AccountMenu({
   account,
   role,
   authorsUrl,
+  guideUrl,
   adminUrl,
   reviewUrl,
   logoutUrl,
@@ -190,6 +191,7 @@ function AccountMenu({
   account: Account;
   role: DashboardRole;
   authorsUrl?: string;
+  guideUrl?: string;
   adminUrl?: string;
   reviewUrl?: string;
   logoutUrl: string;
@@ -402,6 +404,19 @@ function AccountMenu({
               </>
             )}
 
+            {guideUrl ? (
+              <a
+                className="penalis-account__item"
+                role="menuitem"
+                href={guideUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                <Icon name="bookOpen" />
+                <span>Panduan penulis</span>
+              </a>
+            ) : null}
+
             <div className="penalis-account__divider" role="separator" />
             <a
               className="penalis-account__item penalis-account__item--danger"
@@ -593,6 +608,7 @@ export function Shell({
             account={account}
             role={role}
             authorsUrl={bootstrap.authorsUrl}
+            guideUrl={bootstrap.guideUrl}
             adminUrl={bootstrap.adminUrl}
             reviewUrl={bootstrap.reviewUrl}
             logoutUrl={logoutUrl || bootstrap.logoutUrl}

@@ -114,6 +114,8 @@ export interface DashboardBootstrap {
   authorsUrl?: string;
   /** Public #KalimatHariIni showcase URL (`[penalis_kalimat_hari_ini]`). */
   dailyQuotesUrl?: string;
+  /** Public writer guide URL (`[penalis_panduan]`). */
+  guideUrl?: string;
   adminUrl: string;
   /** wp-admin review screen, empty for accounts that cannot review. */
   reviewUrl: string;

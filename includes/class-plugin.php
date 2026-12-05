@@ -67,6 +67,7 @@ final class Penalis_Plugin {
 		Penalis_Dashboard::init();
 		Penalis_Authors::init();
 		Penalis_Daily_Quotes::init();
+		Penalis_Writer_Guide::init();
 		Penalis_Reactions::init();
 		Penalis_Views::init();
 		Penalis_Toc::init();
@@ -116,6 +117,7 @@ final class Penalis_Plugin {
 		// registered yet at plugins_loaded.
 		add_action( 'init', array( 'Penalis_Activator', 'ensure_dashboard_page' ), 20 );
 		add_action( 'init', array( 'Penalis_Activator', 'ensure_daily_quotes_page' ), 20 );
+		add_action( 'init', array( 'Penalis_Activator', 'ensure_writer_guide_page' ), 20 );
 	}
 
 	/**

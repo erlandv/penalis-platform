@@ -46,11 +46,13 @@ final class Penalis_Settings_Panels {
 		$cfg           = Penalis_Config::general();
 		$dashboard_id  = Penalis_Dashboard::page_id();
 		$quotes_id     = Penalis_Daily_Quotes::page_id();
+		$guide_id      = Penalis_Writer_Guide::page_id();
 		$logo_id       = (int) $cfg['brand_logo_id'];
 		$icon_id       = (int) $cfg['brand_icon_id'];
 		$brand_assets  = Penalis_Dashboard::brand_assets();
 		$dashboard_url = Penalis_Dashboard::dashboard_url();
 		$quotes_url    = Penalis_Daily_Quotes::page_url();
+		$guide_url     = Penalis_Writer_Guide::page_url();
 		$directory_url = Penalis_Author_Archive::directory_url();
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
@@ -98,6 +100,24 @@ final class Penalis_Settings_Panels {
 								<p class="penalis-settings__current-url">
 									<span>URL aktif</span>
 									<a href="<?php echo esc_url( $quotes_url ); ?>"><?php echo esc_html( $quotes_url ); ?></a>
+								</p>
+							</td>
+						</tr>
+						<tr>
+							<th scope="row"><label for="penalis-guide-page-id">Halaman Panduan Penulis</label></th>
+							<td>
+								<?php
+								self::render_page_dropdown(
+									'penalis_guide_page_id',
+									'penalis-guide-page-id',
+									$guide_id,
+									'— Deteksi otomatis (/panduan/) —'
+								);
+								?>
+								<p class="description">Gunakan halaman yang memuat <code>[penalis_panduan]</code>.</p>
+								<p class="penalis-settings__current-url">
+									<span>URL aktif</span>
+									<a href="<?php echo esc_url( $guide_url ); ?>"><?php echo esc_html( $guide_url ); ?></a>
 								</p>
 							</td>
 						</tr>
@@ -210,6 +230,10 @@ final class Penalis_Settings_Panels {
 						'use_daily_quotes_template'   => array(
 							'label' => 'Template bawaan untuk halaman #KalimatHariIni',
 							'desc'  => 'Membungkus shortcode [penalis_kalimat_hari_ini] dengan tata letak bersih bawaan plugin.',
+						),
+						'use_guide_template'          => array(
+							'label' => 'Template bawaan untuk halaman Panduan Penulis',
+							'desc'  => 'Membungkus shortcode [penalis_panduan] dengan tata letak bersih bawaan plugin.',
 						),
 					);
 					foreach ( $template_toggles as $key => $info ) :
@@ -1204,6 +1228,7 @@ final class Penalis_Settings_Panels {
 
 		$dashboard_id = isset( $_POST['penalis_dashboard_page_id'] ) ? absint( wp_unslash( $_POST['penalis_dashboard_page_id'] ) ) : 0;
 		$quotes_id    = isset( $_POST['penalis_daily_quotes_page_id'] ) ? absint( wp_unslash( $_POST['penalis_daily_quotes_page_id'] ) ) : 0;
+		$guide_id     = isset( $_POST['penalis_guide_page_id'] ) ? absint( wp_unslash( $_POST['penalis_guide_page_id'] ) ) : 0;
 
 		if ( $dashboard_id > 0 && 'page' === get_post_type( $dashboard_id ) ) {
 			update_option( 'penalis_dashboard_page_id', $dashboard_id, false );
@@ -1215,6 +1240,12 @@ final class Penalis_Settings_Panels {
 			update_option( Penalis_Daily_Quotes::OPTION_PAGE_ID, $quotes_id, false );
 		} elseif ( 0 === $quotes_id ) {
 			delete_option( Penalis_Daily_Quotes::OPTION_PAGE_ID );
+		}
+
+		if ( $guide_id > 0 && 'page' === get_post_type( $guide_id ) ) {
+			update_option( Penalis_Writer_Guide::OPTION_PAGE_ID, $guide_id, false );
+		} elseif ( 0 === $guide_id ) {
+			delete_option( Penalis_Writer_Guide::OPTION_PAGE_ID );
 		}
 
 		$raw_toggles = isset( $_POST['penalis_general'] ) && is_array( $_POST['penalis_general'] )
@@ -1245,6 +1276,7 @@ final class Penalis_Settings_Panels {
 				'use_dashboard_template'      => ! empty( $raw_toggles['use_dashboard_template'] ),
 				'use_authors_template'        => ! empty( $raw_toggles['use_authors_template'] ),
 				'use_daily_quotes_template'   => ! empty( $raw_toggles['use_daily_quotes_template'] ),
+				'use_guide_template'          => ! empty( $raw_toggles['use_guide_template'] ),
 				'use_author_archive_template' => ! empty( $raw_toggles['use_author_archive_template'] ),
 				'brand_logo_id'               => $brand_logo_id,
 				'brand_icon_id'               => $brand_icon_id,

@@ -236,6 +236,7 @@ uninstall.php               Opt-in cleanup only
 includes/                   PHP classes (Penalis_ prefix, one concern per file) + PVC compat shims (pvc-compat.php, pvc-compat-class.php)
 assets/css/admin.css          Shared wp-admin stylesheet (Ringkasan, Review Karya Tulis, Penulis Penalis, Pengaturan Email, Pengaturan)
 assets/css/author-archive.css Public author archive stylesheet (.penalis-author-archive-root)
+assets/css/writer-guide.css   Public writer guide stylesheet (.penalis-guide-root)
 assets/css/article-share.css  Public single-post reactions + share bar & [penalis_share_article] stylesheet
 assets/css/toc.css            Public single-post Table of Contents stylesheet (.penalis-toc)
 assets/images/                Official brand assets (logo.png, icon.png) embedded in Canvas share cards
@@ -244,12 +245,15 @@ assets/js/admin-reactions-*.js Administrator Block Editor & Quick Edit Like/Disl
 assets/js/admin-views-*.js    Administrator Block Editor & Quick Edit Views override scripts
 assets/js/editor-toc.js       Block Editor sidebar per-post Table of Contents disable toggle
 assets/js/author-archive.js   Profile URL copy-to-clipboard, bio collapse toggle, and stale quote expiry guard for author archives
+assets/js/writer-guide.js     Instant topic search, sticky TOC scrollspy, anchor copy, and FAQ hash opener for /panduan/
 assets/js/post-reactions.js   Public single-post Like/Dislike interaction controller
 assets/js/post-views.js       Cache-safe public single-post view beacon
 assets/js/toc.js              Public single-post Table of Contents collapse toggle & smooth scroll
 templates/dashboard.php       Minimal theme wrapper for [penalis_dashboard]
 templates/authors.php         Minimal theme wrapper for [penalis_authors]
 templates/daily-quotes.php    Minimal theme wrapper for [penalis_kalimat_hari_ini]
+templates/writer-guide.php    Minimal theme wrapper for [penalis_panduan]
+templates/writer-guide-content.php Server-rendered writer guide body with live Penalis_Config values
 templates/author-archive.php  Server-rendered profile & works archive template (penalis-author-archive.php override)
 src/                        React SPAs & share-card module (app/, authors/, quotes/, share-card/, components/, features/, lib/, styles/)
                             styles/: tokens.css, main.css (@import index), section files (incl. share-card.css)

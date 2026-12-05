@@ -1426,6 +1426,31 @@ the card:
   sync across devices and is exposed as `onboardingDismissed` on
   `GET /penalis/v1/account` (and cleaned up during opt-in uninstall).
 
+### 7.27 Public Writer Guide (`Penalis_Writer_Guide`, `/panduan/`, `[penalis_panduan]`)
+Provides a fast, SEO-friendly, cache-safe Indonesian documentation landing page
+for everyday and non-technical writers without relying on a page builder:
+- **Auto-created page & settings:** `Penalis_Activator::ensure_writer_guide_page()`
+  creates `/panduan/` containing `[penalis_panduan]` on activation or upgrade
+  (storing `penalis_guide_page_id` and `penalis_guide_page_created_by_plugin`,
+  cleaned up only on opt-in uninstall). Administrators can reassign the page or
+  toggle its bundled theme-wrapped template (`use_guide_template`, filterable via
+  `penalis_use_guide_template`) under **Penalis → Pengaturan → Umum & Halaman**.
+- **Live config synchronization (`Penalis_Writer_Guide::build_context()`):**
+  Password length, bio limit, avatar dimensions/size, submission rules
+  (thumbnail, category, minimum tags), OTP validity/attempts, `#KalimatHariIni`
+  visibility/limits, registration open/closed state, and site links (`/dashboard/`,
+  `/kontak/`, legal URLs) are read live from `Penalis_Config` so the guide never
+  drifts from production settings.
+- **Zero-React interactive UX (`assets/css/writer-guide.css`, `assets/js/writer-guide.js`):**
+  Strictly scoped under `.penalis-guide-root` with instant client-side topic
+  search, a 4-step editorial journey strip, sticky desktop Table of Contents with
+  scrollspy (horizontal pills on mobile), copyable section anchor links for
+  Senators to share in support chats, dashboard-matched status badges and theme
+  swatches, and accessible `<details>` FAQ accordions.
+- **Dashboard entry points:** Exposed as `window.penalisDashboard.guideUrl` and
+  linked subtly from the signed-out `AuthGate` footer and the signed-in
+  `AccountMenu` header dropdown (`target="_blank"`).
+
 
 
 

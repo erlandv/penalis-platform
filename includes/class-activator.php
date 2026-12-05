@@ -35,6 +35,11 @@ final class Penalis_Activator {
 	public const DAILY_QUOTES_SLUG = Penalis_Daily_Quotes::PAGE_SLUG;
 
 	/**
+	 * Preferred writer guide page slug.
+	 */
+	public const WRITER_GUIDE_SLUG = Penalis_Writer_Guide::PAGE_SLUG;
+
+	/**
 	 * Run on activation.
 	 *
 	 * @return void
@@ -54,6 +59,7 @@ final class Penalis_Activator {
 
 		self::ensure_dashboard_page();
 		self::ensure_daily_quotes_page();
+		self::ensure_writer_guide_page();
 		Penalis_Views::ensure_table();
 		flush_rewrite_rules( false );
 
@@ -167,6 +173,64 @@ final class Penalis_Activator {
 
 		update_option( Penalis_Daily_Quotes::OPTION_PAGE_ID, (int) $page_id, false );
 		update_option( Penalis_Daily_Quotes::OPTION_PAGE_OWNED, '1', false );
+
+		return (int) $page_id;
+	}
+
+	/**
+	 * Create the public writer guide page (`/panduan/`) if it does not exist.
+	 *
+	 * Existing pages are never modified. If a page with the preferred slug
+	 * already holds the shortcode, its ID is stored without marking it as
+	 * plugin-created so opt-in uninstall leaves it alone.
+	 *
+	 * @return int Page ID, or 0 on failure.
+	 */
+	public static function ensure_writer_guide_page() {
+		$existing_id = (int) get_option( Penalis_Writer_Guide::OPTION_PAGE_ID, 0 );
+
+		if ( $existing_id > 0 ) {
+			$existing = get_post( $existing_id );
+			if ( $existing && 'page' === $existing->post_type && 'trash' !== $existing->post_status ) {
+				return $existing_id;
+			}
+		}
+
+		if ( function_exists( 'get_page_by_path' ) ) {
+			$slug_match = get_page_by_path( self::WRITER_GUIDE_SLUG, OBJECT, 'page' );
+			if (
+				$slug_match instanceof WP_Post &&
+				'trash' !== $slug_match->post_status &&
+				false !== strpos( (string) $slug_match->post_content, '[' . Penalis_Writer_Guide::SHORTCODE . ']' )
+			) {
+				update_option( Penalis_Writer_Guide::OPTION_PAGE_ID, (int) $slug_match->ID, false );
+				return (int) $slug_match->ID;
+			}
+		}
+
+		$page_id = wp_insert_post(
+			array(
+				'post_title'     => 'Panduan Penulis',
+				'post_name'      => self::WRITER_GUIDE_SLUG,
+				'post_content'   => '[' . Penalis_Writer_Guide::SHORTCODE . ']',
+				'post_status'    => 'publish',
+				'post_type'      => 'page',
+				'comment_status' => 'closed',
+				'ping_status'    => 'closed',
+				'post_author'    => self::acting_admin_id(),
+				'meta_input'     => array(
+					'_penalis_guide_page' => '1',
+				),
+			),
+			true
+		);
+
+		if ( is_wp_error( $page_id ) || ! $page_id ) {
+			return 0;
+		}
+
+		update_option( Penalis_Writer_Guide::OPTION_PAGE_ID, (int) $page_id, false );
+		update_option( Penalis_Writer_Guide::OPTION_PAGE_OWNED, '1', false );
 
 		return (int) $page_id;
 	}

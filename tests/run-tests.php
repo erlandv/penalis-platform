@@ -62,6 +62,7 @@ require_once __DIR__ . '/../includes/class-turnstile.php';
 require_once __DIR__ . '/../includes/class-revisions.php';
 require_once __DIR__ . '/../includes/class-authors.php';
 require_once __DIR__ . '/../includes/class-daily-quotes.php';
+require_once __DIR__ . '/../includes/class-writer-guide.php';
 require_once __DIR__ . '/../includes/class-daily-quotes-admin.php';
 require_once __DIR__ . '/../includes/class-reactions.php';
 require_once __DIR__ . '/../includes/class-views.php';
@@ -7752,6 +7753,85 @@ Penalis_Account_Status::initialize_pending( 89 );
 $pending_dismiss_guard = penalis_guard( 89, '/penalis/v1/account/onboarding/dismiss', 'POST' );
 penalis_assert( is_wp_error( $pending_dismiss_guard ), 'A pending account cannot dismiss writer onboarding.' );
 penalis_same( 'penalis_account_inactive', $pending_dismiss_guard->get_error_code(), 'Pending onboarding dismissal returns penalis_account_inactive.' );
+
+// 11. Public writer guide (/panduan/, [penalis_panduan]), live config sync, and page setup.
+penalis_reset();
+$guide_defaults = Penalis_Config::general_defaults();
+penalis_same( true, $guide_defaults['use_guide_template'], 'use_guide_template defaults to true.' );
+$guide_sanitized = Penalis_Config::sanitize_general( array( 'use_guide_template' => false ) );
+penalis_same( false, $guide_sanitized['use_guide_template'], 'sanitize_general() persists use_guide_template=false.' );
+
+penalis_same(
+	'https://example.com/panduan/',
+	Penalis_Writer_Guide::page_url(),
+	'page_url() falls back to /panduan/ when no guide page option is set.'
+);
+penalis_same(
+	'https://example.com/panduan/#ubah-password',
+	Penalis_Writer_Guide::page_url( array(), 'ubah-password' ),
+	'page_url() appends sanitized section anchors.'
+);
+penalis_same(
+	'https://example.com/kontak/',
+	Penalis_Writer_Guide::resolve_site_link( '/kontak/' ),
+	'resolve_site_link() expands relative paths against home_url().'
+);
+penalis_same(
+	'https://help.penalis.com/kontak',
+	Penalis_Writer_Guide::resolve_site_link( 'https://help.penalis.com/kontak' ),
+	'resolve_site_link() preserves absolute HTTPS URLs.'
+);
+
+update_option(
+	Penalis_Config::OPTION_ACCOUNT,
+	Penalis_Config::sanitize_account(
+		array(
+			'min_password' => 14,
+			'max_bio'      => 240,
+		)
+	)
+);
+update_option(
+	Penalis_Config::OPTION_EDITORIAL,
+	Penalis_Config::sanitize_editorial(
+		array(
+			'require_thumbnail' => true,
+			'min_tags'          => 3,
+			'quote_enabled'     => true,
+			'quote_max_length'  => 180,
+		)
+	)
+);
+update_option( 'penalis_registration_enabled', '1' );
+
+$guide_ctx = Penalis_Writer_Guide::build_context();
+penalis_same( 14, $guide_ctx['min_password'], 'Guide context reflects live min_password config.' );
+penalis_same( 240, $guide_ctx['max_bio'], 'Guide context reflects live max_bio config.' );
+penalis_same( true, $guide_ctx['require_thumbnail'], 'Guide context reflects live require_thumbnail config.' );
+penalis_same( 3, $guide_ctx['min_tags'], 'Guide context reflects live min_tags config.' );
+penalis_same( true, $guide_ctx['quote_enabled'], 'Guide context reflects live quote_enabled config.' );
+
+$guide_html = Penalis_Writer_Guide::render_shortcode();
+penalis_assert( false !== strpos( $guide_html, 'class="penalis-guide-root"' ), 'render_shortcode() renders the scoped guide root.' );
+penalis_assert( false !== strpos( $guide_html, '14 karakter' ), 'Rendered guide reflects live min_password value.' );
+penalis_assert( false !== strpos( $guide_html, '240 karakter' ), 'Rendered guide reflects live max_bio value.' );
+penalis_assert( false !== strpos( $guide_html, 'Wajib menambahkan minimal 3 tag.' ), 'Rendered guide reflects live min_tags rule.' );
+penalis_assert( false !== strpos( $guide_html, 'id="kalimat-hari-ini"' ), 'Rendered guide includes #KalimatHariIni section when enabled.' );
+penalis_assert( false !== strpos( $guide_html, 'Daftar Jadi Penulis' ), 'Rendered guide shows registration CTA when registration is open.' );
+
+update_option(
+	Penalis_Config::OPTION_EDITORIAL,
+	Penalis_Config::sanitize_editorial( array( 'quote_enabled' => false ) )
+);
+update_option( 'penalis_registration_enabled', '0' );
+$guide_html_restricted = Penalis_Writer_Guide::render_shortcode();
+penalis_assert( false === strpos( $guide_html_restricted, 'id="kalimat-hari-ini"' ), 'Rendered guide hides #KalimatHariIni section when disabled.' );
+penalis_assert( false !== strpos( $guide_html_restricted, 'Pendaftaran penulis baru sedang ditutup sementara' ), 'Rendered guide shows closed-registration notice when registration is disabled.' );
+
+$created_guide_id = Penalis_Activator::ensure_writer_guide_page();
+penalis_assert( $created_guide_id > 0, 'ensure_writer_guide_page() creates the /panduan/ page.' );
+penalis_same( $created_guide_id, Penalis_Writer_Guide::page_id(), 'ensure_writer_guide_page() stores penalis_guide_page_id.' );
+penalis_same( $created_guide_id, Penalis_Activator::ensure_writer_guide_page(), 'ensure_writer_guide_page() is idempotent.' );
 
 penalis_reset();
 

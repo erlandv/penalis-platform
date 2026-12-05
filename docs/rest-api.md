@@ -145,6 +145,7 @@ before the Vite module executes. The TypeScript contract lives in
 | `homeUrl` | `string` | Public site home URL |
 | `authorsUrl` | `string` | Public contributors directory URL (`Penalis_Author_Archive::directory_url()`) |
 | `dailyQuotesUrl` | `string` | Public `#KalimatHariIni` showcase URL (`Penalis_Daily_Quotes::page_url()`) |
+| `guideUrl` | `string` | Public writer guide URL (`Penalis_Writer_Guide::page_url()`, linked from `AuthGate` and `AccountMenu`) |
 | `brandLogoUrl` | `string` | Same-origin URL of `assets/images/logo.png` (`Penalis_Dashboard::brand_assets()`, used by Canvas share cards) |
 | `brandIconUrl` | `string` | Same-origin URL of `assets/images/icon.png` (`Penalis_Dashboard::brand_assets()`, used as Canvas watermark) |
 | `adminUrl` | `string` | Link to `admin.php?page=penalis-writers` (populated only for users with `list_users`) |

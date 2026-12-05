@@ -222,6 +222,16 @@ export function AuthGate() {
               Lupa Password?
             </button>
           ) : null}
+          {bootstrap.guideUrl ? (
+            <a
+              className="penalis-link-button"
+              href={bootstrap.guideUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              Butuh Panduan?
+            </a>
+          ) : null}
         </div>
       </div>
     </div>

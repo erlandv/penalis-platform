@@ -461,6 +461,7 @@ final class Penalis_Dashboard {
 				'homeUrl'        => esc_url_raw( home_url( '/' ) ),
 				'authorsUrl'     => esc_url_raw( Penalis_Author_Archive::directory_url() ),
 				'dailyQuotesUrl' => esc_url_raw( Penalis_Daily_Quotes::page_url() ),
+				'guideUrl'       => esc_url_raw( Penalis_Writer_Guide::page_url() ),
 				'adminUrl'       => current_user_can( 'list_users' ) ? esc_url_raw( admin_url( 'admin.php?page=' . Penalis_Admin::PAGE_SLUG ) ) : '',
 				'reviewUrl'      => current_user_can( 'edit_others_posts' ) ? esc_url_raw( admin_url( 'admin.php?page=' . Penalis_Editorial_Admin::PAGE_SLUG ) ) : '',
 				'siteName'       => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),

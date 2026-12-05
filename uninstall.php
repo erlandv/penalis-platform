@@ -90,6 +90,8 @@ $penalis_page_id        = (int) get_option( 'penalis_dashboard_page_id', 0 );
 $penalis_page_owned     = '1' === get_option( 'penalis_dashboard_page_created_by_plugin', '0' );
 $penalis_quotes_page_id = (int) get_option( 'penalis_daily_quotes_page_id', 0 );
 $penalis_quotes_owned   = '1' === get_option( 'penalis_daily_quotes_page_created_by_plugin', '0' );
+$penalis_guide_page_id  = (int) get_option( 'penalis_guide_page_id', 0 );
+$penalis_guide_owned    = '1' === get_option( 'penalis_guide_page_created_by_plugin', '0' );
 
 // Delete plugin options.
 $penalis_options = array(
@@ -100,6 +102,8 @@ $penalis_options = array(
 	'penalis_dashboard_page_created_by_plugin',
 	'penalis_daily_quotes_page_id',
 	'penalis_daily_quotes_page_created_by_plugin',
+	'penalis_guide_page_id',
+	'penalis_guide_page_created_by_plugin',
 	'penalis_dashboard_captcha_enabled',
 	'penalis_dashboard_captcha_audit',
 	'penalis_registration_audit',
@@ -173,6 +177,14 @@ if ( $penalis_quotes_page_id > 0 && $penalis_quotes_owned ) {
 	$penalis_quotes_page = get_post( $penalis_quotes_page_id );
 	if ( $penalis_quotes_page && false !== strpos( (string) $penalis_quotes_page->post_content, '[penalis_kalimat_hari_ini]' ) ) {
 		wp_delete_post( $penalis_quotes_page_id, true );
+	}
+}
+
+// Remove the writer guide page only if this plugin created it.
+if ( $penalis_guide_page_id > 0 && $penalis_guide_owned ) {
+	$penalis_guide_page = get_post( $penalis_guide_page_id );
+	if ( $penalis_guide_page && false !== strpos( (string) $penalis_guide_page->post_content, '[penalis_panduan]' ) ) {
+		wp_delete_post( $penalis_guide_page_id, true );
 	}
 }
 

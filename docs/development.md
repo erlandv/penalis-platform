@@ -103,7 +103,9 @@ composer check           # Run composer lint + php tests/run-tests.php
   `Penalis_Dashboard::brand_assets()`, `Penalis_Dashboard::open_event_announcement()`
   (`penalis_platform_open_event` bridge & payload sanitization), writer
   onboarding dismissal persistence and REST guard (`Penalis_Account_Status`,
-  `POST /account/onboarding/dismiss`), built-in default
+  `POST /account/onboarding/dismiss`), public writer guide config sync,
+  shortcode rendering, and idempotent page setup (`Penalis_Writer_Guide`,
+  `Penalis_Activator::ensure_writer_guide_page()`), built-in default
   featured image (`Penalis_Default_Thumbnail`), legacy One User Avatar backup &
   fallback resolution (`Penalis_Avatar`), built-in post reactions & admin
   overrides (`Penalis_Reactions`), built-in post views counter, PVC migration,
