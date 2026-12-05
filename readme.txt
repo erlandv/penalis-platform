@@ -3,7 +3,7 @@ Contributors: penalis
 Tags: writing, dashboard, editorial, publishing, community
 Requires at least: 6.0
 Requires PHP: 8.2
-Stable tag: 2.8.1
+Stable tag: 2.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,13 @@ by MIME type and by inspecting the image header (`getimagesize()`), so SVG and
 renamed executable files are rejected.
 
 == Changelog ==
+
+= 2.9.0 =
+* Feature: Add a non-blocking **Langkah Awal** / **Kelengkapan Profil** onboarding checklist card (`OnboardingCard.tsx`, `src/features/overview/onboarding.ts`) on the writer dashboard **Ringkasan** (for all active writers whose checklist is still incomplete). Live progress tracks four server-derived steps (**Pasang foto profil**, **Tulis bio singkat**, **Tambahkan username Instagram** badged *Opsional*, and **Buat karya pertamamu**), clicking a profile step navigates to `/dashboard/?view=profile` with smooth scroll, keyboard focus, and a brief accent highlight (`ProfileFocus`), and permanent server-side dismissal is persisted via `POST /penalis/v1/account/onboarding/dismiss` (`_penalis_onboarding_dismissed`).
+* Feature: Add a lightweight, cache-safe public **Panduan Penulis** documentation landing page (`/panduan/`, shortcode `[penalis_panduan]`, `Penalis_Writer_Guide`, `templates/writer-guide*.php`, `assets/css/writer-guide.css`, `assets/js/writer-guide.js`) auto-created on activation/upgrade and configurable under **Penalis → Pengaturan → Umum & Halaman** (including the `use_guide_template` toggle). Live limits and links sync automatically from `Penalis_Config`, featuring instant client-side topic search, a 4-step writer journey strip, sticky desktop TOC with scrollspy, copyable section anchors, dashboard-matched status badges, and FAQ accordions (including CAPTCHA troubleshooting), plus subtle **Panduan Penulis** entry links in `AuthGate` and the header `AccountMenu`.
+* Feature: Add explicit pending email-change cancellation (`DELETE /penalis/v1/account/email`, `Penalis_Email_Change::cancel()`, `Penalis_Otp::clear_purpose()`) and an automatic 1-hour pending TTL (`_penalis_email_change_expires`, with automatic cleanup for expired and legacy pre-TTL abandoned records). In `/dashboard/?view=settings`, active OTP verification now pairs **Konfirmasi email baru** with a **Batalkan** button, and returning to Settings while a change is still pending shows a **Kirim ulang kode** / **Batalkan** notice banner.
+* Fix: Order mixed-status writer article lists (`GET /penalis/v1/articles?status=all`) using site-local `post_date` (for published posts) and `post_modified` (for unpublished posts) instead of `post_modified_gmt`, and fall back to `get_gmt_from_date()` in `prepare_article_summary()` when `_gmt` columns are zeroed. Brand-new drafts (whose `post_modified_gmt` starts at `0000-00-00 00:00:00` in WordPress core) now appear at the top of **Semua** with accurate timestamps while older published posts remain strictly anchored to their publish date.
+* Improvement: Scope the **Event Penalis Selanjutnya** banner dismissal key in `localStorage` per writer account (`penalis_dismissed_event_id_<accountId>`) so dismissing an event banner in one account does not hide it for another account signed into the same browser.
 
 = 2.8.1 =
 * Fix: Remove automatic hierarchical numbering from the built-in Table of Contents (`Penalis_Toc`, `assets/css/toc.css`) and switch to an unnumbered editorial `<ul>` list with subtle depth markers (dot, hollow ring, and dash) and indentation, preventing duplicate or mismatched numbers on author-numbered and hybrid headings.
