@@ -3716,7 +3716,7 @@ penalis_same( 'date', $published_args['orderby'], 'Published queries order by pu
 penalis_assert( empty( $published_args['penalis_effective_order'] ), 'Published queries rely on native date ordering without effective-order SQL.' );
 
 // Effective ORDER BY filter only rewrites queries explicitly marked with
-// `penalis_effective_order` and keeps published posts anchored to post_date_gmt.
+// `penalis_effective_order` and keeps published posts anchored to post_date.
 $unrelated_query = new WP_Query( array( 'orderby' => 'modified' ) );
 penalis_same(
 	'wp_posts.post_modified DESC',
@@ -3726,44 +3726,59 @@ penalis_same(
 $effective_query = new WP_Query( $all_args );
 $effective_sql   = Penalis_Rest_Api::filter_effective_article_orderby( 'wp_posts.post_modified DESC', $effective_query );
 penalis_assert(
-	false !== strpos( $effective_sql, "CASE WHEN wp_posts.post_status = 'publish' AND wp_posts.post_date_gmt <> '0000-00-00 00:00:00' THEN wp_posts.post_date_gmt ELSE wp_posts.post_modified_gmt END DESC, wp_posts.ID DESC" ),
-	'Effective orderby SQL sorts published posts by post_date_gmt and unpublished posts by post_modified_gmt.'
+	false !== strpos( $effective_sql, "CASE WHEN wp_posts.post_status = 'publish' AND wp_posts.post_date <> '0000-00-00 00:00:00' THEN wp_posts.post_date ELSE wp_posts.post_modified END DESC, wp_posts.ID DESC" ),
+	'Effective orderby SQL sorts published posts by post_date and unpublished posts by post_modified.'
 );
 
 // End-to-end writer article listing: a wp-admin SEO/tag edit on an older
-// published article must not bump it above newer published articles or active drafts.
+// published article must not bump it above newer published articles or active
+// drafts, AND a brand-new draft with zeroed `post_modified_gmt` (WP core
+// behavior on initial wp_insert_post) must still appear at the top with a
+// non-zero `modified` fallback timestamp.
 penalis_reset();
 penalis_editorial_writer( 10 );
 $GLOBALS['penalis_test_current_user'] = 10;
 
 $old_published                    = penalis_editorial_post( 801, 10, 'publish', Penalis_Editorial_Policy::STATE_PUBLISHED );
 $old_published->post_title        = 'Karya Lama Dirapikan Admin';
+$old_published->post_date         = '2026-08-14 15:00:00';
 $old_published->post_date_gmt     = '2026-08-14 08:00:00';
+$old_published->post_modified     = '2026-11-26 17:00:00';
 $old_published->post_modified_gmt = '2026-11-26 10:00:00';
 
 $newer_published                    = penalis_editorial_post( 802, 10, 'publish', Penalis_Editorial_Policy::STATE_PUBLISHED );
 $newer_published->post_title        = 'Karya Baru Terbit';
+$newer_published->post_date         = '2026-11-20 15:00:00';
 $newer_published->post_date_gmt     = '2026-11-20 08:00:00';
+$newer_published->post_modified     = '2026-11-20 15:00:00';
 $newer_published->post_modified_gmt = '2026-11-20 08:00:00';
 
 $recent_draft                    = penalis_editorial_post( 803, 10, 'draft', Penalis_Editorial_Policy::STATE_DRAFT );
 $recent_draft->post_title        = 'Draft Hari Ini';
+$recent_draft->post_date         = '2026-11-26 16:00:00';
 $recent_draft->post_date_gmt     = '0000-00-00 00:00:00';
-$recent_draft->post_modified_gmt = '2026-11-26 09:00:00';
+$recent_draft->post_modified     = '2026-11-26 16:00:00';
+$recent_draft->post_modified_gmt = '0000-00-00 00:00:00';
 
-$all_order_resp = Penalis_Rest_Api::list_articles(
+$all_order_resp  = Penalis_Rest_Api::list_articles(
 	new WP_REST_Request( 'GET', '/penalis/v1/articles', array( 'status' => 'all' ) )
 );
-$all_order_ids  = array_map(
+$all_order_items = $all_order_resp->get_data()['items'];
+$all_order_ids   = array_map(
 	static function ( $item ) {
 		return $item['id'];
 	},
-	$all_order_resp->get_data()['items']
+	$all_order_items
 );
 penalis_same(
 	array( 803, 802, 801 ),
 	$all_order_ids,
-	'GET /articles?status=all places today\'s draft first, then newer published, keeping an older admin-edited published post anchored to its publish date.'
+	'GET /articles?status=all places today\'s new draft (even with zeroed post_modified_gmt) first, then newer published, keeping an older admin-edited published post anchored to its publish date.'
+);
+penalis_same(
+	'2026-11-26 16:00:00',
+	$all_order_items[0]['modified'],
+	'GET /articles falls back to post_modified when a brand-new draft has a zeroed post_modified_gmt.'
 );
 penalis_assert(
 	empty( $GLOBALS['penalis_test_filters']['posts_orderby'] ),

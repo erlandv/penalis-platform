@@ -2356,12 +2356,12 @@ if ( ! class_exists( 'WP_Query' ) ) {
 				usort(
 					$matched,
 					static function ( $a, $b ) {
-						$a_key = ( 'publish' === (string) $a->post_status && '0000-00-00 00:00:00' !== (string) $a->post_date_gmt )
-							? (string) $a->post_date_gmt
-							: (string) $a->post_modified_gmt;
-						$b_key = ( 'publish' === (string) $b->post_status && '0000-00-00 00:00:00' !== (string) $b->post_date_gmt )
-							? (string) $b->post_date_gmt
-							: (string) $b->post_modified_gmt;
+						$a_key = ( 'publish' === (string) $a->post_status && '0000-00-00 00:00:00' !== (string) $a->post_date )
+							? (string) $a->post_date
+							: (string) $a->post_modified;
+						$b_key = ( 'publish' === (string) $b->post_status && '0000-00-00 00:00:00' !== (string) $b->post_date )
+							? (string) $b->post_date
+							: (string) $b->post_modified;
 
 						if ( $a_key !== $b_key ) {
 							return strcmp( $b_key, $a_key );
@@ -2371,7 +2371,7 @@ if ( ! class_exists( 'WP_Query' ) ) {
 					}
 				);
 			} elseif ( 'date' === $orderby || 'modified' === $orderby ) {
-				$field = 'date' === $orderby ? 'post_date_gmt' : 'post_modified_gmt';
+				$field = 'date' === $orderby ? 'post_date' : 'post_modified';
 				usort(
 					$matched,
 					static function ( $a, $b ) use ( $field, $direction ) {

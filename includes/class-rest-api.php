@@ -1372,8 +1372,9 @@ final class Penalis_Rest_Api {
 	 * Published listings order by publish date so routine wp-admin taxonomy or SEO
 	 * edits never bump older published articles to the top. Mixed-status listings
 	 * (`all`) flag `penalis_effective_order` so published items anchor to
-	 * `post_date_gmt` while unpublished drafts and submissions stay ordered by
-	 * `post_modified_gmt`.
+	 * `post_date` while unpublished drafts and submissions stay ordered by
+	 * `post_modified` (which WordPress always populates on initial draft creation,
+	 * unlike `post_modified_gmt` which stays `0000-00-00 00:00:00` on new drafts).
 	 *
 	 * @param int    $user_id  Author ID.
 	 * @param string $filter   Requested status or editorial state filter.
@@ -1422,7 +1423,11 @@ final class Penalis_Rest_Api {
 			? $wpdb->posts
 			: 'wp_posts';
 
-		return "CASE WHEN {$posts_table}.post_status = 'publish' AND {$posts_table}.post_date_gmt <> '0000-00-00 00:00:00' THEN {$posts_table}.post_date_gmt ELSE {$posts_table}.post_modified_gmt END DESC, {$posts_table}.ID DESC";
+		// Use local `post_date` / `post_modified` (matching WP_Query core's
+		// `orderby=date` and `orderby=modified`) because WordPress leaves
+		// `post_modified_gmt` at `0000-00-00 00:00:00` on brand-new drafts,
+		// which would otherwise sink new drafts to the bottom of the `all` tab.
+		return "CASE WHEN {$posts_table}.post_status = 'publish' AND {$posts_table}.post_date <> '0000-00-00 00:00:00' THEN {$posts_table}.post_date ELSE {$posts_table}.post_modified END DESC, {$posts_table}.ID DESC";
 	}
 
 	/**
@@ -2142,25 +2147,55 @@ final class Penalis_Rest_Api {
 	}
 
 	/**
+	 * Resolve a non-zero GMT MySQL datetime for a post, falling back to the
+	 * local site timestamp when WordPress stored `0000-00-00 00:00:00` (as it
+	 * does for `post_date_gmt` and `post_modified_gmt` on newly created drafts).
+	 *
+	 * @param string $gmt_value   Stored GMT datetime column.
+	 * @param string $local_value Stored site-local datetime column.
+	 * @return string GMT datetime string, or empty string when both are empty/zero.
+	 */
+	private static function resolve_post_gmt_timestamp( $gmt_value, $local_value ) {
+		$gmt_value   = trim( (string) $gmt_value );
+		$local_value = trim( (string) $local_value );
+
+		if ( '' !== $gmt_value && '0000-00-00 00:00:00' !== $gmt_value ) {
+			return $gmt_value;
+		}
+
+		if ( '' !== $local_value && '0000-00-00 00:00:00' !== $local_value ) {
+			if ( function_exists( 'get_gmt_from_date' ) ) {
+				return (string) get_gmt_from_date( $local_value );
+			}
+
+			return $local_value;
+		}
+
+		return '';
+	}
+
+	/**
 	 * Prepare a small article summary.
 	 *
 	 * @param WP_Post $post Post.
 	 * @return array<string,mixed>
 	 */
 	private static function prepare_article_summary( $post ) {
-		$thumbnail = get_the_post_thumbnail_url( $post, 'thumbnail' );
-		$cover_raw = get_the_post_thumbnail_url( $post, 'large' );
-		$category  = Penalis_Author_Archive::get_primary_category( (int) $post->ID );
+		$thumbnail    = get_the_post_thumbnail_url( $post, 'thumbnail' );
+		$cover_raw    = get_the_post_thumbnail_url( $post, 'large' );
+		$category     = Penalis_Author_Archive::get_primary_category( (int) $post->ID );
+		$date_gmt     = self::resolve_post_gmt_timestamp( $post->post_date_gmt, $post->post_date );
+		$modified_gmt = self::resolve_post_gmt_timestamp( $post->post_modified_gmt, $post->post_modified );
 
 		return array_merge(
 			self::prepare_editorial_fields( $post ),
 			array(
 				'title'          => $post->post_title,
 				'excerpt'        => Penalis_Article_Share::clean_excerpt( $post, 30 ),
-				'date'           => $post->post_date_gmt,
-				'modified'       => $post->post_modified_gmt,
-				'publishedLabel' => 'publish' === $post->post_status && '' !== (string) $post->post_date_gmt
-					? Penalis_Datetime::format_gmt( (string) $post->post_date_gmt, 'd/m/Y' )
+				'date'           => $date_gmt,
+				'modified'       => $modified_gmt,
+				'publishedLabel' => 'publish' === $post->post_status && '' !== $date_gmt
+					? Penalis_Datetime::format_gmt( $date_gmt, 'd/m/Y' )
 					: '',
 				'category'       => $category instanceof WP_Term
 					? html_entity_decode( (string) $category->name, ENT_QUOTES, 'UTF-8' )
