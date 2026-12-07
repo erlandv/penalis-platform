@@ -21,6 +21,12 @@
   margin: 0;
 }
 
+html[data-theme="dark"] .penalis-dashboard-root {
+  --penalis-border: rgba(255, 255, 255, 0.1);
+  --penalis-text: #e2e5ea;
+  --penalis-muted: #9ca3af;
+}
+
 .penalis-dashboard-root *,
 .penalis-dashboard-root *::before,
 .penalis-dashboard-root *::after {
@@ -177,15 +183,20 @@
 .penalis-app--senator {
   --penalis-accent: var(--penalis-senator-accent);
   --penalis-accent-strong: var(--penalis-senator-strong);
+  --penalis-accent-hover: var(--penalis-senator-hover);
   --penalis-accent-soft: var(--penalis-senator-soft);
   --penalis-accent-border: var(--penalis-senator-border);
   --penalis-accent-soft-hover: var(--penalis-senator-soft-hover);
   --penalis-accent-ring: 0 0 0 3px rgba(15, 118, 110, 0.18);
 }
 
+html[data-theme="dark"] .penalis-app--senator {
+  --penalis-accent-ring: 0 0 0 3px rgba(45, 212, 191, 0.25);
+}
+
 /* Hero tint follows the accent family so the two modes read differently. */
 .penalis-app--senator .penalis-hero {
-  background: linear-gradient(135deg, #ffffff 0%, #eefbf7 100%);
+  background: var(--penalis-senator-hero-bg);
 }
 
 .penalis-header__meta {

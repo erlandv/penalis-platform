@@ -33,6 +33,20 @@
   overflow-x: clip;
 }
 
+html[data-theme="dark"] .penalis-quotes-root {
+  --penalis-border: rgba(255, 255, 255, 0.09);
+  --penalis-border-hover: rgba(255, 255, 255, 0.2);
+  --penalis-text: #e2e5ea;
+  --penalis-muted: #9ca3af;
+  --penalis-card-bg: #20232b;
+  --penalis-fill: #23262e;
+  --penalis-fill-hover: #2b2f3a;
+  --penalis-fill-strong: #323744;
+  --penalis-skeleton: #2a2e38;
+  --penalis-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --penalis-shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.44);
+}
+
 .penalis-quotes-root *,
 .penalis-quotes-root *::before,
 .penalis-quotes-root *::after {
@@ -125,7 +139,7 @@
 }
 
 .penalis-quotes-root a.penalis-quotes-cta-btn:hover {
-  background: var(--penalis-accent-strong);
+  background: var(--penalis-accent-hover);
   color: #ffffff;
 }
 
@@ -318,14 +332,14 @@
 .penalis-quotes-root .penalis-quote-card--self {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, var(--penalis-surface) 0%, #f8f4ff 100%);
+  background: var(--penalis-hero-bg);
   border-color: var(--penalis-accent-border);
   box-shadow: 0 4px 16px rgba(124, 58, 237, 0.1);
 }
 
 .penalis-quotes-root .penalis-quote-card--self:hover {
-  border-color: #c4b5fd;
-  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.16);
+  border-color: var(--penalis-accent);
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.18);
 }
 
 .penalis-quotes-root .penalis-quote-card--self img.penalis-quote-card__avatar {
@@ -346,6 +360,16 @@
   transform: translateX(-120%);
   pointer-events: none;
   animation: penalis-quote-card-shine 4.5s ease-in-out infinite;
+}
+
+html[data-theme="dark"] .penalis-quotes-root .penalis-quote-card--self::after {
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.08) 48%,
+    rgba(255, 255, 255, 0.03) 55%,
+    transparent 75%
+  );
 }
 
 @keyframes penalis-quote-card-shine {
@@ -519,9 +543,9 @@
 }
 
 .penalis-quotes-root button.penalis-quote-card__btn.is-copied {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #065f46;
+  background: var(--penalis-success-soft);
+  border-color: var(--penalis-success-border);
+  color: var(--penalis-success);
 }
 
 .penalis-quotes-root button.penalis-quote-card__btn:focus-visible,

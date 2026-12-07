@@ -304,8 +304,8 @@
 }
 
 .penalis-notification-item.is-unread {
-  background: #faf7ff;
-  border-color: #d8c7f7;
+  background: var(--penalis-unread-bg);
+  border-color: var(--penalis-unread-border);
   box-shadow: var(--penalis-accent-shadow);
 }
 

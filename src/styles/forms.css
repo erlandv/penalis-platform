@@ -116,6 +116,7 @@
   }
 }
 
+.penalis-dashboard-root input:not([type]),
 .penalis-dashboard-root input[type='text'],
 .penalis-dashboard-root input[type='email'],
 .penalis-dashboard-root input[type='password'],

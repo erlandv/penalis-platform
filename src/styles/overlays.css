@@ -281,7 +281,7 @@
   height: min(65vh, 60dvh);
   border: 1px solid var(--penalis-border);
   border-radius: var(--penalis-radius-control);
-  background: #ffffff;
+  background: var(--penalis-surface);
 }
 
 .penalis-details {
@@ -418,8 +418,9 @@
   max-width: 720px;
   margin: 2rem auto;
   padding: 1rem;
-  border: 1px solid #f0c36d;
-  background: #fff8e5;
+  border: 1px solid var(--penalis-warning-border);
+  background: var(--penalis-warning-soft);
+  color: var(--penalis-text);
   border-radius: var(--penalis-radius-control);
 }
 
@@ -490,6 +491,30 @@
   --penalis-toast-title: #b91c1c;
   --penalis-toast-border: #f87171;
   --penalis-toast-ring: #ef4444;
+}
+
+html[data-theme="dark"] .penalis-toast {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+}
+
+html[data-theme="dark"] .penalis-toast--success {
+  --penalis-toast-title: #86efac;
+  --penalis-toast-border: rgba(74, 222, 128, 0.45);
+}
+
+html[data-theme="dark"] .penalis-toast--info {
+  --penalis-toast-title: #93c5fd;
+  --penalis-toast-border: rgba(96, 165, 250, 0.45);
+}
+
+html[data-theme="dark"] .penalis-toast--warning {
+  --penalis-toast-title: #fde047;
+  --penalis-toast-border: rgba(251, 191, 36, 0.45);
+}
+
+html[data-theme="dark"] .penalis-toast--danger {
+  --penalis-toast-title: #fca5a5;
+  --penalis-toast-border: rgba(248, 113, 113, 0.45);
 }
 
 .penalis-toast__badge {

@@ -74,6 +74,7 @@ final class Penalis_Article_Share {
 		add_filter( 'the_content', array( __CLASS__, 'mark_selection_quote_boundaries' ), 998 );
 		add_filter( 'the_content', array( __CLASS__, 'append_single_post_bar' ), 999 );
 		add_action( 'th90_article_elements_below', array( __CLASS__, 'render_below_article_hook' ), 5 );
+		add_action( 'penalis_after_article_content', array( __CLASS__, 'render_below_article_hook' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'maybe_enqueue_assets' ) );
 		add_filter( 'script_loader_tag', array( __CLASS__, 'module_script_tag' ), 10, 3 );
 	}
@@ -372,9 +373,10 @@ final class Penalis_Article_Share {
 	/**
 	 * Append a clean share callout bar at the bottom of published single posts.
 	 *
-	 * On the Atlas theme, rendering is deferred to `th90_article_elements_below`
-	 * so the bar appears cleanly below like/dislike controls and post tags.
-	 * On all other themes it appends late on `the_content` (priority 999).
+	 * On Atlas (`th90_opt`) and Penalis Theme (`PENALIS_THEME_VERSION`), rendering
+	 * is deferred to the theme's below-article hook so the bar appears cleanly
+	 * below article content and post tags. On all other themes it appends late on
+	 * `the_content` (priority 999).
 	 *
 	 * @param string $content Post HTML content.
 	 * @return string
@@ -384,9 +386,9 @@ final class Penalis_Article_Share {
 			return $content;
 		}
 
-		// Atlas renders like/dislike inside `the_content` and post tags right after it;
-		// `render_below_article_hook()` places the bar below both.
-		if ( function_exists( 'th90_opt' ) ) {
+		// Atlas and Penalis Theme render post tags right after `the_content`;
+		// `render_below_article_hook()` places the bar cleanly below both.
+		if ( function_exists( 'th90_opt' ) || defined( 'PENALIS_THEME_VERSION' ) ) {
 			return $content;
 		}
 

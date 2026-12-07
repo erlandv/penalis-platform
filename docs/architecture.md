@@ -767,11 +767,22 @@ properties; there is no preprocessor, utility framework, or CSS-in-JS layer.
   directly by `Penalis_Admin` on `wp-admin` screens,
   `assets/css/author-archive.css` is loaded directly by `Penalis_Author_Archive`
   on author archive requests (matching the light neutral scale of
-  `.penalis-authors-root`), `assets/css/article-share.css` is loaded directly
-  by `Penalis_Article_Share` (and `Penalis_Reactions`) on single posts and
-  wherever `[penalis_share_article]` renders, and `assets/css/toc.css` is loaded
-  directly by `Penalis_Toc` only on posts that render a Table of Contents. None
-  of them is part of the Vite build; do not inline those rules in PHP.
+  `.penalis-authors-root`), `assets/css/writer-guide.css` is loaded directly by
+  `Penalis_Writer_Guide` on `/panduan/`, `assets/css/article-share.css` is
+  loaded directly by `Penalis_Article_Share` (and `Penalis_Reactions`) on single
+  posts and wherever `[penalis_share_article]` renders, and `assets/css/toc.css`
+  is loaded directly by `Penalis_Toc` only on posts that render a Table of
+  Contents. None of them is part of the Vite build; do not inline those rules in
+  PHP.
+- **Dual Light/Dark Mode (`html[data-theme="dark"]`):** `src/styles/tokens.css`,
+  the SPA entry stylesheets (`src/authors/authors.css`, `src/quotes/quotes.css`),
+  and all four public standalone stylesheets (`author-archive.css`,
+  `writer-guide.css`, `article-share.css`, `toc.css`) declare dark-mode token
+  and surface overrides keyed on `html[data-theme="dark"]`. Solid primary/senator/danger
+  button hover states use dedicated tokens (`--penalis-accent-hover`,
+  `--penalis-senator-hover`, `--penalis-danger-solid*`) so luminous dark-mode
+  text tokens (`--penalis-accent-strong`, `--penalis-senator-strong`) never wash
+  out white button labels.
 - **Fixed brand glyph:** the verified badge SVG uses a literal Twitter blue
   (`#1d9bf0`) in `base.css` rather than a token, because it is a fixed brand
   mark that must not be recoloured by a theme override.
@@ -1284,11 +1295,13 @@ browser with zero server-side image processing or external services.
   Provides both the `[penalis_share_article]` shortcode (optional `id` and
   `label` attributes) and an automatic bottom action bar on published single
   posts (`is_singular('post')`) that combines built-in **Like / Dislike**
-  controls (`Penalis_Reactions`) with the **Bagikan** trigger. When the Atlas
-  theme (`th90_opt`) is active, the auto-bar hooks `th90_article_elements_below`
-  at priority `5` (below `.single-tags`, above the author box and comments); on
-  other themes it appends late on `the_content` (priority `999`). If
-  `[penalis_share_article]` is placed manually in a post or template, or if the
+  controls (`Penalis_Reactions`) with the **Bagikan** trigger. When **Penalis
+  Theme** (`PENALIS_THEME_VERSION`) is active, the auto-bar hooks
+  `penalis_after_article_content` at priority `5`; when the legacy Atlas theme
+  (`th90_opt`) is active, it hooks `th90_article_elements_below` at priority `5`
+  (below `.single-tags`, above the author box and comments); on other themes it
+  appends late on `the_content` (priority `999`). If `[penalis_share_article]`
+  is placed manually in a post or template, or if the
   `penalis_auto_append_article_share` filter returns `false`, the auto-bar skips
   automatically so it never renders twice.
 - **Shared poetry-safe excerpt helper:** `Penalis_Article_Share::clean_excerpt()`

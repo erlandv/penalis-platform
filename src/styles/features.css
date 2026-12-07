@@ -21,7 +21,7 @@
   gap: 0.3rem;
   width: 100%;
   padding: 2rem 1.25rem;
-  border: 1.5px dashed #d8d1c7;
+  border: 1.5px dashed var(--penalis-dashed-border);
   border-radius: var(--penalis-radius-md);
   background: var(--penalis-surface-alt);
   color: var(--penalis-text);
@@ -493,7 +493,7 @@
   height: min(72vh, 680px);
   border: 1px solid var(--penalis-border);
   border-radius: var(--penalis-radius-control);
-  background: #ffffff;
+  background: var(--penalis-surface);
 }
 
 .penalis-review__decision-actions {
@@ -630,10 +630,14 @@
   flex-direction: column;
   gap: 0.75rem;
   padding: 1.05rem 1.2rem;
-  border: 1px solid rgba(124, 58, 237, 0.22);
+  border: 1px solid var(--penalis-accent-border);
   border-radius: var(--penalis-radius-lg, 14px);
   background: linear-gradient(135deg, rgba(124, 58, 237, 0.06) 0%, var(--penalis-surface) 58%, rgba(15, 118, 110, 0.04) 100%);
   box-shadow: var(--penalis-shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.04));
+}
+
+html[data-theme="dark"] .penalis-event-banner {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.16) 0%, var(--penalis-surface) 58%, rgba(20, 184, 166, 0.1) 100%);
 }
 
 .penalis-event-banner__top {
@@ -731,7 +735,7 @@
 }
 
 .penalis-event-banner__seats.is-low {
-  color: #b45309;
+  color: var(--penalis-warning);
 }
 
 .penalis-event-banner__actions {
@@ -1034,7 +1038,7 @@
 .penalis-quotes-mod__senator {
   display: inline-flex;
   align-items: center;
-  color: #d97706;
+  color: var(--penalis-warning);
   flex-shrink: 0;
 }
 
