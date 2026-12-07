@@ -301,8 +301,13 @@ readme.txt                  WordPress plugin readme and changelog
   with its own shared pill/avatar primitives, `assets/css/author-archive.css` +
   `assets/js/author-archive.js` are enqueued directly by `Penalis_Author_Archive`,
   `assets/css/article-share.css` is enqueued directly by `Penalis_Article_Share`
-  (and `Penalis_Reactions`), and `assets/css/toc.css` + `assets/js/toc.js` are
+  (and `Penalis_Reactions`), `assets/css/writer-guide.css` is enqueued by
+  `Penalis_Writer_Guide`, and `assets/css/toc.css` + `assets/js/toc.js` are
   enqueued by `Penalis_Toc` only on articles that render a Table of Contents.
+  All frontend surfaces support dual Light/Dark mode via `html[data-theme="dark"]`
+  overrides (separating solid button hover tokens `--penalis-accent-hover`,
+  `--penalis-senator-hover`, and `--penalis-danger-solid*` from light-on-dark
+  text accents `--penalis-accent-strong` and `--penalis-senator-strong`).
 - **Shared PHP helpers (reuse instead of duplicating):**
   - **Vite & SPA mounting (`Penalis_Dashboard`):** `enqueue_vite_entry()`,
     `ensure_same_origin_url()`, `format_module_script_tag()`,
