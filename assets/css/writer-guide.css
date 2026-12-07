@@ -12,16 +12,22 @@
   background: #f7f9f8;
 }
 
+html[data-theme="dark"] .penalis-guide-shell {
+  background: #121316;
+}
+
 .penalis-guide-root {
   --penalis-bg: #f7f9f8;
   --penalis-surface: #ffffff;
   --penalis-surface-alt: #fbfaf8;
   --penalis-accent: #7c3aed;
   --penalis-accent-strong: #5b21b6;
+  --penalis-accent-hover: #5b21b6;
   --penalis-accent-soft: #f1e9ff;
   --penalis-accent-border: #ddc9ff;
   --penalis-success: #166534;
   --penalis-success-soft: #dcfce7;
+  --penalis-success-border: #86efac;
   --penalis-warning: #92400e;
   --penalis-warning-soft: #fef3c7;
   --penalis-warning-border: #fcd34d;
@@ -49,6 +55,35 @@
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
+}
+
+html[data-theme="dark"] .penalis-guide-root {
+  color-scheme: dark;
+  --penalis-bg: #121316;
+  --penalis-surface: #1a1c21;
+  --penalis-surface-alt: #23262e;
+  --penalis-accent: #8b5cf6;
+  --penalis-accent-strong: #c4b5fd;
+  --penalis-accent-hover: #7c3aed;
+  --penalis-accent-soft: rgba(139, 92, 246, 0.18);
+  --penalis-accent-border: rgba(167, 139, 250, 0.34);
+  --penalis-success: #4ade80;
+  --penalis-success-soft: rgba(34, 197, 94, 0.15);
+  --penalis-success-border: rgba(74, 222, 128, 0.35);
+  --penalis-warning: #fbbf24;
+  --penalis-warning-soft: rgba(245, 158, 11, 0.16);
+  --penalis-warning-border: rgba(251, 191, 36, 0.36);
+  --penalis-danger: #f87171;
+  --penalis-danger-soft: rgba(239, 68, 68, 0.16);
+  --penalis-info-bg: rgba(99, 102, 241, 0.16);
+  --penalis-info-border: rgba(129, 140, 248, 0.36);
+  --penalis-info-text: #c7d2fe;
+  --penalis-border: rgba(255, 255, 255, 0.09);
+  --penalis-border-hover: rgba(255, 255, 255, 0.22);
+  --penalis-text: #e2e5ea;
+  --penalis-muted: #9ca3af;
+  --penalis-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+  --penalis-accent-ring: 0 0 0 3px rgba(159, 103, 255, 0.28);
 }
 
 .penalis-guide-root *,
@@ -184,7 +219,7 @@
 }
 
 .penalis-guide-root .penalis-guide-btn--primary:hover {
-  background: var(--penalis-accent-strong);
+  background: var(--penalis-accent-hover);
   color: #ffffff;
 }
 
@@ -604,7 +639,7 @@
 }
 
 .penalis-guide-root button.penalis-guide-anchor.is-copied {
-  border-color: #86efac;
+  border-color: var(--penalis-success-border);
   background: var(--penalis-success-soft);
   color: var(--penalis-success);
 }
@@ -797,6 +832,19 @@
 .penalis-guide-root .penalis-guide-badge--neutral {
   background: #ece7e1;
   color: #57534e;
+}
+
+html[data-theme="dark"] .penalis-guide-root .penalis-guide-badge--neutral {
+  background: #2a2e38;
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .penalis-guide-root .penalis-guide-hero {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.18) 0%, var(--penalis-surface) 58%, rgba(239, 185, 63, 0.12) 100%);
+}
+
+html[data-theme="dark"] .penalis-guide-root .penalis-guide-cta-band {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.18) 0%, var(--penalis-surface) 70%);
 }
 
 .penalis-guide-root .penalis-guide-badge--warning {

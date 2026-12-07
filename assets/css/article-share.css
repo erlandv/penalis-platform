@@ -8,6 +8,7 @@
 }
 
 .penalis-article-share-bar {
+  margin-top: 1.5rem;
   padding: 1.15rem 1.35rem;
   display: flex;
   flex-wrap: wrap;
@@ -757,4 +758,190 @@ button.penalis-selection-share__btn:focus-visible {
   .penalis-selection-share[data-mode="dock"] {
     animation: none;
   }
+}
+
+/* ==========================================================================
+   Dark mode (Penalis Theme via html[data-theme="dark"])
+   ========================================================================== */
+html[data-theme="dark"] .penalis-article-share-bar {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: #23262e;
+  color: #e2e5ea;
+}
+
+html[data-theme="dark"] .penalis-article-share-bar__title {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .penalis-article-share-bar__desc {
+  color: #9ca3af;
+}
+
+html[data-theme="dark"] button.penalis-reaction-btn,
+html[data-theme="dark"] button.penalis-article-share-btn {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #1a1c21;
+  color: #e2e5ea;
+}
+
+html[data-theme="dark"] button.penalis-reaction-btn:hover:not(:disabled),
+html[data-theme="dark"] button.penalis-article-share-btn:hover {
+  background: #2b2f3a;
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+html[data-theme="dark"] button.penalis-reaction-btn--like.is-active {
+  background: rgba(139, 92, 246, 0.2);
+  border-color: #a78bfa;
+  color: #ddd6fe;
+}
+
+html[data-theme="dark"] button.penalis-reaction-btn--like.is-active:hover:not(:disabled) {
+  background: rgba(139, 92, 246, 0.3);
+  border-color: #c4b5fd;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] button.penalis-reaction-btn--dislike.is-active {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: #f87171;
+  color: #fecaca;
+}
+
+html[data-theme="dark"] button.penalis-reaction-btn--dislike.is-active:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.28);
+  border-color: #fca5a5;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] button.penalis-article-share-btn--primary {
+  background: #8b5cf6;
+  border-color: #8b5cf6;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] button.penalis-article-share-btn--primary:hover {
+  background: #7c3aed;
+  border-color: #7c3aed;
+  color: #ffffff;
+}
+
+/* Dark mode for body-mounted Share Card Modal (single post & shortcode) */
+html[data-theme="dark"] .penalis-share-modal {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+html[data-theme="dark"] .penalis-share-modal .penalis-share-card-modal {
+  background: #1a1c21;
+  color: #e2e5ea;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.56);
+}
+
+html[data-theme="dark"] .penalis-share-modal .penalis-share-card-modal__head {
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+
+html[data-theme="dark"] .penalis-share-modal .penalis-share-card-modal__title,
+html[data-theme="dark"] .penalis-share-modal .penalis-share-card-modal__label {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .penalis-share-modal .penalis-share-card-modal__subtitle,
+html[data-theme="dark"] .penalis-share-modal .penalis-share-card-modal__hint {
+  color: #9ca3af;
+}
+
+html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__close {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #23262e;
+  color: #e2e5ea;
+}
+
+html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__close:hover {
+  background: #2b2f3a;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .penalis-share-modal .penalis-share-card-modal__stage {
+  background: #121316;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .penalis-share-modal .penalis-share-card-modal__loading {
+  background: rgba(18, 19, 22, 0.72);
+  color: #e2e5ea;
+}
+
+html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__pill,
+html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__theme-btn,
+html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__btn--ghost {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #23262e;
+  color: #e2e5ea;
+}
+
+html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__pill:hover,
+html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__theme-btn:hover,
+html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__btn--ghost:hover:not(:disabled) {
+  border-color: #8b5cf6;
+  background: #2b2f3a;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__pill.is-active,
+html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__theme-btn.is-active {
+  border-color: #a78bfa;
+  background: rgba(139, 92, 246, 0.22);
+  color: #ddd6fe;
+}
+
+html[data-theme="dark"] .penalis-share-modal .penalis-share-card-modal__swatch {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__btn--primary {
+  background: #8b5cf6;
+  border-color: #8b5cf6;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__btn--primary:hover:not(:disabled) {
+  background: #7c3aed;
+  border-color: #7c3aed;
+}
+
+html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__btn.is-copied {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(74, 222, 128, 0.36);
+  color: #4ade80;
+}
+
+html[data-theme="dark"] .penalis-share-modal .penalis-share-card-modal__status {
+  color: #4ade80;
+}
+
+html[data-theme="dark"] .penalis-share-modal .penalis-share-card-modal__error {
+  color: #f87171;
+}
+
+/* Reader text-selection quote-sharing popover in dark mode */
+html[data-theme="dark"] .penalis-selection-share[data-mode="floating"]::after {
+  background: #2b2f3a;
+}
+
+html[data-theme="dark"] .penalis-selection-share[data-mode="floating"]:hover::after {
+  background: #8b5cf6;
+}
+
+html[data-theme="dark"] button.penalis-selection-share__btn {
+  background: #2b2f3a;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] button.penalis-selection-share__btn:hover {
+  background: #8b5cf6;
+  border-color: #8b5cf6;
 }

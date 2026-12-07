@@ -25,9 +25,19 @@
   --penalis-surface-alt: #fbfaf8;
   --penalis-accent: #7c3aed;
   --penalis-accent-strong: #5b21b6;
+  --penalis-accent-hover: #5b21b6;
   --penalis-accent-soft: #f1e9ff;
   --penalis-accent-border: #ddc9ff;
   --penalis-accent-soft-hover: #e6d9ff;
+  --penalis-hero-bg: linear-gradient(135deg, #ffffff 0%, #f7f2ff 100%);
+  --penalis-senator-hero-bg: linear-gradient(135deg, #ffffff 0%, #eefbf7 100%);
+  --penalis-badge-neutral-bg: #ece7e1;
+  --penalis-badge-neutral-text: #57534e;
+  --penalis-unread-bg: #faf7ff;
+  --penalis-unread-border: #d8c7f7;
+  --penalis-toggle-track: #d7d3cd;
+  --penalis-toggle-track-hover: #c5c0b8;
+  --penalis-dashed-border: #d8d1c7;
   --penalis-success: #166534;
   --penalis-success-soft: #dcfce7;
   --penalis-success-border: #86efac;
@@ -39,6 +49,8 @@
   --penalis-danger-border: #f3c4c4;
   --penalis-danger-banner-border: #fca5a5;
   --penalis-danger-strong: #7f1d1d;
+  --penalis-danger-solid: #991b1b;
+  --penalis-danger-solid-hover: #7f1d1d;
   --penalis-invalid: #dc2626;
   --penalis-info: #1d9bf0;
   --penalis-info-banner-bg: #eef2ff;
@@ -66,7 +78,68 @@
    */
   --penalis-senator-accent: #0f766e;
   --penalis-senator-strong: #115e59;
+  --penalis-senator-hover: #115e59;
   --penalis-senator-soft: #ccfbf1;
   --penalis-senator-border: #99f6e4;
   --penalis-senator-soft-hover: #b8f5ea;
+}
+
+/* ==========================================================================
+   Dark mode tokens (activated by Penalis Theme via html[data-theme="dark"])
+   Aligned with Penalis Theme's canvas (#121316) and surface (#1a1c21) scale.
+   ========================================================================== */
+html[data-theme="dark"] .penalis-dashboard-root,
+html[data-theme="dark"] .penalis-authors-root,
+html[data-theme="dark"] .penalis-quotes-root {
+  color-scheme: dark;
+  --penalis-bg: #121316;
+  --penalis-bg-fade: rgba(18, 19, 22, 0);
+  --penalis-surface: #1a1c21;
+  --penalis-surface-alt: #23262e;
+  --penalis-accent: #8b5cf6;
+  --penalis-accent-strong: #c4b5fd;
+  --penalis-accent-hover: #7c3aed;
+  --penalis-accent-soft: rgba(139, 92, 246, 0.18);
+  --penalis-accent-border: rgba(167, 139, 250, 0.34);
+  --penalis-accent-soft-hover: rgba(139, 92, 246, 0.28);
+  --penalis-hero-bg: linear-gradient(135deg, #1a1c21 0%, rgba(139, 92, 246, 0.16) 100%);
+  --penalis-senator-hero-bg: linear-gradient(135deg, #1a1c21 0%, rgba(20, 184, 166, 0.15) 100%);
+  --penalis-badge-neutral-bg: #2a2e38;
+  --penalis-badge-neutral-text: #cbd5e1;
+  --penalis-unread-bg: rgba(139, 92, 246, 0.13);
+  --penalis-unread-border: rgba(167, 139, 250, 0.34);
+  --penalis-toggle-track: #3b404c;
+  --penalis-toggle-track-hover: #4c5261;
+  --penalis-dashed-border: rgba(255, 255, 255, 0.18);
+  --penalis-success: #4ade80;
+  --penalis-success-soft: rgba(34, 197, 94, 0.15);
+  --penalis-success-border: rgba(74, 222, 128, 0.34);
+  --penalis-warning: #fbbf24;
+  --penalis-warning-soft: rgba(245, 158, 11, 0.16);
+  --penalis-warning-border: rgba(251, 191, 36, 0.36);
+  --penalis-danger: #f87171;
+  --penalis-danger-soft: rgba(239, 68, 68, 0.16);
+  --penalis-danger-border: rgba(248, 113, 113, 0.35);
+  --penalis-danger-banner-border: rgba(248, 113, 113, 0.44);
+  --penalis-danger-strong: #fca5a5;
+  --penalis-danger-solid: #dc2626;
+  --penalis-danger-solid-hover: #b91c1c;
+  --penalis-invalid: #f87171;
+  --penalis-info-banner-bg: rgba(99, 102, 241, 0.16);
+  --penalis-info-banner-border: rgba(129, 140, 248, 0.36);
+  --penalis-info-banner-text: #c7d2fe;
+  --penalis-border-hover: rgba(255, 255, 255, 0.22);
+  --penalis-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+  --penalis-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.26);
+  --penalis-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.56);
+  --penalis-shadow-bar: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --penalis-shadow-bar-bottom: 0 -4px 16px rgba(0, 0, 0, 0.36);
+  --penalis-accent-shadow: 0 1px 3px rgba(139, 92, 246, 0.18);
+  --penalis-accent-ring: 0 0 0 3px rgba(159, 103, 255, 0.28);
+  --penalis-senator-accent: #0d9488;
+  --penalis-senator-strong: #5eead4;
+  --penalis-senator-hover: #0f766e;
+  --penalis-senator-soft: rgba(20, 184, 166, 0.16);
+  --penalis-senator-border: rgba(94, 234, 212, 0.34);
+  --penalis-senator-soft-hover: rgba(20, 184, 166, 0.26);
 }

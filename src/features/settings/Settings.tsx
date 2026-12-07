@@ -503,6 +503,7 @@ export function Settings({
             <label className="penalis-field">
               <span>Username Baru</span>
               <input
+                type="text"
                 value={username}
                 onChange={(event) => setUsername(event.target.value)}
                 autoComplete="username"

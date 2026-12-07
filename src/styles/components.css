@@ -3,7 +3,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  background: linear-gradient(135deg, #ffffff 0%, #f7f2ff 100%);
+  background: var(--penalis-hero-bg);
   border: 1px solid var(--penalis-border);
   border-radius: var(--penalis-radius);
   padding: 1.6rem;
@@ -398,7 +398,7 @@
 .penalis-badge--success { background: var(--penalis-success-soft); color: var(--penalis-success); }
 .penalis-badge--warning { background: var(--penalis-warning-soft); color: var(--penalis-warning); }
 .penalis-badge--danger { background: var(--penalis-danger-soft); color: var(--penalis-danger); }
-.penalis-badge--neutral { background: #ece7e1; color: #57534e; }
+.penalis-badge--neutral { background: var(--penalis-badge-neutral-bg); color: var(--penalis-badge-neutral-text); }
 
 .penalis-button {
   display: inline-flex;
@@ -496,8 +496,8 @@
 }
 
 .penalis-dashboard-root .penalis-button--primary:hover:not(:disabled) {
-  background-color: var(--penalis-accent-strong);
-  border-color: var(--penalis-accent-strong);
+  background-color: var(--penalis-accent-hover);
+  border-color: var(--penalis-accent-hover);
   color: #ffffff;
 }
 
@@ -557,15 +557,15 @@
 .penalis-dashboard-root .penalis-button--danger-solid,
 .penalis-dashboard-root .penalis-button--danger-solid:disabled,
 .penalis-dashboard-root .penalis-button--danger-solid[disabled] {
-  background-color: var(--penalis-danger);
+  background-color: var(--penalis-danger-solid);
   background-image: none;
-  border-color: var(--penalis-danger);
+  border-color: var(--penalis-danger-solid);
   color: #ffffff;
 }
 
 .penalis-dashboard-root .penalis-button--danger-solid:hover:not(:disabled) {
-  background-color: var(--penalis-danger-strong);
-  border-color: var(--penalis-danger-strong);
+  background-color: var(--penalis-danger-solid-hover);
+  border-color: var(--penalis-danger-solid-hover);
   color: #ffffff;
 }
 
@@ -706,7 +706,7 @@
   align-items: center;
   margin: 0;
   border-radius: 999px;
-  background: #d7d3cd;
+  background: var(--penalis-toggle-track);
   /* The theme forces its own text metrics onto the checkbox's sibling. */
   font-size: 0;
   line-height: 0;
@@ -738,8 +738,8 @@
 
 .penalis-toggle__input:checked + .penalis-toggle__track { background: var(--penalis-accent); }
 
-.penalis-toggle:hover .penalis-toggle__track { background: #c5c0b8; }
-.penalis-toggle:hover .penalis-toggle__input:checked + .penalis-toggle__track { background: var(--penalis-accent-strong); }
+.penalis-toggle:hover .penalis-toggle__track { background: var(--penalis-toggle-track-hover); }
+.penalis-toggle:hover .penalis-toggle__input:checked + .penalis-toggle__track { background: var(--penalis-accent-hover); }
 
 .penalis-toggle__input:focus-visible + .penalis-toggle__track {
   box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.35);
@@ -747,7 +747,7 @@
 
 .penalis-toggle--disabled { cursor: not-allowed; }
 .penalis-toggle--disabled .penalis-toggle__track { opacity: 0.5; }
-.penalis-toggle--disabled:hover .penalis-toggle__track { background: #d7d3cd; }
+.penalis-toggle--disabled:hover .penalis-toggle__track { background: var(--penalis-toggle-track); }
 .penalis-toggle--disabled:hover .penalis-toggle__input:checked + .penalis-toggle__track { background: var(--penalis-accent); }
 
 @media (prefers-reduced-motion: reduce) {

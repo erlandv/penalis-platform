@@ -333,6 +333,10 @@
   font-variant-numeric: tabular-nums;
 }
 
+html[data-theme="dark"] .penalis-tab__count {
+  background: rgba(255, 255, 255, 0.09);
+}
+
 .penalis-tab.is-active .penalis-tab__count {
   background: var(--penalis-accent);
   color: #ffffff;

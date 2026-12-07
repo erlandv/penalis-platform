@@ -151,6 +151,10 @@ button.penalis-share-card-modal__close:hover:not(:disabled) {
   backdrop-filter: blur(2px);
 }
 
+html[data-theme="dark"] .penalis-share-card-modal__loading {
+  background: rgba(18, 19, 22, 0.72);
+}
+
 .penalis-share-card-modal__controls {
   display: flex;
   flex-direction: column;
@@ -227,6 +231,10 @@ button.penalis-share-card-modal__theme-btn.is-active {
   flex-shrink: 0;
 }
 
+html[data-theme="dark"] .penalis-share-card-modal__swatch {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
 .penalis-share-card-modal__actions {
   display: flex;
   flex-direction: column;
@@ -269,8 +277,8 @@ button.penalis-share-card-modal__btn--primary {
 }
 
 button.penalis-share-card-modal__btn--primary:hover:not(:disabled) {
-  background: var(--penalis-accent-strong);
-  border-color: var(--penalis-accent-strong);
+  background: var(--penalis-accent-hover);
+  border-color: var(--penalis-accent-hover);
 }
 
 button.penalis-share-card-modal__btn--ghost {
@@ -285,9 +293,9 @@ button.penalis-share-card-modal__btn--ghost:hover:not(:disabled) {
 }
 
 button.penalis-share-card-modal__btn.is-copied {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #065f46;
+  background: var(--penalis-success-soft);
+  border-color: var(--penalis-success-border);
+  color: var(--penalis-success);
 }
 
 .penalis-share-card-modal__error {
