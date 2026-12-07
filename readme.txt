@@ -3,7 +3,7 @@ Contributors: penalis
 Tags: writing, dashboard, editorial, publishing, community
 Requires at least: 6.0
 Requires PHP: 8.2
-Stable tag: 2.9.0
+Stable tag: 2.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,11 @@ by MIME type and by inspecting the image header (`getimagesize()`), so SVG and
 renamed executable files are rejected.
 
 == Changelog ==
+
+= 2.10.0 =
+* Feature: Add dual Light/Dark mode support (`html[data-theme="dark"]`) across all frontend SPA stylesheets (`/dashboard/`, `/author/`, `/kalimat-hari-ini/`) and standalone public stylesheets (`author-archive.css`, `writer-guide.css`, `article-share.css`, `toc.css`), separating solid button hover tokens (`--penalis-accent-hover`, `--penalis-senator-hover`, `--penalis-danger-solid*`) from luminous dark-mode accent text tokens (`--penalis-accent-strong`, `--penalis-senator-strong`).
+* Feature: Register the `penalis_after_article_content` hook in `Penalis_Article_Share` so the integrated reactions + share bar renders natively inside **Penalis Theme** (deferring the `the_content` fallback whenever `PENALIS_THEME_VERSION` is defined while preserving full Atlas `th90_article_elements_below` coexistence).
+* Fix: Add explicit `type="text"` to the **Username Baru** input in `/dashboard/?view=settings` (`Settings.tsx`) and safeguard untyped inputs (`input:not([type])`) in `src/styles/forms.css`.
 
 = 2.9.0 =
 * Feature: Add a non-blocking **Langkah Awal** / **Kelengkapan Profil** onboarding checklist card (`OnboardingCard.tsx`, `src/features/overview/onboarding.ts`) on the writer dashboard **Ringkasan** (for all active writers whose checklist is still incomplete). Live progress tracks four server-derived steps (**Pasang foto profil**, **Tulis bio singkat**, **Tambahkan username Instagram** badged *Opsional*, and **Buat karya pertamamu**), clicking a profile step navigates to `/dashboard/?view=profile` with smooth scroll, keyboard focus, and a brief accent highlight (`ProfileFocus`), and permanent server-side dismissal is persisted via `POST /penalis/v1/account/onboarding/dismiss` (`_penalis_onboarding_dismissed`).
