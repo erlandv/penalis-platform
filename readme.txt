@@ -3,7 +3,7 @@ Contributors: penalis
 Tags: writing, dashboard, editorial, publishing, community
 Requires at least: 6.0
 Requires PHP: 8.2
-Stable tag: 2.10.0
+Stable tag: 2.10.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,11 @@ by MIME type and by inspecting the image header (`getimagesize()`), so SVG and
 renamed executable files are rejected.
 
 == Changelog ==
+
+= 2.10.1 =
+* Polish: Align public plugin container max-width (`calc(var(--pn-site-width, 1280px) - (var(--pn-gutter, 24px) * 2))`), outer vertical/horizontal padding, and subtle card borders (`var(--pn-border, var(--penalis-border))`) across `/author/`, `/author/<username>/`, `/kalimat-hari-ini/`, and `/panduan/` with the Penalis Theme floating header, and remove the duplicate `.penalis-quotes-root` wrapper in `QuotesDirectory.tsx`.
+* Cleanup: Remove legacy Atlas/Elementor `wp_footer` badge injection (`Penalis_Authors::render_profile_verified_badge()`) and the unused `th90_article_elements_below` hook in `Penalis_Article_Share` now that Penalis Theme renders badges and article share bars natively.
+* Maintenance: Upgrade TipTap (`3.35.1`), `@vitejs/plugin-react` (`6.3.1`), ESLint (`10.16.0`), `globals` (`17.15.0`), Vite (`8.4.1`) (`#13`), and TypeScript (`6.0.3`) (`#12`).
 
 = 2.10.0 =
 * Feature: Add dual Light/Dark mode support (`html[data-theme="dark"]`) across all frontend SPA stylesheets (`/dashboard/`, `/author/`, `/kalimat-hari-ini/`) and standalone public stylesheets (`author-archive.css`, `writer-guide.css`, `article-share.css`, `toc.css`), separating solid button hover tokens (`--penalis-accent-hover`, `--penalis-senator-hover`, `--penalis-danger-solid*`) from luminous dark-mode accent text tokens (`--penalis-accent-strong`, `--penalis-senator-strong`).
