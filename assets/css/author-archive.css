@@ -31,7 +31,7 @@
 
   color: var(--penalis-text);
   background: var(--penalis-bg);
-  padding: 1rem 1.25rem 4rem;
+  padding: 22px var(--pn-gutter, 24px) 40px;
   font-family: inherit;
   line-height: 1.5;
   width: 100%;
@@ -99,19 +99,22 @@ html[data-theme="dark"] .penalis-share-modal button.penalis-share-card-modal__bt
 
 .penalis-author-archive-root .penalis-archive-container {
   width: 100%;
-  max-width: 1280px;
+  max-width: calc(var(--pn-site-width, 1280px) - (var(--pn-gutter, 24px) * 2));
   min-width: 0;
   margin: 0 auto;
   background: var(--penalis-surface);
+  border: 1px solid var(--pn-border, var(--penalis-border));
   border-radius: var(--penalis-radius);
   padding: 2.25rem 2.5rem 2.5rem;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .penalis-author-archive-root {
-    padding: 0.75rem 0.75rem 2.5rem;
+    padding: 16px var(--pn-gutter, 16px) 32px;
   }
+}
 
+@media (max-width: 640px) {
   .penalis-author-archive-root .penalis-archive-container {
     padding: 1.25rem 1rem 1.75rem;
   }

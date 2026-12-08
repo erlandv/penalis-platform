@@ -181,7 +181,7 @@ export function QuotesDirectory(): React.ReactElement {
   const showWriterCta = !isStaff && (canWrite || currentUserId === 0);
 
   return (
-    <div className="penalis-quotes-root">
+    <>
       <div className="penalis-quotes-container">
         <header className="penalis-quotes-header">
           <div className="penalis-quotes-header-main">
@@ -438,6 +438,6 @@ export function QuotesDirectory(): React.ReactElement {
           onNotify={(message) => setStatusAnnouncement(message)}
         />
       ) : null}
-    </div>
+    </>
   );
 }

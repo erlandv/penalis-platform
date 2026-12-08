@@ -49,7 +49,7 @@ html[data-theme="dark"] .penalis-guide-shell {
 
   color: var(--penalis-text);
   background: var(--penalis-bg);
-  padding: 1.5rem 1.25rem 4rem;
+  padding: 22px var(--pn-gutter, 24px) 40px;
   font-family: inherit;
   line-height: 1.6;
   width: 100%;
@@ -106,7 +106,7 @@ html[data-theme="dark"] .penalis-guide-root {
 
 .penalis-guide-root .penalis-guide-container {
   width: 100%;
-  max-width: 1120px;
+  max-width: calc(var(--pn-site-width, 1280px) - (var(--pn-gutter, 24px) * 2));
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -1085,11 +1085,13 @@ html[data-theme="dark"] .penalis-guide-root .penalis-guide-cta-band {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .penalis-guide-root {
-    padding: 0.85rem 0.75rem 3rem;
+    padding: 16px var(--pn-gutter, 16px) 32px;
   }
+}
 
+@media (max-width: 640px) {
   .penalis-guide-root .penalis-guide-hero {
     padding: 1.35rem 1.15rem;
   }
