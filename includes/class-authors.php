@@ -32,7 +32,6 @@ final class Penalis_Authors {
 		add_shortcode( self::BADGE_SHORTCODE, array( __CLASS__, 'render_badge_shortcode' ) );
 		add_shortcode( self::SENATOR_BADGE_SHORTCODE, array( __CLASS__, 'render_senator_badge_shortcode' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'maybe_enqueue_assets' ) );
-		add_action( 'wp_footer', array( __CLASS__, 'render_profile_verified_badge' ) );
 		add_filter( 'template_include', array( __CLASS__, 'maybe_use_authors_template' ) );
 		add_filter( 'script_loader_tag', array( __CLASS__, 'module_script_tag' ), 10, 3 );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
@@ -534,60 +533,4 @@ final class Penalis_Authors {
 
 		return self::senator_badge_html();
 	}
-
-	/**
-	 * Attach verified and Senator badges on single post author boxes and public
-	 * author profile headings when eligible.
-	 *
-	 * @return void
-	 */
-	public static function render_profile_verified_badge() {
-		// The bundled author archive template renders badges directly in PHP.
-		if ( class_exists( 'Penalis_Author_Archive' ) && Penalis_Author_Archive::is_archive_request() ) {
-			return;
-		}
-
-		$author_id = self::resolve_context_author_id( 'post' );
-
-		$is_verified = self::is_user_verified( $author_id );
-		$is_senator  = self::is_user_senator( $author_id );
-
-		if ( ! $is_verified && ! $is_senator ) {
-			return;
-		}
-
-		$verified_json = $is_verified ? wp_json_encode( self::verified_badge_html( '0.34em' ) ) : '""';
-		$senator_json  = $is_senator ? wp_json_encode( self::senator_badge_html( $is_verified ? '0.16em' : '0.34em' ) ) : '""';
-		if ( ! is_string( $verified_json ) || ! is_string( $senator_json ) ) {
-			return;
-		}
-		?>
-		<script>
-		(function(){
-			var verifiedHtml = <?php echo $verified_json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded static badge markup. ?>;
-			var senatorHtml = <?php echo $senator_json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded static badge markup. ?>;
-			var selectors = [
-				'.article-author .author-name a.url',
-				'h1.elementor-heading-title'
-			];
-			for (var i = 0; i < selectors.length; i++) {
-				var nodes = document.querySelectorAll(selectors[i]);
-				for (var j = 0; j < nodes.length; j++) {
-					var el = nodes[j];
-					if (!el) {
-						continue;
-					}
-					if (verifiedHtml && !el.querySelector('.penalis-verified-badge-inline')) {
-						el.insertAdjacentHTML('beforeend', verifiedHtml);
-					}
-					if (senatorHtml && !el.querySelector('.penalis-senator-badge-inline')) {
-						el.insertAdjacentHTML('beforeend', senatorHtml);
-					}
-				}
-			}
-		})();
-		</script>
-		<?php
-	}
 }
-

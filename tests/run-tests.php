@@ -6706,13 +6706,18 @@ Penalis_Article_Share::reset_state();
 ob_start();
 Penalis_Article_Share::render_below_article_hook();
 $penalis_below_html = ob_get_clean();
-penalis_assert( false !== strpos( $penalis_below_html, 'penalis-article-share-bar' ), 'render_below_article_hook() renders share bar below content/tags on Atlas and Penalis Theme.' );
+penalis_assert( false !== strpos( $penalis_below_html, 'penalis-article-share-bar' ), 'render_below_article_hook() renders share bar below content/tags on Penalis Theme.' );
 
 $penalis_article_share_src = (string) file_get_contents( PENALIS_PLATFORM_DIR . 'includes/class-article-share.php' );
 penalis_assert(
 	false !== strpos( $penalis_article_share_src, "add_action( 'penalis_after_article_content'" )
-	&& false !== strpos( $penalis_article_share_src, "defined( 'PENALIS_THEME_VERSION' )" ),
-	'Penalis_Article_Share registers penalis_after_article_content hook and defers the_content auto-bar on Penalis Theme.'
+	&& false !== strpos( $penalis_article_share_src, "defined( 'PENALIS_THEME_VERSION' )" )
+	&& false === strpos( $penalis_article_share_src, 'th90_article_elements_below' ),
+	'Penalis_Article_Share registers penalis_after_article_content hook, defers the_content auto-bar on Penalis Theme, and removes legacy Atlas hooks.'
+);
+penalis_assert(
+	! method_exists( 'Penalis_Authors', 'render_profile_verified_badge' ),
+	'Penalis_Authors no longer carries legacy Atlas/Elementor wp_footer badge injection.'
 );
 
 // Reader text-selection quote boundaries bracket single-post content once and embed JSON payload idempotently.

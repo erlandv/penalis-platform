@@ -86,9 +86,8 @@ authentication store.
   8 lines inside a single post reveals a **Bagikan Kutipan** floating pill on
   desktop or bottom dock on mobile) across `/dashboard/`, `/kalimat-hari-ini/`,
   `/author/<username>/`, an integrated single-post reactions + share bar
-  (hooking `penalis_after_article_content` on Penalis Theme and
-  `th90_article_elements_below` on Atlas), and the `[penalis_share_article]`
-  shortcode.
+  (hooking `penalis_after_article_content` on Penalis Theme), and the
+  `[penalis_share_article]` shortcode.
 - **Dual Light/Dark Mode Frontend Support** — All public and dashboard surfaces
   (`/dashboard/`, `/author/`, `/kalimat-hari-ini/`, `/panduan/`, single-post
   reactions + share bar, and Table of Contents) respond cleanly to

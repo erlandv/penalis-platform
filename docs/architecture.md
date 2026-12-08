@@ -1167,14 +1167,12 @@ and footer rather than a React SPA or an Elementor Theme Builder template.
   `penalis_use_author_archive_template` boolean filter, and resolves through
   `Penalis_Dashboard::resolve_bundled_template()` so a theme can still override
   it by providing `penalis-author-archive.php`.
-- **Native badge rendering without JS DOM injection:** Because the template
-  renders `Penalis_Authors::verified_badge_html( '' )` and
-  `senator_badge_html( '' )` directly inside `.penalis-profile-badges`,
-  `Penalis_Authors::render_profile_verified_badge()` skips `wp_footer` DOM
-  injection when `Penalis_Author_Archive::is_archive_request()` is true. Both
-  `/author/` and `/author/<username>/` keep a tighter gap between consecutive
-  badges (`Verified` ↔ `Senator`) than between the display name and the first
-  badge.
+- **Native badge rendering without JS DOM injection:** Both
+  `templates/author-archive.php` and Penalis Theme's single-post author box
+  render `Penalis_Authors::verified_badge_html()` and `senator_badge_html()`
+  directly in PHP (no `wp_footer` DOM injection script). Both `/author/` and
+  `/author/<username>/` keep a tighter gap between consecutive badges
+  (`Verified` ↔ `Senator`) than between the display name and the first badge.
 - **Unified sharing & minimalist action layout:** The top-right bar next to the
   avatar keeps a single **Bagikan** button (alongside **Bagikan** triggers on
   the active `#KalimatHariIni` card and each `.penalis-archive-card` footer)
@@ -1297,13 +1295,11 @@ browser with zero server-side image processing or external services.
   posts (`is_singular('post')`) that combines built-in **Like / Dislike**
   controls (`Penalis_Reactions`) with the **Bagikan** trigger. When **Penalis
   Theme** (`PENALIS_THEME_VERSION`) is active, the auto-bar hooks
-  `penalis_after_article_content` at priority `5`; when the legacy Atlas theme
-  (`th90_opt`) is active, it hooks `th90_article_elements_below` at priority `5`
-  (below `.single-tags`, above the author box and comments); on other themes it
-  appends late on `the_content` (priority `999`). If `[penalis_share_article]`
-  is placed manually in a post or template, or if the
-  `penalis_auto_append_article_share` filter returns `false`, the auto-bar skips
-  automatically so it never renders twice.
+  `penalis_after_article_content` at priority `5` (below post tags, above the
+  author box and comments); on other themes it appends late on `the_content`
+  (priority `999`). If `[penalis_share_article]` is placed manually in a post or
+  template, or if the `penalis_auto_append_article_share` filter returns
+  `false`, the auto-bar skips automatically so it never renders twice.
 - **Shared poetry-safe excerpt helper:** `Penalis_Article_Share::clean_excerpt()`
   replaces `<br>` and block-closing tags with spaces before calling
   `wp_strip_all_tags()`, preventing consecutive poetry lines from concatenating
