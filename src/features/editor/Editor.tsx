@@ -33,6 +33,7 @@ import { ErrorBanner, FieldError, Notice, Panel, Spinner, StatusBadge } from '..
 import { ChunkErrorBoundary } from '../../components/ChunkErrorBoundary';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Dialog } from '../../components/Dialog';
+import { ReviewHistoryThread } from '../../components/ReviewHistoryThread';
 import { SubmitArticleDialog } from '../../components/SubmitArticleDialog';
 import { MediaPickerDialog } from '../../components/MediaSelection';
 import { Icon } from '../../components/icons';
@@ -1318,6 +1319,131 @@ export function Editor({
             </ChunkErrorBoundary>
             <FieldError errors={errors} name="content" />
           </div>
+
+          <div className="penalis-editor__meta-grid">
+            <Panel title="Thumbnail">
+              {featuredMedia > 0 ? (
+                <div className="penalis-featured">
+                  {featuredPreview ? <img src={featuredPreview} alt="" /> : null}
+                </div>
+              ) : (
+                <p className="penalis-muted">Belum ada thumbnail yang dipilih.</p>
+              )}
+
+              {canEdit ? (
+                <div className="penalis-featured-actions">
+                  <button
+                    type="button"
+                    className="penalis-compact-action"
+                    aria-describedby={errors.featuredMedia ? 'featuredMedia-error' : undefined}
+                    onClick={() => setMediaIntent('featured')}
+                  >
+                    {featuredMedia > 0 ? 'Ganti thumbnail' : 'Pilih thumbnail'}
+                  </button>
+                  {featuredMedia > 0 ? (
+                    <button
+                      type="button"
+                      className="penalis-compact-action"
+                      onClick={() => {
+                        setFeaturedMedia(0);
+                        setFeaturedPreview('');
+                      }}
+                    >
+                      Hapus thumbnail
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+              <FieldError errors={errors} name="featuredMedia" />
+            </Panel>
+
+            <Panel title="Kategori Karya Tulis">
+              {categories.length === 0 ? (
+                <p className="penalis-muted">Belum ada kategori.</p>
+              ) : (
+                <div
+                  className="penalis-checklist"
+                  aria-describedby={errors.categories ? 'categories-error' : undefined}
+                >
+                  {categories.map((category) => (
+                    <label key={category.id} className="penalis-checkbox">
+                      <input
+                        type="checkbox"
+                        checked={selectedCategories.includes(category.id)}
+                        disabled={!canEdit}
+                        onChange={(event) => {
+                          clearFieldError('categories');
+                          setSelectedCategories((current) =>
+                            event.target.checked
+                              ? [...current, category.id]
+                              : current.filter((item) => item !== category.id),
+                          );
+                        }}
+                      />
+                      <span>{category.name}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+              <FieldError errors={errors} name="categories" />
+            </Panel>
+
+            <Panel title="Tag Karya Tulis" className="penalis-editor__meta-wide">
+              <div className="penalis-tag-list">
+                {selectedTags.map((term) => (
+                  <span key={term.id} className="penalis-chip">
+                    {term.name}
+                    {canEdit ? (
+                      <button
+                        type="button"
+                        aria-label={`Hapus ${term.name}`}
+                        onClick={() => setSelectedTags((current) => current.filter((item) => item.id !== term.id))}
+                      >
+                        x
+                      </button>
+                    ) : null}
+                  </span>
+                ))}
+              </div>
+
+              {canEdit ? (
+                <>
+                  <label className="penalis-field">
+                    <span>Tambahkan tag</span>
+                    <input
+                      type="text"
+                      value={tagSearch}
+                      aria-invalid={Boolean(errors.tags)}
+                      aria-describedby={errors.tags ? 'tags-error' : undefined}
+                      onChange={(event) => setTagSearch(event.target.value)}
+                      placeholder="Cari atau buat tag"
+                    />
+                  </label>
+
+                  {tagSuggestions.length > 0 ? (
+                    <ul className="penalis-suggestions">
+                      {tagSuggestions.map((term) => (
+                        <li key={term.id}>
+                          <button type="button" onClick={() => addTag(term)}>
+                            {term.name}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+
+                  {tagSearch.trim().length >= 2 ? (
+                    <button type="button" className="penalis-button penalis-button--ghost" onClick={() => void createTag()}>
+                      Buat “{tagSearch.trim()}”
+                    </button>
+                  ) : null}
+                </>
+              ) : selectedTags.length === 0 ? (
+                <p className="penalis-muted">Belum ada tag yang dipilih.</p>
+              ) : null}
+              <FieldError errors={errors} name="tags" />
+            </Panel>
+          </div>
         </div>
 
         <aside className="penalis-editor__side">
@@ -1376,164 +1502,9 @@ export function Editor({
             {id ? (
               <div className="penalis-editorial-history">
                 <h4>Riwayat Review</h4>
-                {reviewHistory.length === 0 ? (
-                  <p className="penalis-muted">Belum ada riwayat review untuk karya tulis ini.</p>
-                ) : (
-                  <ol className="penalis-review-history">
-                    {reviewHistory.map((entry, index) => {
-                      const roleClass =
-                        entry.action === 'submit' || entry.action === 'resubmit'
-                          ? 'penalis-review-history__item--writer'
-                          : 'penalis-review-history__item--senator';
-
-                      return (
-                        <li
-                          key={`${entry.action}-${entry.reviewCycle}-${entry.createdAt}-${index}`}
-                          className={`penalis-review-history__item ${roleClass}`}
-                        >
-                          <div className="penalis-review-history__head">
-                            <strong>{entry.actionLabel}</strong>
-                            {entry.reviewCycle > 0 ? (
-                              <span className="penalis-muted">Cycle {entry.reviewCycle}</span>
-                            ) : null}
-                          </div>
-                          <p className="penalis-review-history__meta">
-                            {entry.actorName}
-                            {entry.createdAt ? ` · ${formatDateTime(entry.createdAt)}` : ''}
-                          </p>
-                          {entry.feedback ? (
-                            <p className="penalis-review-history__feedback">{entry.feedback}</p>
-                          ) : null}
-                        </li>
-                      );
-                    })}
-                  </ol>
-                )}
+                <ReviewHistoryThread entries={reviewHistory} viewer="writer" />
               </div>
             ) : null}
-          </Panel>
-
-          <Panel title="Thumbnail">
-            {featuredMedia > 0 ? (
-              <div className="penalis-featured">
-                {featuredPreview ? <img src={featuredPreview} alt="" /> : null}
-              </div>
-            ) : (
-              <p className="penalis-muted">Belum ada thumbnail yang dipilih.</p>
-            )}
-
-            {canEdit ? (
-              <div className="penalis-featured-actions">
-                <button
-                  type="button"
-                  className="penalis-compact-action"
-                  aria-describedby={errors.featuredMedia ? 'featuredMedia-error' : undefined}
-                  onClick={() => setMediaIntent('featured')}
-                >
-                  {featuredMedia > 0 ? 'Ganti thumbnail' : 'Pilih thumbnail'}
-                </button>
-                {featuredMedia > 0 ? (
-                  <button
-                    type="button"
-                    className="penalis-compact-action"
-                    onClick={() => {
-                      setFeaturedMedia(0);
-                      setFeaturedPreview('');
-                    }}
-                  >
-                    Hapus thumbnail
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-            <FieldError errors={errors} name="featuredMedia" />
-          </Panel>
-
-          <Panel title="Kategori Karya Tulis">
-            {categories.length === 0 ? (
-              <p className="penalis-muted">Belum ada kategori.</p>
-            ) : (
-              <div
-                className="penalis-checklist"
-                aria-describedby={errors.categories ? 'categories-error' : undefined}
-              >
-                {categories.map((category) => (
-                  <label key={category.id} className="penalis-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={selectedCategories.includes(category.id)}
-                      disabled={!canEdit}
-                      onChange={(event) => {
-                        clearFieldError('categories');
-                        setSelectedCategories((current) =>
-                          event.target.checked
-                            ? [...current, category.id]
-                            : current.filter((item) => item !== category.id),
-                        );
-                      }}
-                    />
-                    <span>{category.name}</span>
-                  </label>
-                ))}
-              </div>
-            )}
-            <FieldError errors={errors} name="categories" />
-          </Panel>
-
-          <Panel title="Tag Karya Tulis">
-            <div className="penalis-tag-list">
-              {selectedTags.map((term) => (
-                <span key={term.id} className="penalis-chip">
-                  {term.name}
-                  {canEdit ? (
-                    <button
-                      type="button"
-                      aria-label={`Hapus ${term.name}`}
-                      onClick={() => setSelectedTags((current) => current.filter((item) => item.id !== term.id))}
-                    >
-                      x
-                    </button>
-                  ) : null}
-                </span>
-              ))}
-            </div>
-
-            {canEdit ? (
-              <>
-                <label className="penalis-field">
-                  <span>Tambahkan tag</span>
-                  <input
-                    type="text"
-                    value={tagSearch}
-                    aria-invalid={Boolean(errors.tags)}
-                    aria-describedby={errors.tags ? 'tags-error' : undefined}
-                    onChange={(event) => setTagSearch(event.target.value)}
-                    placeholder="Cari atau buat tag"
-                  />
-                </label>
-
-                {tagSuggestions.length > 0 ? (
-                  <ul className="penalis-suggestions">
-                    {tagSuggestions.map((term) => (
-                      <li key={term.id}>
-                        <button type="button" onClick={() => addTag(term)}>
-                          {term.name}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-
-                {tagSearch.trim().length >= 2 ? (
-                  <button type="button" className="penalis-button penalis-button--ghost" onClick={() => void createTag()}>
-                    Buat “{tagSearch.trim()}”
-                  </button>
-                ) : null}
-              </>
-            ) : selectedTags.length === 0 ? (
-              <p className="penalis-muted">Belum ada tag yang dipilih.</p>
-            ) : null}
-            <FieldError errors={errors} name="tags" />
           </Panel>
         </aside>
       </div>

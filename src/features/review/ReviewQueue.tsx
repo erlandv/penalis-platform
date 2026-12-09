@@ -24,6 +24,7 @@ import { buildPreviewDocument, countWords } from '../../lib/html';
 import type { Article, ReviewDecisionAction, ReviewQueueItem, ReviewQueueList } from '../../lib/types';
 import { Dialog } from '../../components/Dialog';
 import { Icon } from '../../components/icons';
+import { ReviewHistoryThread } from '../../components/ReviewHistoryThread';
 import { useToast } from '../../components/toastContext';
 import {
   EmptyState,
@@ -525,6 +526,50 @@ export function ReviewQueue({
                   srcDoc={readerDocument}
                 />
               </Panel>
+
+              <div className="penalis-editor__meta-grid">
+                <Panel title="Thumbnail">
+                  {articleThumbnail ? (
+                    <div className="penalis-featured">
+                      <img src={articleThumbnail} alt={`Thumbnail ${activeTitle}`} />
+                    </div>
+                  ) : (
+                    <p className="penalis-muted">Belum ada thumbnail yang dipilih.</p>
+                  )}
+                </Panel>
+
+                <Panel title="Kategori & Tag">
+                  <div className="penalis-review__taxonomy-group">
+                    <span className="penalis-review__taxonomy-label">Kategori</span>
+                    {articleDetail.categories.length > 0 ? (
+                      <div className="penalis-tag-list">
+                        {articleDetail.categories.map((term) => (
+                          <span key={term.id} className="penalis-chip">
+                            {term.name}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="penalis-muted">Belum ada kategori.</p>
+                    )}
+                  </div>
+
+                  <div className="penalis-review__taxonomy-group">
+                    <span className="penalis-review__taxonomy-label">Tag</span>
+                    {articleDetail.tags.length > 0 ? (
+                      <div className="penalis-tag-list">
+                        {articleDetail.tags.map((term) => (
+                          <span key={term.id} className="penalis-chip">
+                            #{term.name}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="penalis-muted">Belum ada tag.</p>
+                    )}
+                  </div>
+                </Panel>
+              </div>
             </div>
 
             <aside className="penalis-editor__side">
@@ -570,82 +615,8 @@ export function ReviewQueue({
                 )}
               </Panel>
 
-              <Panel title="Thumbnail">
-                {articleThumbnail ? (
-                  <div className="penalis-featured">
-                    <img src={articleThumbnail} alt={`Thumbnail ${activeTitle}`} />
-                  </div>
-                ) : (
-                  <p className="penalis-muted">Belum ada thumbnail yang dipilih.</p>
-                )}
-              </Panel>
-
-              <Panel title="Kategori & Tag">
-                <div className="penalis-review__taxonomy-group">
-                  <span className="penalis-review__taxonomy-label">Kategori</span>
-                  {articleDetail.categories.length > 0 ? (
-                    <div className="penalis-tag-list">
-                      {articleDetail.categories.map((term) => (
-                        <span key={term.id} className="penalis-chip">
-                          {term.name}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="penalis-muted">Belum ada kategori.</p>
-                  )}
-                </div>
-
-                <div className="penalis-review__taxonomy-group">
-                  <span className="penalis-review__taxonomy-label">Tag</span>
-                  {articleDetail.tags.length > 0 ? (
-                    <div className="penalis-tag-list">
-                      {articleDetail.tags.map((term) => (
-                        <span key={term.id} className="penalis-chip">
-                          #{term.name}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="penalis-muted">Belum ada tag.</p>
-                  )}
-                </div>
-              </Panel>
-
               <Panel title="Riwayat Review">
-                {articleDetail.reviewHistory.length === 0 ? (
-                  <p className="penalis-muted">Belum ada riwayat review untuk karya tulis ini.</p>
-                ) : (
-                  <ol className="penalis-review-history">
-                    {articleDetail.reviewHistory.map((entry, index) => {
-                      const roleClass =
-                        entry.action === 'submit' || entry.action === 'resubmit'
-                          ? 'penalis-review-history__item--writer'
-                          : 'penalis-review-history__item--senator';
-
-                      return (
-                        <li
-                          key={`${entry.action}-${entry.reviewCycle}-${entry.createdAt}-${index}`}
-                          className={`penalis-review-history__item ${roleClass}`}
-                        >
-                          <div className="penalis-review-history__head">
-                            <strong>{entry.actionLabel}</strong>
-                            {entry.reviewCycle > 0 ? (
-                              <span className="penalis-muted">Cycle {entry.reviewCycle}</span>
-                            ) : null}
-                          </div>
-                          <p className="penalis-review-history__meta">
-                            {entry.actorName}
-                            {entry.createdAt ? ` · ${formatDateTime(entry.createdAt)}` : ''}
-                          </p>
-                          {entry.feedback ? (
-                            <p className="penalis-review-history__feedback">{entry.feedback}</p>
-                          ) : null}
-                        </li>
-                      );
-                    })}
-                  </ol>
-                )}
+                <ReviewHistoryThread entries={articleDetail.reviewHistory} viewer="senator" />
               </Panel>
             </aside>
           </div>
@@ -712,7 +683,23 @@ export function ReviewQueue({
 
                     {item.writerNote ? (
                       <p className="penalis-review__writer-note-preview">
-                        <strong>Pesan penulis:</strong> {truncate(item.writerNote, 140)}
+                        <svg
+                          className="penalis-review__writer-note-icon"
+                          viewBox="0 0 20 20"
+                          fill="none"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M4.5 3.5h11A2.5 2.5 0 0 1 18 6v6a2.5 2.5 0 0 1-2.5 2.5H9.2l-3.6 2.7c-.4.3-1.1 0-1.1-.5v-2.2A2.5 2.5 0 0 1 2 12V6a2.5 2.5 0 0 1 2.5-2.5Z"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <span>
+                          <strong>Pesan penulis:</strong> {truncate(item.writerNote, 140)}
+                        </span>
                       </p>
                     ) : null}
                   </div>
