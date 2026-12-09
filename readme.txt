@@ -3,7 +3,7 @@ Contributors: penalis
 Tags: writing, dashboard, editorial, publishing, community
 Requires at least: 6.0
 Requires PHP: 8.2
-Stable tag: 2.11.0
+Stable tag: 2.11.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,9 @@ by MIME type and by inspecting the image header (`getimagesize()`), so SVG and
 renamed executable files are rejected.
 
 == Changelog ==
+
+= 2.11.1 =
+* Identify sign-ins from the Penalis Dashboard form so activity loggers can record the login source for successful and failed authentication.
 
 = 2.11.0 =
 * Feature: Add the **Penalis Platform — Ringkasan Editorial** WP Dashboard widget on `/wp-admin/index.php` (`Penalis_Admin::register_dashboard_widget()`) for administrators and editors, showing 4 editorial KPIs (**Menunggu Review**, **Perlu Revisi**, **Penulis Aktif**, **#KalimatHariIni**), the latest 5 pending review submissions with 1-click **Review** links, and quick console links.
