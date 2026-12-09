@@ -392,8 +392,13 @@ Key invariants:
 
 ## 5. WordPress Admin Console
 
-All curation surfaces live under a single top-level menu, **Penalis**
-(`admin.php?page=penalis-platform`). The menu requires `edit_others_posts`, so
+All curation surfaces live under a single top-level menu, **Penalis Platform**
+(`admin.php?page=penalis-platform`, position `26`, icon `dashicons-edit`, with a
+compact top-level pending-review dot indicator and full numeric counts on
+submenus). `Penalis_Admin` also registers the **Penalis Platform — Ringkasan
+Editorial** WP Dashboard widget on `/wp-admin/index.php` (`wp_dashboard_setup`)
+displaying 4 editorial KPIs and the latest 5 pending submissions. The menu
+requires `edit_others_posts`, so
 both administrators and editors see it; writers never do. Account actions stay
 administrator-only (`list_users`), and every site-wide setting lives behind
 `manage_options` on **Pengaturan**, which makes **Penulis Penalis** read-only for

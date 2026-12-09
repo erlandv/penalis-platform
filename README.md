@@ -116,15 +116,17 @@ authentication store.
     featured image for published posts (`Penalis_Default_Thumbnail`) plus
     automatic non-destructive backup of One User Avatar metadata
     (`Penalis_Avatar`).
-- **Unified WordPress Admin Console (`Penalis`)** — Centralized `wp-admin` menu
-  with **Ringkasan** (overview counters and 8-week editorial analytics),
-  **Review Karya Tulis** & **Karya Terhapus**, **Kalimat Hari Ini** (active
-  24-hour quote moderation), **Penulis Penalis** (writer account curation and
-  **Senator Penalis** marking for active writers and legacy contributors), **Log
-  Email** (transactional delivery log, preview, and resend), and tabbed
-  **Pengaturan** (**Keamanan**, **Pendaftaran**, **Batas Percobaan**, **Foto
-  Profil**, **Thumbnail**, **Views**, **Table of Contents**, **Email**, and
-  **Data**).
+- **Unified WordPress Admin Console (`Penalis Platform`)** — Centralized `wp-admin`
+  menu (positioned at `26` with a WP 7.2 outline `dashicons-edit` icon and
+  non-wrapping pending review dot) with **Ringkasan** (overview counters and
+  8-week editorial analytics), **Review Karya Tulis** & **Karya Terhapus**,
+  **Kalimat Hari Ini** (active 24-hour quote moderation), **Penulis Penalis**
+  (writer account curation and **Senator Penalis** marking for active writers
+  and legacy contributors), **Log Email** (transactional delivery log, preview,
+  and resend), tabbed **Pengaturan** (**Keamanan**, **Pendaftaran**, **Batas
+  Percobaan**, **Foto Profil**, **Thumbnail**, **Views**, **Table of Contents**,
+  **Email**, and **Data**), plus a **Penalis Platform — Ringkasan Editorial**
+  WP Dashboard widget on `/wp-admin/index.php`.
 
 ---
 
@@ -148,7 +150,7 @@ authentication store.
 2. In WordPress Admin, go to **Plugins → Add New → Upload Plugin**, upload the
    ZIP, and activate **Penalis Platform**.
 3. Visit **Settings → Permalinks** and click **Save Changes** once.
-4. Open **Penalis → Ringkasan** in `wp-admin` and `/dashboard/` on the frontend.
+4. Open **Penalis Platform → Ringkasan** in `wp-admin` and `/dashboard/` on the frontend.
 
 ### Option B: Build from Source
 
