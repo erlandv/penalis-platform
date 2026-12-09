@@ -33,6 +33,7 @@ import { ErrorBanner, FieldError, Notice, Panel, Spinner, StatusBadge } from '..
 import { ChunkErrorBoundary } from '../../components/ChunkErrorBoundary';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Dialog } from '../../components/Dialog';
+import { SubmitArticleDialog } from '../../components/SubmitArticleDialog';
 import { MediaPickerDialog } from '../../components/MediaSelection';
 import { Icon } from '../../components/icons';
 import { editorLoader } from './editorLoader';
@@ -789,7 +790,7 @@ export function Editor({
     setSubmitConfirmOpen(true);
   };
 
-  const submitForReview = async () => {
+  const submitForReview = async (writerNote = '') => {
     if (!canEdit || (!canSubmit && !canResubmit)) {
       return;
     }
@@ -829,8 +830,8 @@ export function Editor({
       }
 
       const review = canResubmit
-        ? await articlesApi.resubmit(targetId)
-        : await articlesApi.submit(targetId);
+        ? await articlesApi.resubmit(targetId, writerNote)
+        : await articlesApi.submit(targetId, writerNote);
 
       applyReviewState(review);
       setSavedSnapshot(
@@ -1379,26 +1380,33 @@ export function Editor({
                   <p className="penalis-muted">Belum ada riwayat review untuk karya tulis ini.</p>
                 ) : (
                   <ol className="penalis-review-history">
-                    {reviewHistory.map((entry, index) => (
-                      <li
-                        key={`${entry.action}-${entry.reviewCycle}-${entry.createdAt}-${index}`}
-                        className="penalis-review-history__item"
-                      >
-                        <div className="penalis-review-history__head">
-                          <strong>{entry.actionLabel}</strong>
-                          {entry.reviewCycle > 0 ? (
-                            <span className="penalis-muted">Cycle {entry.reviewCycle}</span>
+                    {reviewHistory.map((entry, index) => {
+                      const roleClass =
+                        entry.action === 'submit' || entry.action === 'resubmit'
+                          ? 'penalis-review-history__item--writer'
+                          : 'penalis-review-history__item--senator';
+
+                      return (
+                        <li
+                          key={`${entry.action}-${entry.reviewCycle}-${entry.createdAt}-${index}`}
+                          className={`penalis-review-history__item ${roleClass}`}
+                        >
+                          <div className="penalis-review-history__head">
+                            <strong>{entry.actionLabel}</strong>
+                            {entry.reviewCycle > 0 ? (
+                              <span className="penalis-muted">Cycle {entry.reviewCycle}</span>
+                            ) : null}
+                          </div>
+                          <p className="penalis-review-history__meta">
+                            {entry.actorName}
+                            {entry.createdAt ? ` · ${formatDateTime(entry.createdAt)}` : ''}
+                          </p>
+                          {entry.feedback ? (
+                            <p className="penalis-review-history__feedback">{entry.feedback}</p>
                           ) : null}
-                        </div>
-                        <p className="penalis-review-history__meta">
-                          {entry.actorName}
-                          {entry.createdAt ? ` · ${formatDateTime(entry.createdAt)}` : ''}
-                        </p>
-                        {entry.feedback ? (
-                          <p className="penalis-review-history__feedback">{entry.feedback}</p>
-                        ) : null}
-                      </li>
-                    ))}
+                        </li>
+                      );
+                    })}
                   </ol>
                 )}
               </div>
@@ -1580,24 +1588,11 @@ export function Editor({
       ) : null}
 
       {submitConfirmOpen ? (
-        <ConfirmDialog
-          title={canResubmit ? 'Submit ulang revisi karya tulis?' : 'Submit karya tulis untuk di-review?'}
-          description={
-            <>
-              <p>
-                Karya tulis berjudul <strong>{title.trim() || 'Tanpa judul'}</strong> akan dikirim ke antrean review
-                Senator Penalis.
-              </p>
-              <p className="penalis-muted">
-                Selama proses review berlangsung, karya tulis tidak dapat diubah sampai Senator memberikan keputusan
-                (menyetujui untuk terbit, meminta revisi, atau menolak).
-              </p>
-            </>
-          }
-          confirmLabel={canResubmit ? 'Submit Ulang' : 'Submit Review'}
-          tone="warning"
+        <SubmitArticleDialog
+          mode={canResubmit ? 'resubmit' : 'submit'}
+          articleTitle={title}
           busy={saving}
-          onConfirm={() => void submitForReview()}
+          onConfirm={(writerNote) => void submitForReview(writerNote)}
           onCancel={closeSubmitConfirm}
         />
       ) : null}

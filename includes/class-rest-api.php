@@ -1660,6 +1660,7 @@ final class Penalis_Rest_Api {
 			'reviewCycle'         => max( 1, Penalis_Editorial_Workflow::get_review_cycle( $post ) ),
 			'editorialState'      => $state,
 			'editorialStateLabel' => Penalis_Editorial_Policy::state_label( $state ),
+			'writerNote'          => Penalis_Editorial_Workflow::get_writer_note( $post ),
 		);
 	}
 
@@ -1673,7 +1674,8 @@ final class Penalis_Rest_Api {
 		return self::apply_writer_editorial_action(
 			(int) $request->get_param( 'id' ),
 			Penalis_Editorial_Policy::ACTION_SUBMIT,
-			'Karya tulis kamu telah di-submit dan sedang menunggu review Senator.'
+			'Karya tulis kamu telah di-submit dan sedang menunggu review Senator.',
+			sanitize_textarea_field( (string) $request->get_param( 'note' ) )
 		);
 	}
 
@@ -1687,7 +1689,8 @@ final class Penalis_Rest_Api {
 		return self::apply_writer_editorial_action(
 			(int) $request->get_param( 'id' ),
 			Penalis_Editorial_Policy::ACTION_RESUBMIT,
-			'Revisi karya tulis kamu telah di-submit ulang untuk di-review Senator.'
+			'Revisi karya tulis kamu telah di-submit ulang untuk di-review Senator.',
+			sanitize_textarea_field( (string) $request->get_param( 'note' ) )
 		);
 	}
 
@@ -1697,13 +1700,34 @@ final class Penalis_Rest_Api {
 	 * @param int    $post_id Post ID.
 	 * @param string $action  Writer workflow action (`submit` or `resubmit`).
 	 * @param string $message Success message in Indonesian.
+	 * @param string $note    Optional writer message for Senators.
 	 * @return WP_REST_Response|WP_Error
 	 */
-	private static function apply_writer_editorial_action( $post_id, $action, $message ) {
+	private static function apply_writer_editorial_action( $post_id, $action, $message, $note = '' ) {
 		$post = self::get_owned_article( $post_id );
 
 		if ( is_wp_error( $post ) ) {
 			return $post;
+		}
+
+		$note = trim( (string) $note );
+
+		if ( ! Penalis_Editorial_Policy::is_valid_writer_note( $note ) ) {
+			$error_message = sprintf(
+				'Pesan untuk Senator maksimal %s karakter.',
+				number_format( Penalis_Editorial_Policy::WRITER_NOTE_MAX_LENGTH, 0, ',', '.' )
+			);
+
+			return new WP_Error(
+				'penalis_validation_error',
+				$error_message,
+				array(
+					'status'       => 422,
+					'field_errors' => array(
+						'note' => $error_message,
+					),
+				)
+			);
 		}
 
 		$state = Penalis_Editorial_Workflow::get_state( $post );
@@ -1721,6 +1745,7 @@ final class Penalis_Rest_Api {
 			$action,
 			array(
 				'actor_id' => get_current_user_id(),
+				'feedback' => $note,
 			)
 		);
 
@@ -2162,6 +2187,7 @@ final class Penalis_Rest_Api {
 			'canSubmit'           => $is_owner && Penalis_Editorial_Policy::can_transition( $state, Penalis_Editorial_Policy::ACTION_SUBMIT ),
 			'canResubmit'         => $is_owner && Penalis_Editorial_Policy::can_transition( $state, Penalis_Editorial_Policy::ACTION_RESUBMIT ),
 			'feedback'            => Penalis_Editorial_Workflow::get_feedback( $post ),
+			'writerNote'          => Penalis_Editorial_Workflow::get_writer_note( $post ),
 			'reviewCycle'         => Penalis_Editorial_Workflow::get_review_cycle( $post ),
 			'submittedAt'         => $submitted_at > 0 ? gmdate( 'Y-m-d H:i:s', $submitted_at ) : '',
 			'reviewedAt'          => $reviewed_at > 0 ? gmdate( 'Y-m-d H:i:s', $reviewed_at ) : '',

@@ -292,6 +292,7 @@ export function ReviewQueue({
               editorialState: freshReview.editorialState,
               editorialStateLabel: freshReview.editorialStateLabel,
               feedback: freshReview.feedback,
+              writerNote: freshReview.writerNote ?? '',
               reviewedAt: freshReview.reviewedAt,
               reviewHistory: freshReview.reviewHistory,
             }
@@ -471,6 +472,27 @@ export function ReviewQueue({
         {articleDetail ? (
           <div className="penalis-editor penalis-review__workspace">
             <div className="penalis-editor__main">
+              {articleDetail.writerNote ? (
+                <Panel
+                  title="Pesan dari Penulis"
+                  aside={
+                    articleDetail.reviewCycle > 0 ? (
+                      <span className="penalis-editorial-feedback__cycle">
+                        Cycle {articleDetail.reviewCycle}
+                      </span>
+                    ) : null
+                  }
+                  className="penalis-editorial-feedback penalis-editorial-writer-note"
+                >
+                  <p className="penalis-editorial-feedback__body">{articleDetail.writerNote}</p>
+                  {articleDetail.submittedAt ? (
+                    <p className="penalis-fineprint">
+                      Dikirim pada {formatDateTime(articleDetail.submittedAt)}
+                    </p>
+                  ) : null}
+                </Panel>
+              ) : null}
+
               {articleDetail.feedback ? (
                 <Panel
                   title="Catatan review terakhir"
@@ -595,26 +617,33 @@ export function ReviewQueue({
                   <p className="penalis-muted">Belum ada riwayat review untuk karya tulis ini.</p>
                 ) : (
                   <ol className="penalis-review-history">
-                    {articleDetail.reviewHistory.map((entry, index) => (
-                      <li
-                        key={`${entry.action}-${entry.reviewCycle}-${entry.createdAt}-${index}`}
-                        className="penalis-review-history__item"
-                      >
-                        <div className="penalis-review-history__head">
-                          <strong>{entry.actionLabel}</strong>
-                          {entry.reviewCycle > 0 ? (
-                            <span className="penalis-muted">Cycle {entry.reviewCycle}</span>
+                    {articleDetail.reviewHistory.map((entry, index) => {
+                      const roleClass =
+                        entry.action === 'submit' || entry.action === 'resubmit'
+                          ? 'penalis-review-history__item--writer'
+                          : 'penalis-review-history__item--senator';
+
+                      return (
+                        <li
+                          key={`${entry.action}-${entry.reviewCycle}-${entry.createdAt}-${index}`}
+                          className={`penalis-review-history__item ${roleClass}`}
+                        >
+                          <div className="penalis-review-history__head">
+                            <strong>{entry.actionLabel}</strong>
+                            {entry.reviewCycle > 0 ? (
+                              <span className="penalis-muted">Cycle {entry.reviewCycle}</span>
+                            ) : null}
+                          </div>
+                          <p className="penalis-review-history__meta">
+                            {entry.actorName}
+                            {entry.createdAt ? ` · ${formatDateTime(entry.createdAt)}` : ''}
+                          </p>
+                          {entry.feedback ? (
+                            <p className="penalis-review-history__feedback">{entry.feedback}</p>
                           ) : null}
-                        </div>
-                        <p className="penalis-review-history__meta">
-                          {entry.actorName}
-                          {entry.createdAt ? ` · ${formatDateTime(entry.createdAt)}` : ''}
-                        </p>
-                        {entry.feedback ? (
-                          <p className="penalis-review-history__feedback">{entry.feedback}</p>
-                        ) : null}
-                      </li>
-                    ))}
+                        </li>
+                      );
+                    })}
                   </ol>
                 )}
               </Panel>
@@ -680,6 +709,12 @@ export function ReviewQueue({
                         <span> (@{item.authorLogin})</span>
                       ) : null}
                     </p>
+
+                    {item.writerNote ? (
+                      <p className="penalis-review__writer-note-preview">
+                        <strong>Pesan penulis:</strong> {truncate(item.writerNote, 140)}
+                      </p>
+                    ) : null}
                   </div>
 
                   <div className="penalis-review__actions">

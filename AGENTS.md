@@ -207,8 +207,8 @@ editorial state lives in `_penalis_editorial_state` and is reconciled against
 
 | Action | Actor | Transition | Feedback |
 | --- | --- | --- | --- |
-| `submit` | Article owner (`active` writer) | `draft` -> `pending_review` (`pending`) | N/A |
-| `resubmit` | Article owner (`active` writer) | `changes_requested` -> `pending_review` (`pending`) | Clears active feedback |
+| `submit` | Article owner (`active` writer) | `draft` -> `pending_review` (`pending`) | Optional writer note (max 1,000 chars) |
+| `resubmit` | Article owner (`active` writer) | `changes_requested` -> `pending_review` (`pending`) | Optional writer note (max 1,000 chars); clears active reviewer feedback |
 | `approve` | Reviewer (administrator or editor) | `pending_review` -> `published` (`publish`) | Optional |
 | `request_changes` | Reviewer (administrator or editor) | `pending_review` -> `changes_requested` (`draft`) | **Required** |
 | `reject` | Reviewer (administrator or editor) | `pending_review` -> `rejected` (`draft`) | **Required** |

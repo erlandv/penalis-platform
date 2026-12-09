@@ -323,8 +323,8 @@ draft ──(submit)──► pending_review ──(approve)──► published
 
 | Action | Actor | From State | To State | Feedback |
 | --- | --- | --- | --- | --- |
-| `submit` | Article owner (active writer) | `draft` | `pending_review` | N/A |
-| `resubmit` | Article owner (active writer) | `changes_requested` | `pending_review` | Clears active feedback |
+| `submit` | Article owner (active writer) | `draft` | `pending_review` | Optional writer note (max 1,000 chars) |
+| `resubmit` | Article owner (active writer) | `changes_requested` | `pending_review` | Optional writer note (max 1,000 chars); clears active reviewer feedback |
 | `approve` | Reviewer (administrator or editor) | `pending_review` | `published` | Optional |
 | `request_changes` | Reviewer (administrator or editor) | `pending_review` | `changes_requested` | **Required** |
 | `reject` | Reviewer (administrator or editor) | `pending_review` | `rejected` | **Required** |
@@ -549,6 +549,7 @@ activation). Removed only on opt-in destructive uninstall (`uninstall.php`).
 | --- | --- |
 | `_penalis_editorial_state` | Editorial state (`draft`, `pending_review`, `changes_requested`, `rejected`, `published`) |
 | `_penalis_review_feedback` | Active reviewer feedback note for the writer |
+| `_penalis_writer_note` | Active optional message from the writer to Senators on the latest submission (cleared on reviewer decision; archived in `_penalis_review_history`) |
 | `_penalis_submitted_at` | Timestamp of latest writer submission/resubmission |
 | `_penalis_submitted_by` | User ID of submitting writer |
 | `_penalis_reviewed_at` | Timestamp of latest reviewer decision |

@@ -382,6 +382,7 @@ final class Penalis_Editorial_Admin {
 		$raw_cycle    = Penalis_Editorial_Workflow::get_review_cycle( $post );
 		$cycle        = max( 1, $raw_cycle );
 		$feedback     = Penalis_Editorial_Workflow::get_feedback( $post );
+		$writer_note  = Penalis_Editorial_Workflow::get_writer_note( $post );
 		$history      = Penalis_Editorial_Workflow::get_history( $post );
 		$author       = get_userdata( (int) $post->post_author );
 		$submitted    = Penalis_Editorial_Workflow::get_submitted_at( $post );
@@ -501,6 +502,13 @@ final class Penalis_Editorial_Admin {
 
 			<div class="penalis-review__workspace">
 				<div class="penalis-review__main">
+					<?php if ( '' !== $writer_note ) : ?>
+						<div class="penalis-review__writer-note">
+							<strong>Pesan dari Penulis</strong>
+							<p><?php echo esc_html( $writer_note ); ?></p>
+						</div>
+					<?php endif; ?>
+
 					<?php if ( '' !== $feedback ) : ?>
 						<div class="penalis-review__feedback">
 							<strong>Catatan terakhir untuk penulis</strong>

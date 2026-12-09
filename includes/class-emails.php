@@ -193,11 +193,12 @@ final class Penalis_Emails {
 	 * maximizes deliverability. Mail delivery failures are recorded on the
 	 * author's account without rolling back the submission.
 	 *
-	 * @param int    $post_id Post ID.
-	 * @param string $action  Writer workflow action (`submit` or `resubmit`).
+	 * @param int    $post_id     Post ID.
+	 * @param string $action      Writer workflow action (`submit` or `resubmit`).
+	 * @param string $writer_note Optional message from the writer to Senators.
 	 * @return bool Whether at least one notification email was accepted.
 	 */
-	public static function send_editorial_submission_notification( $post_id, $action ) {
+	public static function send_editorial_submission_notification( $post_id, $action, $writer_note = '' ) {
 		$post   = get_post( (int) $post_id );
 		$action = (string) $action;
 
@@ -227,9 +228,11 @@ final class Penalis_Emails {
 			return false;
 		}
 
-		$title      = self::safe_article_title( $post );
-		$cycle      = max( 1, Penalis_Editorial_Workflow::get_review_cycle( $post ) );
-		$review_url = admin_url( 'admin.php?page=penalis-review&post_id=' . (int) $post->ID );
+		$title            = self::safe_article_title( $post );
+		$cycle            = max( 1, Penalis_Editorial_Workflow::get_review_cycle( $post ) );
+		$review_url       = admin_url( 'admin.php?page=penalis-review&post_id=' . (int) $post->ID );
+		$clean_note       = wp_strip_all_tags( trim( (string) $writer_note ) );
+		$writer_note_part = '' !== $clean_note ? "\nPesan penulis:\n" . $clean_note . "\n" : '';
 
 		$key      = 'editorial_' . $action;
 		$vars     = array(
@@ -237,6 +240,7 @@ final class Penalis_Emails {
 			'{nama_penulis}'      => $author->display_name,
 			'{username_penulis}'  => $author->user_login,
 			'{review_cycle}'      => (string) $cycle,
+			'{pesan_penulis}'     => $writer_note_part,
 			'{link_review_admin}' => $review_url,
 		);
 		$rendered = Penalis_Email_Settings::render( $key, $vars );

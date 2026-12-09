@@ -87,8 +87,8 @@ administrators and editors) without writer status can also read them.
 | `/articles/(?P<id>\d+)/review` | `GET` | `get_article_review` | Editorial state, capability flags (`canEdit`, `canSubmit`, `canResubmit`), active feedback, review cycle, and bounded review history |
 | `/articles/(?P<id>\d+)/decision` | `POST` | `decide_article` | Reviewer-only (`edit_others_posts`): `action` (`approve`, `request_changes`, `reject`), `feedback`, and `expected_cycle`. Runs `Penalis_Editorial_Workflow::apply()`, so the per-article lock, the stale-cycle guard and the feedback requirement are the same as in wp-admin. Returns the new review payload and a `message` |
 | `/review/queue` | `GET` | `list_review_queue` | Reviewer-only: paginated `pending_review` queue, oldest first, with author, submission time and review cycle |
-| `/articles/(?P<id>\d+)/submit` | `POST` | `submit_article` | Owner-only: submit a complete `draft` article (`title` and `content` required) to `pending_review` |
-| `/articles/(?P<id>\d+)/resubmit` | `POST` | `resubmit_article` | Owner-only: resubmit a `changes_requested` article to `pending_review` |
+| `/articles/(?P<id>\d+)/submit` | `POST` | `submit_article` | Owner-only: submit a complete `draft` article (`title` and `content` required) to `pending_review`; accepts optional `note` (max 1,000 chars) |
+| `/articles/(?P<id>\d+)/resubmit` | `POST` | `resubmit_article` | Owner-only: resubmit a `changes_requested` article to `pending_review`; accepts optional `note` (max 1,000 chars) |
 | `/articles/(?P<id>\d+)/publish` | `POST` | `reject_legacy_publish` | Legacy route retained for explicit refusal; always returns `403 penalis_publish_forbidden` |
 | `/articles/(?P<id>\d+)/unpublish` | `POST` | `reject_legacy_publish` | Legacy route retained for explicit refusal; always returns `403 penalis_publish_forbidden` |
 | `/media` | `GET` | `list_media` | Paginated list of image attachments owned by the current writer, including per-item usage status (`inUse`, `canDelete`, `usageCount`, `usedIn`, `deleteBlockedReason`) |

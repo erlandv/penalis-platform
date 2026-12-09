@@ -2319,7 +2319,7 @@ $unknown_action = Penalis_Editorial_Policy::evaluate_action(
 penalis_assert( ! $unknown_action['allowed'], 'An unknown action is denied.' );
 
 // Metadata contract.
-penalis_same( 8, count( Penalis_Editorial_Policy::metadata_keys() ), 'The workflow owns eight metadata keys.' );
+penalis_same( 9, count( Penalis_Editorial_Policy::metadata_keys() ), 'The workflow owns nine metadata keys.' );
 penalis_assert(
 	in_array( '_penalis_editorial_state', Penalis_Editorial_Policy::metadata_keys(), true ),
 	'The editorial state key is part of the contract.'
@@ -7905,6 +7905,144 @@ penalis_same( 'penalis_email_change_missing', $resend_after_expiry->get_error_co
 update_user_meta( 90, Penalis_Account_Status::META_EMAIL_CHANGE_NEW, 'legacy_stale@example.com' );
 delete_user_meta( 90, Penalis_Account_Status::META_EMAIL_CHANGE_EXPIRES );
 penalis_same( '', Penalis_Account_Status::get_pending_email( 90 ), 'Legacy pre-TTL pending email with no active OTP is cleaned up automatically.' );
+
+penalis_reset();
+
+/* -------------------------------------------------------------------------
+ * Two-way editorial notes (writer message on submit/resubmit)
+ * ---------------------------------------------------------------------- */
+
+// Policy validation for optional writer note length (max 1,000 UTF-8 characters).
+penalis_assert(
+	Penalis_Editorial_Policy::is_valid_writer_note( '' ),
+	'Empty writer note is valid (optional).'
+);
+penalis_assert(
+	Penalis_Editorial_Policy::is_valid_writer_note( str_repeat( 'a', Penalis_Editorial_Policy::WRITER_NOTE_MAX_LENGTH ) ),
+	'Writer note at exact 1,000-character limit is valid.'
+);
+penalis_assert(
+	! Penalis_Editorial_Policy::is_valid_writer_note( str_repeat( 'a', Penalis_Editorial_Policy::WRITER_NOTE_MAX_LENGTH + 1 ) ),
+	'Writer note exceeding 1,000 characters is rejected by policy.'
+);
+
+$over_limit_verdict = Penalis_Editorial_Policy::evaluate_action(
+	array(
+		'state'    => Penalis_Editorial_Policy::STATE_DRAFT,
+		'action'   => Penalis_Editorial_Policy::ACTION_SUBMIT,
+		'is_owner' => true,
+		'feedback' => str_repeat( 'b', Penalis_Editorial_Policy::WRITER_NOTE_MAX_LENGTH + 1 ),
+	)
+);
+penalis_assert( ! $over_limit_verdict['allowed'], 'evaluate_action() blocks submit when writer note exceeds 1,000 characters.' );
+
+// Full 2-way workflow cycle: submit with note -> Senator sees note in meta, notification, and email ->
+// Senator requests changes (clears active writer note, keeps history) -> writer resubmits with revision note.
+penalis_auth_writer( 95 );
+$GLOBALS['penalis_test_users'][95]->display_name = 'Penulis Dua Arah';
+$GLOBALS['penalis_test_users'][95]->user_email   = 'penulis95@example.com';
+
+$GLOBALS['penalis_test_users'][96]               = new WP_User( 96, array( 'administrator' ) );
+$GLOBALS['penalis_test_users'][96]->user_login   = 'senator96';
+$GLOBALS['penalis_test_users'][96]->display_name = 'Senator Kurator';
+$GLOBALS['penalis_test_users'][96]->user_email   = 'senator96@example.com';
+
+penalis_editorial_post( 950, 95, 'draft' );
+$GLOBALS['penalis_test_posts'][950]->post_title   = 'Esai Senja di Pelabuhan';
+$GLOBALS['penalis_test_posts'][950]->post_content = '<p>Isi karya tulis lengkap untuk pengujian komunikasi dua arah.</p>';
+$GLOBALS['penalis_test_mail']                     = array();
+
+$submit_note_result = Penalis_Editorial_Workflow::apply(
+	950,
+	Penalis_Editorial_Policy::ACTION_SUBMIT,
+	array(
+		'actor_id' => 95,
+		'feedback' => 'Halo Senator, tulisan ini terinspirasi dari perjalanan laut kemarin.',
+	)
+);
+penalis_assert( ! is_wp_error( $submit_note_result ), 'Submitting with an optional writer note succeeds.' );
+penalis_same(
+	'Halo Senator, tulisan ini terinspirasi dari perjalanan laut kemarin.',
+	Penalis_Editorial_Workflow::get_writer_note( 950 ),
+	'Active writer note meta is persisted on submit.'
+);
+
+$history_after_submit = Penalis_Editorial_Workflow::get_history( 950 );
+penalis_same(
+	'Halo Senator, tulisan ini terinspirasi dari perjalanan laut kemarin.',
+	$history_after_submit[0]['feedback'],
+	'Writer note is recorded in review history on submit.'
+);
+
+// Senator dashboard notification includes writer note, while writer confirmation stays clean.
+$senator_notifs = Penalis_Editorial_Notifications::get_for_user( 96 );
+$writer_notifs  = Penalis_Editorial_Notifications::get_for_user( 95 );
+penalis_same(
+	'Halo Senator, tulisan ini terinspirasi dari perjalanan laut kemarin.',
+	$senator_notifs[0]['feedback'],
+	'Senator dashboard notification carries the writer note.'
+);
+penalis_assert(
+	false !== strpos( $senator_notifs[0]['message'], 'Pesan penulis:' ),
+	'Senator dashboard notification message includes the writer note preview.'
+);
+penalis_same(
+	'',
+	$writer_notifs[0]['feedback'],
+	'Writer own submission confirmation notification does not echo their own note.'
+);
+
+// Senator email includes the formatted writer note block.
+penalis_assert( ! empty( $GLOBALS['penalis_test_mail'] ), 'Submission email is dispatched to Senator.' );
+$submit_mail_body = (string) $GLOBALS['penalis_test_mail'][0][2];
+penalis_assert(
+	false !== strpos( $submit_mail_body, 'Pesan penulis:' ) && false !== strpos( $submit_mail_body, 'terinspirasi dari perjalanan laut kemarin' ),
+	'Submission email body includes Pesan penulis block when provided.'
+);
+
+// Reviewer decision clears active writer note while keeping it in history.
+$req_changes_res = Penalis_Editorial_Workflow::apply(
+	950,
+	Penalis_Editorial_Policy::ACTION_REQUEST_CHANGES,
+	array(
+		'actor_id'       => 96,
+		'expected_cycle' => 1,
+		'feedback'       => 'Mohon rapikan paragraf penutup ya.',
+	)
+);
+penalis_assert( ! is_wp_error( $req_changes_res ), 'Senator request_changes succeeds.' );
+penalis_same( '', Penalis_Editorial_Workflow::get_writer_note( 950 ), 'Active writer note is cleared after reviewer decision.' );
+penalis_same( 'Mohon rapikan paragraf penutup ya.', Penalis_Editorial_Workflow::get_feedback( 950 ), 'Reviewer feedback is stored.' );
+
+// Resubmit without a note: active writer note stays empty and email omits Pesan penulis heading.
+$GLOBALS['penalis_test_mail'] = array();
+$resubmit_empty               = Penalis_Editorial_Workflow::apply(
+	950,
+	Penalis_Editorial_Policy::ACTION_RESUBMIT,
+	array(
+		'actor_id' => 95,
+		'feedback' => '',
+	)
+);
+penalis_assert( ! is_wp_error( $resubmit_empty ), 'Resubmitting without a writer note succeeds.' );
+penalis_same( '', Penalis_Editorial_Workflow::get_writer_note( 950 ), 'Empty resubmit note keeps writer note meta empty.' );
+$resubmit_mail_body = (string) $GLOBALS['penalis_test_mail'][0][2];
+penalis_assert(
+	false === strpos( $resubmit_mail_body, 'Pesan penulis:' ),
+	'Resubmit email omits Pesan penulis heading when writer leaves note empty.'
+);
+
+// REST endpoint rejects an over-limit writer note with 422 validation error.
+$GLOBALS['penalis_test_current_user'] = 95;
+penalis_editorial_post( 951, 95, 'draft' );
+$GLOBALS['penalis_test_posts'][951]->post_title   = 'Draft Terlalu Panjang';
+$GLOBALS['penalis_test_posts'][951]->post_content = '<p>Isi draft.</p>';
+$over_req = new WP_REST_Request( 'POST', '/penalis/v1/articles/951/submit' );
+$over_req->set_param( 'id', 951 );
+$over_req->set_param( 'note', str_repeat( 'x', Penalis_Editorial_Policy::WRITER_NOTE_MAX_LENGTH + 5 ) );
+$over_resp = Penalis_Rest_Api::submit_article( $over_req );
+penalis_assert( is_wp_error( $over_resp ), 'REST submit rejects over-limit writer note.' );
+penalis_same( 'penalis_validation_error', $over_resp->get_error_code(), 'Over-limit writer note returns penalis_validation_error.' );
 
 penalis_reset();
 

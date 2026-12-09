@@ -40,6 +40,7 @@ final class Penalis_Editorial_Policy {
 
 	public const META_STATE          = '_penalis_editorial_state';
 	public const META_FEEDBACK       = '_penalis_review_feedback';
+	public const META_WRITER_NOTE    = '_penalis_writer_note';
 	public const META_SUBMITTED_AT   = '_penalis_submitted_at';
 	public const META_SUBMITTED_BY   = '_penalis_submitted_by';
 	public const META_REVIEWED_AT    = '_penalis_reviewed_at';
@@ -48,8 +49,9 @@ final class Penalis_Editorial_Policy {
 	public const META_REVIEW_HISTORY = '_penalis_review_history';
 	public const META_NOTIFICATIONS  = '_penalis_notifications';
 
-	public const HISTORY_LIMIT      = 50;
-	public const NOTIFICATION_LIMIT = 50;
+	public const HISTORY_LIMIT          = 50;
+	public const NOTIFICATION_LIMIT     = 50;
+	public const WRITER_NOTE_MAX_LENGTH = 1000;
 
 	/**
 	 * Return all supported editorial states.
@@ -185,6 +187,40 @@ final class Penalis_Editorial_Policy {
 		}
 
 		return is_string( $feedback ) && '' !== trim( $feedback );
+	}
+
+	/**
+	 * Measure a writer editorial note in UTF-8 characters.
+	 *
+	 * @param string $note Writer note.
+	 * @return int
+	 */
+	public static function writer_note_length( $note ) {
+		$text = is_string( $note ) ? trim( $note ) : '';
+
+		if ( '' === $text ) {
+			return 0;
+		}
+
+		return function_exists( 'mb_strlen' ) ? (int) mb_strlen( $text, 'UTF-8' ) : strlen( $text );
+	}
+
+	/**
+	 * Whether an optional writer editorial note satisfies length constraints.
+	 *
+	 * @param mixed $note Writer note.
+	 * @return bool
+	 */
+	public static function is_valid_writer_note( $note ) {
+		if ( null === $note || '' === $note ) {
+			return true;
+		}
+
+		if ( ! is_string( $note ) ) {
+			return false;
+		}
+
+		return self::writer_note_length( $note ) <= self::WRITER_NOTE_MAX_LENGTH;
 	}
 
 	/**
@@ -500,6 +536,14 @@ final class Penalis_Editorial_Policy {
 			return $denied;
 		}
 
+		if ( self::is_writer_action( $action ) && ! self::is_valid_writer_note( $feedback ) ) {
+			$denied['error'] = sprintf(
+				'Pesan untuk Senator maksimal %s karakter.',
+				number_format( self::WRITER_NOTE_MAX_LENGTH, 0, ',', '.' )
+			);
+			return $denied;
+		}
+
 		if ( self::requires_review_cycle( $action ) && self::is_stale_decision( $expected_cycle, $current_cycle ) ) {
 			$denied['error'] = 'Karya tulis ini sudah diproses pada review cycle yang lebih baru. Refresh halaman.';
 			return $denied;
@@ -559,6 +603,7 @@ final class Penalis_Editorial_Policy {
 		return array(
 			self::META_STATE,
 			self::META_FEEDBACK,
+			self::META_WRITER_NOTE,
 			self::META_SUBMITTED_AT,
 			self::META_SUBMITTED_BY,
 			self::META_REVIEWED_AT,

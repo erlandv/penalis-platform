@@ -81,6 +81,24 @@ final class Penalis_Editorial_Workflow {
 	}
 
 	/**
+	 * Optional message attached by the writer on the active submission.
+	 *
+	 * @param WP_Post|int $post Post or post ID.
+	 * @return string
+	 */
+	public static function get_writer_note( $post ) {
+		$post = self::resolve_post( $post );
+
+		if ( ! $post ) {
+			return '';
+		}
+
+		$note = get_post_meta( $post->ID, Penalis_Editorial_Policy::META_WRITER_NOTE, true );
+
+		return is_string( $note ) ? $note : '';
+	}
+
+	/**
 	 * Bounded review history.
 	 *
 	 * @param WP_Post|int $post Post or post ID.
@@ -431,11 +449,20 @@ final class Penalis_Editorial_Workflow {
 			// The previous round's notes have been addressed; clearing them
 			// keeps the dashboard from showing stale instructions.
 			delete_post_meta( $post->ID, Penalis_Editorial_Policy::META_FEEDBACK );
+
+			if ( '' !== $feedback ) {
+				update_post_meta( $post->ID, Penalis_Editorial_Policy::META_WRITER_NOTE, $feedback );
+			} else {
+				delete_post_meta( $post->ID, Penalis_Editorial_Policy::META_WRITER_NOTE );
+			}
 		}
 
 		if ( Penalis_Editorial_Policy::is_reviewer_action( $action ) ) {
 			update_post_meta( $post->ID, Penalis_Editorial_Policy::META_REVIEWED_AT, $now );
 			update_post_meta( $post->ID, Penalis_Editorial_Policy::META_REVIEWED_BY, $actor );
+			// The writer's submission note has been reviewed; keep its permanent
+			// record in `_penalis_review_history` and clear the active callout.
+			delete_post_meta( $post->ID, Penalis_Editorial_Policy::META_WRITER_NOTE );
 
 			if ( '' !== $feedback ) {
 				update_post_meta( $post->ID, Penalis_Editorial_Policy::META_FEEDBACK, $feedback );

@@ -192,6 +192,7 @@ export interface ArticleReview {
   canSubmit: boolean;
   canResubmit: boolean;
   feedback: string;
+  writerNote?: string;
   reviewCycle: number;
   submittedAt: string;
   reviewedAt: string;
@@ -283,6 +284,7 @@ export interface ArticleSummary {
   canSubmit: boolean;
   canResubmit: boolean;
   feedback: string;
+  writerNote?: string;
   reviewCycle: number;
   submittedAt: string;
   reviewedAt: string;
@@ -319,6 +321,7 @@ export interface ReviewQueueItem {
   reviewCycle: number;
   editorialState: EditorialState;
   editorialStateLabel: string;
+  writerNote?: string;
 }
 
 export interface ReviewQueueList {
@@ -357,6 +360,7 @@ export interface Article {
   canSubmit: boolean;
   canResubmit: boolean;
   feedback: string;
+  writerNote?: string;
   reviewCycle: number;
   submittedAt: string;
   reviewedAt: string;

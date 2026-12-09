@@ -24,6 +24,7 @@ import {
 import { Icon } from '../../components/icons';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ShareCardModal } from '../../components/ShareCardModal';
+import { SubmitArticleDialog } from '../../components/SubmitArticleDialog';
 import { useToast } from '../../components/toastContext';
 import {
   EmptyState,
@@ -122,12 +123,12 @@ export function Articles({
     setPage(1);
   };
 
-  const runEditorialSubmit = async (id: number, mode: 'submit' | 'resubmit') => {
+  const runEditorialSubmit = async (id: number, mode: 'submit' | 'resubmit', note = '') => {
     const isResubmit = mode === 'resubmit';
     setBusyId(id);
     setError('');
     try {
-      const result = isResubmit ? await articlesApi.resubmit(id) : await articlesApi.submit(id);
+      const result = isResubmit ? await articlesApi.resubmit(id, note) : await articlesApi.submit(id, note);
       showToast(
         result.message ||
           (isResubmit
@@ -430,47 +431,12 @@ export function Articles({
         />
       ) : null}
 
-      {pending?.kind === 'submit' ? (
-        <ConfirmDialog
-          title="Submit karya tulis untuk di-review?"
-          description={
-            <>
-              <p>
-                <strong>{pending.article.title || 'Tanpa judul'}</strong> akan dikirim ke antrean review
-                Senator Penalis.
-              </p>
-              <p className="penalis-muted">
-                Selama proses review berlangsung, karya tulis dikunci dari perubahan sampai Senator
-                menyetujui, meminta revisi, atau menolak.
-              </p>
-            </>
-          }
-          confirmLabel="Submit Review"
-          tone="warning"
+      {pending?.kind === 'submit' || pending?.kind === 'resubmit' ? (
+        <SubmitArticleDialog
+          mode={pending.kind}
+          articleTitle={pending.article.title}
           busy={busyId === pending.article.id}
-          onConfirm={() => void runEditorialSubmit(pending.article.id, 'submit')}
-          onCancel={() => setPending(null)}
-        />
-      ) : null}
-
-      {pending?.kind === 'resubmit' ? (
-        <ConfirmDialog
-          title="Submit ulang revisi karya tulis?"
-          description={
-            <>
-              <p>
-                Revisi untuk <strong>{pending.article.title || 'Tanpa judul'}</strong> akan dikirim kembali ke
-                antrean review Senator Penalis.
-              </p>
-              <p className="penalis-muted">
-                Pastikan kamu sudah memperbarui karya tulis sesuai catatan review Senator sebelum submit ulang.
-              </p>
-            </>
-          }
-          confirmLabel="Submit Ulang"
-          tone="warning"
-          busy={busyId === pending.article.id}
-          onConfirm={() => void runEditorialSubmit(pending.article.id, 'resubmit')}
+          onConfirm={(note) => void runEditorialSubmit(pending.article.id, pending.kind, note)}
           onCancel={() => setPending(null)}
         />
       ) : null}

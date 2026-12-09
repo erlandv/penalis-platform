@@ -972,6 +972,31 @@
 	white-space: pre-line;
 }
 
+.penalis-review .penalis-review__writer-note {
+	padding: 14px 16px;
+	border: 1px solid #ddd6fe;
+	border-left: 4px solid #7c3aed;
+	border-radius: 6px;
+	background: #f5f3ff;
+	color: #3c434a;
+}
+
+.penalis-review .penalis-review__writer-note strong {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 11.5px;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: #5b21b6;
+}
+
+.penalis-review .penalis-review__writer-note p {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.6;
+	white-space: pre-line;
+}
+
 .penalis-review .penalis-review__card {
 	background: #fff;
 	border: 1px solid #dcdcde;

@@ -169,10 +169,10 @@ final class Penalis_Editorial_Notifications {
 			$recipients = array_values( array_unique( array_map( 'intval', $recipients ) ) );
 
 			foreach ( $recipients as $recipient_id ) {
-				self::record_for_user( $recipient_id, $post, $action, '' );
+				self::record_for_user( $recipient_id, $post, $action, (string) $feedback );
 			}
 
-			Penalis_Emails::send_editorial_submission_notification( (int) $post->ID, $action );
+			Penalis_Emails::send_editorial_submission_notification( (int) $post->ID, $action, (string) $feedback );
 			return;
 		}
 
@@ -226,9 +226,13 @@ final class Penalis_Editorial_Notifications {
 		}
 
 		$title          = self::safe_title( $post );
-		$clean_feedback = Penalis_Editorial_Policy::is_reviewer_action( $action ) && $is_owner
-			? self::safe_text( $feedback )
-			: '';
+		$clean_feedback = '';
+
+		if ( Penalis_Editorial_Policy::is_reviewer_action( $action ) && $is_owner ) {
+			$clean_feedback = self::safe_text( $feedback );
+		} elseif ( Penalis_Editorial_Policy::is_writer_action( $action ) && ! $is_owner && $can_review ) {
+			$clean_feedback = self::safe_text( $feedback );
+		}
 
 		$entry = array(
 			'id'            => self::generate_id( (int) $post->ID, $action ),
@@ -601,11 +605,17 @@ final class Penalis_Editorial_Notifications {
 				if ( $is_owner ) {
 					return sprintf( 'Karya tulis "%s" telah di-submit dan sedang menunggu review Senator.', $title );
 				}
+				if ( '' !== $feedback ) {
+					return sprintf( 'Karya tulis baru "%s" di-submit penulis dan menunggu review Senator. Pesan penulis: %s', $title, $feedback );
+				}
 				return sprintf( 'Karya tulis baru "%s" di-submit penulis dan menunggu review Senator.', $title );
 
 			case Penalis_Editorial_Policy::ACTION_RESUBMIT:
 				if ( $is_owner ) {
 					return sprintf( 'Revisi karya tulis "%s" telah di-submit ulang dan sedang menunggu review Senator.', $title );
+				}
+				if ( '' !== $feedback ) {
+					return sprintf( 'Revisi karya tulis "%s" di-submit ulang oleh penulis dan menunggu review Senator. Pesan penulis: %s', $title, $feedback );
 				}
 				return sprintf( 'Revisi karya tulis "%s" di-submit ulang oleh penulis dan menunggu review Senator.', $title );
 

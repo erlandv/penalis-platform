@@ -529,12 +529,20 @@ export const articlesApi = {
   review: (id: number) => request<ArticleReview>(`/articles/${id}/review`),
 
   /** Submit an owned draft article for administrator editorial review. */
-  submit: (id: number) =>
-    request<ArticleReview>(`/articles/${id}/submit`, { method: 'POST', retryAuth: true }),
+  submit: (id: number, note = '') =>
+    request<ArticleReview>(`/articles/${id}/submit`, {
+      method: 'POST',
+      body: { note },
+      retryAuth: true,
+    }),
 
   /** Resubmit an owned article after administrator requested changes. */
-  resubmit: (id: number) =>
-    request<ArticleReview>(`/articles/${id}/resubmit`, { method: 'POST', retryAuth: true }),
+  resubmit: (id: number, note = '') =>
+    request<ArticleReview>(`/articles/${id}/resubmit`, {
+      method: 'POST',
+      body: { note },
+      retryAuth: true,
+    }),
 
   /**
    * Create or update a draft through the native WordPress posts endpoint.

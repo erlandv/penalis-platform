@@ -153,6 +153,54 @@
   color: var(--penalis-muted);
 }
 
+.penalis-editorial-writer-note {
+  border-color: var(--penalis-accent-soft);
+  border-left: 3px solid var(--penalis-accent);
+  background: var(--penalis-accent-soft);
+}
+
+.penalis-editorial-writer-note .penalis-panel__header h3 {
+  color: var(--penalis-accent-strong);
+}
+
+.penalis-submit-dialog__note {
+  margin-top: 0.75rem;
+}
+
+.penalis-submit-dialog__note-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.penalis-submit-dialog__counter {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--penalis-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.penalis-submit-dialog__counter.is-over {
+  color: var(--penalis-danger);
+  font-weight: 600;
+}
+
+.penalis-review__writer-note-preview {
+  margin: 0.45rem 0 0;
+  padding: 0.45rem 0.65rem;
+  border-left: 3px solid var(--penalis-accent);
+  border-radius: var(--penalis-radius-control);
+  background: var(--penalis-accent-soft);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--penalis-text);
+}
+
+.penalis-review__writer-note-preview strong {
+  color: var(--penalis-accent-strong);
+}
+
 .penalis-editorial-meta {
   display: grid;
   grid-template-columns: 1fr;
@@ -205,6 +253,14 @@
   border-radius: var(--penalis-radius-control);
   background: var(--penalis-surface-alt);
   font-size: 0.84rem;
+}
+
+.penalis-review-history__item--writer {
+  border-left: 3px solid var(--penalis-accent);
+}
+
+.penalis-review-history__item--senator {
+  border-left: 3px solid var(--penalis-senator);
 }
 
 .penalis-review-history__head {
