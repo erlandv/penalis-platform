@@ -3,7 +3,7 @@ Contributors: penalis
 Tags: writing, dashboard, editorial, publishing, community
 Requires at least: 6.0
 Requires PHP: 8.2
-Stable tag: 2.10.1
+Stable tag: 2.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,10 @@ by MIME type and by inspecting the image header (`getimagesize()`), so SVG and
 renamed executable files are rejected.
 
 == Changelog ==
+
+= 2.11.0 =
+* Feature: Add the **Penalis Platform — Ringkasan Editorial** WP Dashboard widget on `/wp-admin/index.php` (`Penalis_Admin::register_dashboard_widget()`) for administrators and editors, showing 4 editorial KPIs (**Menunggu Review**, **Perlu Revisi**, **Penulis Aktif**, **#KalimatHariIni**), the latest 5 pending review submissions with 1-click **Review** links, and quick console links.
+* Improvement: Rename the top-level admin menu to **Penalis Platform**, move its menu position from `58` to `26` (grouped directly above **Penalis Event** and **Penalis Email**), switch its icon to `dashicons-edit` (auto-mapped to WP 7.2's modern outline `core-admin/pencil`), and replace the top-level numeric badge with a single-line color-scheme-aware notification dot (`format_menu_dot_label()`) while keeping exact counts on submenus.
 
 = 2.10.1 =
 * Polish: Align public plugin container max-width (`calc(var(--pn-site-width, 1280px) - (var(--pn-gutter, 24px) * 2))`), outer vertical/horizontal padding, and subtle card borders (`var(--pn-border, var(--penalis-border))`) across `/author/`, `/author/<username>/`, `/kalimat-hari-ini/`, and `/panduan/` with the Penalis Theme floating header, and remove the duplicate `.penalis-quotes-root` wrapper in `QuotesDirectory.tsx`.
