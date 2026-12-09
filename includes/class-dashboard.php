@@ -261,6 +261,8 @@ final class Penalis_Dashboard {
 		// conditional bypass would block every dashboard login.
 		add_filter( 'cfturnstile_wp_login_checks', '__return_true', 999 );
 
+		// Identify this form to activity loggers even when the browser omits the referrer.
+		add_filter( 'penalis_dashboard_login_in_progress', '__return_true' );
 		$user = wp_signon(
 			array(
 				'user_login'    => $login,
@@ -270,6 +272,7 @@ final class Penalis_Dashboard {
 			is_ssl()
 		);
 
+		remove_filter( 'penalis_dashboard_login_in_progress', '__return_true' );
 		remove_filter( 'cfturnstile_wp_login_checks', '__return_true', 999 );
 
 		if ( is_wp_error( $user ) ) {

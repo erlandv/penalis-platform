@@ -405,6 +405,9 @@ Turnstile** plugin so administrators can enable CAPTCHA protection on
 `/dashboard/` auth screens from the existing Turnstile settings page without
 duplicating API keys:
 
+- During dashboard form authentication, the `penalis_dashboard_login_in_progress`
+  filter returns true so Penalis Login can record the entry point independently
+  of the browser referrer or the account role.
 - **Option Mapping:** `cfturnstile_login` controls dashboard login (`LoginForm`);
   `cfturnstile_register` controls writer registration (`RegistrationForm`) and
   legacy activation (`ActivateForm`); `cfturnstile_reset` controls forgot/reset
