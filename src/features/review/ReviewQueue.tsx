@@ -615,8 +615,17 @@ export function ReviewQueue({
                 )}
               </Panel>
 
-              <Panel title="Riwayat Review">
-                <ReviewHistoryThread entries={articleDetail.reviewHistory} viewer="senator" />
+              <Panel
+                title="Riwayat Review"
+                aside={
+                  articleDetail.reviewHistory.length > 0 ? (
+                    <span className="penalis-muted">
+                      {articleDetail.reviewHistory.length} aktivitas
+                    </span>
+                  ) : null
+                }
+              >
+                <ReviewHistoryThread entries={articleDetail.reviewHistory} />
               </Panel>
             </aside>
           </div>

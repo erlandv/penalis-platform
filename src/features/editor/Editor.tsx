@@ -1501,8 +1501,15 @@ export function Editor({
 
             {id ? (
               <div className="penalis-editorial-history">
-                <h4>Riwayat Review</h4>
-                <ReviewHistoryThread entries={reviewHistory} viewer="writer" />
+                <div className="penalis-editorial-history__head">
+                  <h4>Riwayat Review</h4>
+                  {reviewHistory.length > 0 ? (
+                    <span className="penalis-editorial-history__count">
+                      {reviewHistory.length} aktivitas
+                    </span>
+                  ) : null}
+                </div>
+                <ReviewHistoryThread entries={reviewHistory} />
               </div>
             ) : null}
           </Panel>

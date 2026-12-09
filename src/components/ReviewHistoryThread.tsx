@@ -1,10 +1,10 @@
 /**
- * Two-way editorial review conversation thread.
+ * Editorial review history timeline.
  *
- * Renders review history entries in chronological order (oldest -> newest) as
- * familiar messaging-style chat bubbles: the current viewer's own actions align
- * right with a soft role-tinted surface, while the other party's actions align
- * left with a clean neutral surface.
+ * Mirrors the clean vertical timeline used in wp-admin -> Review Karya Tulis:
+ * colored status dots along a subtle vertical rail, compact `Cycle #N` pill,
+ * actor + timestamp metadata, and a bordered rounded note box when a writer
+ * message or Senator feedback is attached.
  */
 
 import { formatDateTime } from '../lib/format';
@@ -12,47 +12,38 @@ import type { ReviewHistoryEntry } from '../lib/types';
 
 export function ReviewHistoryThread({
   entries,
-  viewer,
 }: {
   entries: ReviewHistoryEntry[];
-  viewer: 'writer' | 'senator';
 }) {
   if (entries.length === 0) {
     return <p className="penalis-muted">Belum ada riwayat review untuk karya tulis ini.</p>;
   }
 
-  // The REST API returns entries newest-first; reverse for natural top-to-bottom conversation flow.
-  const chronological = [...entries].reverse();
-
   return (
-    <ol className="penalis-chat-thread" aria-label="Riwayat percakapan review">
-      {chronological.map((entry, index) => {
-        const isWriterEntry = entry.action === 'submit' || entry.action === 'resubmit';
-        const isSelf = viewer === 'writer' ? isWriterEntry : !isWriterEntry;
+    <ol className="penalis-timeline" aria-label="Riwayat review karya tulis">
+      {entries.map((entry, index) => {
+        const actionClass = `penalis-timeline__item--${entry.action}`;
         const hasMessage = entry.feedback.trim().length > 0;
 
         return (
           <li
             key={`${entry.action}-${entry.reviewCycle}-${entry.createdAt}-${index}`}
-            className={`penalis-chat-thread__item ${isSelf ? 'is-self' : 'is-other'}`}
+            className={`penalis-timeline__item ${actionClass}`}
           >
-            <div className={`penalis-chat-bubble${hasMessage ? '' : ' is-event-only'}`}>
-              <div className="penalis-chat-bubble__head">
-                <span className="penalis-chat-bubble__action">{entry.actionLabel}</span>
-                {entry.reviewCycle > 0 ? (
-                  <span className="penalis-chat-bubble__cycle">Cycle {entry.reviewCycle}</span>
-                ) : null}
-              </div>
-
-              {hasMessage ? (
-                <p className="penalis-chat-bubble__body">{entry.feedback}</p>
+            <span className="penalis-timeline__dot" aria-hidden="true" />
+            <div className="penalis-timeline__head">
+              <span className="penalis-timeline__action">{entry.actionLabel}</span>
+              {entry.reviewCycle > 0 ? (
+                <span className="penalis-timeline__cycle">Cycle #{entry.reviewCycle}</span>
               ) : null}
             </div>
-
-            <p className="penalis-chat-thread__meta">
+            <p className="penalis-timeline__meta">
               {entry.actorName}
               {entry.createdAt ? ` · ${formatDateTime(entry.createdAt)}` : ''}
             </p>
+            {hasMessage ? (
+              <p className="penalis-timeline__note">{entry.feedback}</p>
+            ) : null}
           </li>
         );
       })}
