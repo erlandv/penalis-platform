@@ -3,7 +3,7 @@ Contributors: penalis
 Tags: writing, dashboard, editorial, publishing, community
 Requires at least: 6.0
 Requires PHP: 8.2
-Stable tag: 2.12.0
+Stable tag: 2.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,10 @@ by MIME type and by inspecting the image header (`getimagesize()`), so SVG and
 renamed executable files are rejected.
 
 == Changelog ==
+
+= 2.13.0 =
+* Feature: Set `target="_blank"` and merge `ugc nofollow noopener` into external links on submit, resubmit, and approval of writer submissions. Posts published directly in WordPress keep their link attributes.
+* Improvement: Let the editorial workflow apply outbound-link attributes so the writing toolbar no longer assigns them to every new link.
 
 = 2.12.0 =
 * Writers can include an optional note when submitting or resubmitting an article. Review history now shows a conversation timeline and activity count.
