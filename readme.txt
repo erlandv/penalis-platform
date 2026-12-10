@@ -3,7 +3,7 @@ Contributors: penalis
 Tags: writing, dashboard, editorial, publishing, community
 Requires at least: 6.0
 Requires PHP: 8.2
-Stable tag: 2.11.1
+Stable tag: 2.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,12 @@ by MIME type and by inspecting the image header (`getimagesize()`), so SVG and
 renamed executable files are rejected.
 
 == Changelog ==
+
+= 2.12.0 =
+* Writers can include an optional note when submitting or resubmitting an article. Review history now shows a conversation timeline and activity count.
+* Article previews and review documents follow the dashboard's light or dark theme.
+* Writers can edit image alt text and default captions in the media library and editor picker, then customize captions directly in each article.
+* Media cards now use 3:2 thumbnails, group usage details with the upload date, and keep actions on one row.
 
 = 2.11.1 =
 * Identify sign-ins from the Penalis Dashboard form so activity loggers can record the login source for successful and failed authentication.
