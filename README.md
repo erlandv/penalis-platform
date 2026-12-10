@@ -38,7 +38,7 @@ authentication store.
   24-hour quote composer (with inline editing) and an optional **Event Penalis
   Selanjutnya** open-registration banner bridged from `penalis-event` on
   **Ringkasan**, compact clickable-row header notifications with auto-read
-  across all surfaces, media library, writer profile & avatar picker,
+  across all surfaces, media library with alt text and editable inline image captions, writer profile & avatar picker,
   per-channel notification preferences, two-column **Pengaturan Akun** with
   re-authenticated credential settings (password, verified email change, and
   301-redirected username rename that keep the active browser signed in while

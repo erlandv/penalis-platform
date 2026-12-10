@@ -91,7 +91,7 @@ administrators and editors) without writer status can also read them.
 | `/articles/(?P<id>\d+)/resubmit` | `POST` | `resubmit_article` | Owner-only: resubmit a `changes_requested` article to `pending_review`; accepts optional `note` (max 1,000 chars) |
 | `/articles/(?P<id>\d+)/publish` | `POST` | `reject_legacy_publish` | Legacy route retained for explicit refusal; always returns `403 penalis_publish_forbidden` |
 | `/articles/(?P<id>\d+)/unpublish` | `POST` | `reject_legacy_publish` | Legacy route retained for explicit refusal; always returns `403 penalis_publish_forbidden` |
-| `/media` | `GET` | `list_media` | Paginated list of image attachments owned by the current writer, including per-item usage status (`inUse`, `canDelete`, `usageCount`, `usedIn`, `deleteBlockedReason`) |
+| `/media` | `GET` | `list_media` | Paginated list of image attachments owned by the current writer, including `alt` (plain text), `caption` (raw WordPress excerpt), and per-item usage status (`inUse`, `canDelete`, `usageCount`, `usedIn`, `deleteBlockedReason`) |
 | `/media/(?P<id>\d+)` | `DELETE` | `delete_media` | Permanently delete an unused attachment owned by the current writer (rate-limited per user; returns `409 penalis_media_in_use` if referenced by any published, pending, draft, scheduled, or private post, or by an avatar) |
 | `/tags` | `POST` | `create_tag` | Create or resolve a post tag by name (rate-limited per user, 30/hour by default; configurable at Pengaturan → Batas Percobaan) |
 | `/quotes/me` | `GET` | `handle_my_quote` | Active-writer only: return the writer's active `#KalimatHariIni` (or `null`), rolling 24-hour `quota` (`used`, `limit`, `remaining`, `resetAt`), `maxLength` (`200`), `maxLines` (`3`), `ttlSeconds` (`86400`), `canPublish`, `canEdit`, and `publicUrl` |
@@ -121,6 +121,7 @@ Content CRUD uses standard WordPress REST routes guarded by
 | `POST /wp/v2/posts` | Create new draft article | Forces `post_author` to current user; refuses non-`draft` status |
 | `POST /wp/v2/posts/{id}` | Save edits to an editable draft | Requires ownership and `Penalis_Editorial_Workflow::can_writer_edit()`; refuses `publish` |
 | `DELETE /wp/v2/posts/{id}?force=true` | Permanently delete own draft/rejected article | `map_meta_cap` blocks deleting non-owned or under-review posts |
+| `POST /wp/v2/media/{id}` | Update inline image defaults (changed `alt_text` and/or `caption`) | Own attachment only. Article content stores a copy of the values at insertion time. |
 | `POST /wp/v2/media` | Upload image (`jpeg`, `png`, `gif`, `webp`) | Validates MIME + `getimagesize()`, forces `author`, verifies parent post ownership |
 | `GET /wp/v2/categories` | Populate category selector in editor | Read-only |
 | `GET /wp/v2/tags` | Search existing tags in editor | Read-only |

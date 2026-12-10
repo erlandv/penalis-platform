@@ -140,6 +140,7 @@ export function buildPreviewDocument(
     ul,ol{margin:0 0 1em;padding-left:1.5rem}
     li{margin-bottom:0.35em}
     img{max-width:100%;height:auto;border-radius:6px}
+    figure{margin:0.75em 0}figure img{display:block}figcaption{font-size:0.875em;color:${palette.quoteText}}
     a{color:${palette.link}}
     blockquote{border-left:3px solid ${palette.quoteBorder};margin:0 0 1em;padding-left:1rem;color:${palette.quoteText}}
     hr{border:0;border-top:1px solid ${palette.hr};margin:1.5rem 0}

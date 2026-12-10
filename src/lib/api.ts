@@ -629,6 +629,8 @@ export const taxonomyApi = {
 /* -------------------------------- Media ------------------------------ */
 
 interface WpMediaPayload {
+  alt_text?: string;
+  caption?: { raw?: string };
   id: number;
   title?: { rendered?: string };
   mime_type?: string;
@@ -641,6 +643,8 @@ function mapWpMedia(media: WpMediaPayload, fallbackTitle = '', fallbackMime = ''
   const sourceUrl = media.source_url ?? '';
   return {
     id: media.id,
+    alt: media.alt_text ?? '',
+    caption: media.caption?.raw ?? '',
     title: media.title?.rendered ?? fallbackTitle,
     mime: media.mime_type ?? fallbackMime,
     url: sourceUrl,
@@ -677,6 +681,17 @@ export const reviewApi = {
 
 export const mediaApi = {
   list: (page: number) => request<MediaList>(`/media?page=${page}&per_page=20`),
+
+  updateMetadata: async (id: number, changes: { alt_text?: string; caption?: string }) => {
+    const media = await request<WpMediaPayload>(`/media/${id}?context=edit&_fields=alt_text,caption`, {
+      method: 'POST',
+      absoluteUrl: getBootstrap().wpRestUrl,
+      body: changes,
+      fallbackMessage: 'Keterangan gambar gagal disimpan.',
+      retryAuth: true,
+    });
+    return { alt: media.alt_text ?? '', caption: media.caption?.raw ?? '' };
+  },
 
   /** Fetch a single attachment (used for the featured-image preview). */
   get: async (id: number): Promise<MediaItem> => {

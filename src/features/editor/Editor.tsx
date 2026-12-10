@@ -429,7 +429,7 @@ export function Editor({
     } else if (mediaIntent === 'insert') {
       // The rich text editor owns the caret, so insertion happens through its
       // imperative handle rather than by string-splicing the stored HTML.
-      editorRef.current?.insertImage(item.url, item.title);
+      editorRef.current?.insertImage(item.url, item.alt, htmlToPlainText(item.caption));
     }
 
     closeMedia();
@@ -1527,6 +1527,7 @@ export function Editor({
               ? 'Pilih gambar untuk dijadikan thumbnail karya tulis ini.'
               : 'Pilih gambar untuk disisipkan ke dalam karya tulis.'
           }
+          editMetadata={mediaIntent === 'insert'}
           onConfirm={confirmMediaSelection}
           onClose={closeMedia}
         />

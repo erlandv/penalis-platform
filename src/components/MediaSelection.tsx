@@ -14,6 +14,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 
 import { ApiError, mediaApi } from '../lib/api';
+import { escapeHtml, htmlToPlainText } from '../lib/html';
 import { appendUniqueMedia } from '../lib/mediaPagination';
 import type { MediaItem } from '../lib/types';
 import { Dialog } from './Dialog';
@@ -111,6 +112,7 @@ export function MediaPickerDialog({
   description,
   dropzoneHint = 'Hanya dapat upload file JPEG, PNG, GIF, atau WebP.',
   emptyMessage = 'Kamu belum upload media apa pun. Gunakan kontrol upload di atas untuk menambahkan gambar pertama.',
+  editMetadata = false,
   externalError = '',
   busy = false,
   onFile,
@@ -122,6 +124,7 @@ export function MediaPickerDialog({
   description?: string;
   dropzoneHint?: string;
   emptyMessage?: string;
+  editMetadata?: boolean;
   externalError?: string;
   busy?: boolean;
   onFile?: (file: File) => void;
@@ -137,6 +140,9 @@ export function MediaPickerDialog({
   const [loadMoreError, setLoadMoreError] = useState('');
   const [selectedMediaId, setSelectedMediaId] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [edits, setEdits] = useState<{ alt?: string; caption?: string }>({});
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [uploadError, setUploadError] = useState('');
 
   useEffect(() => {
@@ -207,7 +213,7 @@ export function MediaPickerDialog({
       const uploaded = await mediaApi.upload(file);
       setMedia((current) => [uploaded, ...current.filter((entry) => entry.id !== uploaded.id)]);
       setTotalMedia((current) => current + 1);
-      setSelectedMediaId(uploaded.id);
+      selectMedia(uploaded.id);
     } catch (caught) {
       setUploadError(caught instanceof ApiError ? caught.message : 'Gambar tidak dapat di-upload.');
     } finally {
@@ -215,11 +221,46 @@ export function MediaPickerDialog({
     }
   };
 
-  const isBusy = busy || uploading;
+  const selected = media.find((item) => item.id === selectedMediaId);
+  const caption = htmlToPlainText(selected?.caption ?? '');
+
+  function selectMedia(id: number) {
+    setSelectedMediaId(id);
+    setEdits({});
+    setSaveError('');
+  }
+
+  const confirm = async () => {
+    if (!selected || isBusy) return;
+    const changes: { alt_text?: string; caption?: string } = {};
+    if (editMetadata && edits.alt !== undefined && edits.alt.trim() !== selected.alt) {
+      changes.alt_text = edits.alt.trim();
+    }
+    if (editMetadata && edits.caption !== undefined && edits.caption.trim() !== caption) {
+      changes.caption = escapeHtml(edits.caption.trim());
+    }
+    if (Object.keys(changes).length === 0) {
+      onConfirm(selected);
+      return;
+    }
+
+    setSaving(true);
+    setSaveError('');
+    try {
+      const metadata = await mediaApi.updateMetadata(selected.id, changes);
+      onConfirm({ ...selected, ...metadata });
+    } catch (caught) {
+      setSaveError(caught instanceof ApiError ? caught.message : 'Keterangan gambar gagal disimpan.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const isBusy = busy || uploading || saving;
   const hasMore = mediaPage < totalPages;
 
   return (
-    <Dialog label={label} onClose={onClose}>
+    <Dialog label={label} onClose={() => { if (!saving) onClose(); }}>
       <div className="penalis-modal__content">
         <div className="penalis-modal__header">
           <div>
@@ -248,17 +289,12 @@ export function MediaPickerDialog({
           <MediaSelection
             items={media}
             selectedId={selectedMediaId}
-            onSelect={setSelectedMediaId}
-            onConfirm={() => {
-              const item = media.find((entry) => entry.id === selectedMediaId);
-              if (item) {
-                onConfirm(item);
-              }
-            }}
+            onSelect={selectMedia}
+            onConfirm={() => void confirm()}
             onCancel={onClose}
             busy={isBusy}
-            afterGrid={
-              hasMore || loadMoreError ? (
+            afterGrid={<>
+              {hasMore || loadMoreError ? (
                 <div className="penalis-media-picker__more">
                   {loadMoreError ? <ErrorBanner message={loadMoreError} /> : null}
                   {hasMore ? (
@@ -274,8 +310,25 @@ export function MediaPickerDialog({
                     </button>
                   ) : null}
                 </div>
-              ) : null
-            }
+              ) : null}
+              {editMetadata && selected && (
+                <div className="penalis-form penalis-media-picker__metadata">
+                  <label className="penalis-field">
+                    <span>Alt Text</span>
+                    <input className="penalis-input" disabled={isBusy} value={edits.alt ?? selected.alt}
+                      placeholder="Deskripsi isi gambar untuk screen readers"
+                      onChange={(event) => setEdits({ ...edits, alt: event.target.value })} />
+                  </label>
+                  <label className="penalis-field">
+                    <span>Caption</span>
+                    <input className="penalis-input" disabled={isBusy} value={edits.caption ?? caption}
+                      placeholder="Keterangan atau kredit foto"
+                      onChange={(event) => setEdits({ ...edits, caption: event.target.value })} />
+                  </label>
+                  {saveError && <ErrorBanner message={saveError} />}
+                </div>
+              )}
+            </>}
           />
         )}
       </div>

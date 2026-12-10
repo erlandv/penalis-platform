@@ -383,6 +383,8 @@ export interface MediaUsageRef {
 }
 
 export interface MediaItem {
+  alt: string;
+  caption: string;
   id: number;
   title: string;
   mime: string;

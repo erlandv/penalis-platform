@@ -19,12 +19,13 @@ import Placeholder from '@tiptap/extension-placeholder';
 import { Icon } from '../../components/icons';
 import { trimTrailingEmptyParagraphs } from '../../lib/html';
 import { normalizeLinkHref } from '../../lib/validation';
+import { ImageFigure, ImageCaption } from './imageFigure';
 import { EnterHardBreak } from './enterHardBreak';
 import { PasteHardBreak } from './pasteHardBreak';
 
 export type RichTextEditorHandle = {
   /** Insert an image at the current caret position. */
-  insertImage: (src: string, alt: string) => void;
+  insertImage: (src: string, alt: string, caption: string) => void;
 };
 
 export type RichTextEditorProps = {
@@ -114,6 +115,8 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       Placeholder.configure({
         placeholder: 'Mulai tulis karya kamu di sini…',
       }),
+      ImageFigure,
+      ImageCaption,
       EnterHardBreak,
       PasteHardBreak,
     ],
@@ -298,7 +301,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
   useImperativeHandle(
     ref,
     () => ({
-      insertImage: (src: string, alt: string) => {
+      insertImage: (src: string, alt: string, caption: string) => {
         if (!editor || readOnly) {
           return;
         }
@@ -311,7 +314,14 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
           exitHtmlMode();
         }
 
-        editor.chain().focus().setImage({ src, alt }).run();
+        const image = { type: 'image', attrs: { src, alt } };
+        const content = caption
+          ? {
+              type: 'imageFigure',
+              content: [image, { type: 'imageCaption', content: [{ type: 'text', text: caption }] }],
+            }
+          : image;
+        editor.chain().focus().insertContent(content).run();
       },
     }),
     [editor, htmlMode, exitHtmlMode, readOnly],

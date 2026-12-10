@@ -220,6 +220,17 @@
   margin: 0.5rem 0;
 }
 
+.penalis-editor-content figure {
+  margin: 0.75rem 0;
+}
+
+.penalis-editor-content figcaption {
+  text-align: center;
+  color: var(--penalis-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
 .penalis-editor-content a {
   color: var(--penalis-accent-strong);
   text-decoration: underline;

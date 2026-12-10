@@ -2332,6 +2332,8 @@ final class Penalis_Rest_Api {
 		return array(
 			'id'                  => (int) $attachment->ID,
 			'title'               => $attachment->post_title,
+			'alt'                 => (string) get_post_meta( $attachment->ID, '_wp_attachment_image_alt', true ),
+			'caption'             => $attachment->post_excerpt,
 			'mime'                => $attachment->post_mime_type,
 			'url'                 => wp_get_attachment_url( $attachment->ID ),
 			'thumbnail'           => $thumb ? $thumb[0] : '',

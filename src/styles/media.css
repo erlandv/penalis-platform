@@ -233,6 +233,8 @@
   font-size: 0.85rem;
 }
 
+.penalis-media-picker__metadata { margin-top: 1rem; }
+
 .penalis-media-picker__more {
   display: flex;
   flex-direction: column;

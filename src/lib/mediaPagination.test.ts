@@ -10,6 +10,8 @@ import {
 function makeItem(id: number): MediaItem {
   return {
     id,
+    alt: '',
+    caption: '',
     title: `Image ${id}`,
     mime: 'image/jpeg',
     url: `https://example.com/${id}.jpg`,
