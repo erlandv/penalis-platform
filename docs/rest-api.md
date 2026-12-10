@@ -121,7 +121,7 @@ Content CRUD uses standard WordPress REST routes guarded by
 | `POST /wp/v2/posts` | Create new draft article | Forces `post_author` to current user; refuses non-`draft` status |
 | `POST /wp/v2/posts/{id}` | Save edits to an editable draft | Requires ownership and `Penalis_Editorial_Workflow::can_writer_edit()`; refuses `publish` |
 | `DELETE /wp/v2/posts/{id}?force=true` | Permanently delete own draft/rejected article | `map_meta_cap` blocks deleting non-owned or under-review posts |
-| `POST /wp/v2/media/{id}` | Update inline image defaults (changed `alt_text` and/or `caption`) | Own attachment only. Article content stores a copy of the values at insertion time. |
+| `POST /wp/v2/media/{id}` | Update image defaults from the media library or editor picker (changed `alt_text` and/or `caption`) | Own attachment only. Article content stores a copy of the values at insertion time. |
 | `POST /wp/v2/media` | Upload image (`jpeg`, `png`, `gif`, `webp`) | Validates MIME + `getimagesize()`, forces `author`, verifies parent post ownership |
 | `GET /wp/v2/categories` | Populate category selector in editor | Read-only |
 | `GET /wp/v2/tags` | Search existing tags in editor | Read-only |

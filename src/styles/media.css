@@ -91,6 +91,8 @@
 }
 
 .penalis-media-card__footer {
+  flex-wrap: wrap;
+  gap: 0.3rem 0.75rem;
   margin-top: auto;
   padding: 0.35rem 0.65rem 0.55rem;
   border-top: 1px solid var(--penalis-border);
@@ -111,6 +113,7 @@
   text-overflow: ellipsis;
 }
 
+.penalis-dashboard-root .penalis-media-card__edit,
 .penalis-dashboard-root .penalis-media-card__delete {
   display: inline-flex;
   align-items: center;
@@ -127,6 +130,14 @@
   line-height: 1.2;
   cursor: pointer;
   transition: background-color 120ms ease;
+}
+
+.penalis-dashboard-root .penalis-media-card__edit {
+  color: var(--penalis-accent-strong);
+}
+
+.penalis-dashboard-root .penalis-media-card__edit:hover {
+  text-decoration: underline;
 }
 
 .penalis-dashboard-root .penalis-media-card__delete:hover:not(:disabled) {

@@ -1,5 +1,5 @@
 /**
- * Writer media library: browse, upload, and delete unused images.
+ * Writer media library: browse, upload, edit image metadata, and delete unused images.
  */
 
 import { useCallback, useEffect, useState } from 'react';
@@ -9,6 +9,9 @@ import { prependUploadedMedia, removeDeletedMedia } from '../../lib/mediaPaginat
 import type { MediaItem, MediaList } from '../../lib/types';
 import { formatDate } from '../../lib/format';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Dialog } from '../../components/Dialog';
+import { MediaMetadataFields } from '../../components/MediaMetadataFields';
+import { useMediaMetadata } from './useMediaMetadata';
 import { Icon } from '../../components/icons';
 import { ImageDropzone } from '../../components/ImageDropzone';
 import { useToast } from '../../components/toastContext';
@@ -42,6 +45,8 @@ export function Media() {
   const [error, setError] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [editTarget, setEditTarget] = useState<MediaItem | null>(null);
+  const metadata = useMediaMetadata();
   const [deleteTarget, setDeleteTarget] = useState<MediaItem | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
@@ -174,12 +179,23 @@ export function Media() {
 
             return (
               <figure key={item.id} className="penalis-media-card" title={title}>
-                {item.thumbnail ? <img src={item.thumbnail} alt={title} /> : null}
+                {item.thumbnail ? <img src={item.thumbnail} alt={item.alt} /> : null}
                 <figcaption>
                   <strong className="penalis-media-card__title">{title}</strong>
                   <span className="penalis-media-card__date">{formatDate(item.date)}</span>
                 </figcaption>
                 <div className="penalis-media-card__footer">
+                  <button
+                    type="button"
+                    className="penalis-media-card__edit"
+                    aria-label={`Edit keterangan ${title}`}
+                    onClick={() => {
+                      metadata.reset();
+                      setEditTarget(item);
+                    }}
+                  >
+                    Edit keterangan
+                  </button>
                   {inUse || !canDelete ? (
                     <span
                       className="penalis-media-card__usage"
@@ -210,6 +226,42 @@ export function Media() {
       )}
 
       {data ? <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} /> : null}
+
+      {editTarget && (
+        <Dialog label="Edit keterangan" onClose={() => { if (!metadata.saving) setEditTarget(null); }}>
+          <form className="penalis-modal__content penalis-modal__content--confirm" onSubmit={(event) => {
+            event.preventDefault();
+            void metadata.save(editTarget, (updated) => {
+              setData((current) => current && ({
+                ...current,
+                items: current.items.map((item) => item.id === updated.id
+                  ? { ...item, alt: updated.alt, caption: updated.caption }
+                  : item),
+              }));
+              setEditTarget(null);
+              showToast('Keterangan gambar tersimpan.');
+            });
+          }}>
+            <div className="penalis-modal__header">
+              <div>
+                <h3>Edit keterangan</h3>
+                <p className="penalis-muted">{editTarget.title || 'Tanpa judul'}</p>
+              </div>
+            </div>
+            <p>Keterangan ini akan digunakan saat gambar disisipkan lagi. Untuk mengubah caption di karya yang sudah ada, edit langsung di karya tersebut.</p>
+            <MediaMetadataFields item={editTarget} metadata={metadata} disabled={metadata.saving} />
+            <div className="penalis-media-picker__footer">
+              <div className="penalis-media-picker__actions">
+                <button type="button" className="penalis-button penalis-button--ghost" disabled={metadata.saving}
+                  onClick={() => setEditTarget(null)}>Batal</button>
+                <button type="submit" className="penalis-button penalis-button--primary" disabled={metadata.saving}>
+                  {metadata.saving ? 'Menyimpan…' : 'Simpan'}
+                </button>
+              </div>
+            </div>
+          </form>
+        </Dialog>
+      )}
 
       {deleteTarget !== null ? (
         <ConfirmDialog

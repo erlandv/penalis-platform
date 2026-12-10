@@ -14,7 +14,8 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 
 import { ApiError, mediaApi } from '../lib/api';
-import { escapeHtml, htmlToPlainText } from '../lib/html';
+import { useMediaMetadata } from '../features/media/useMediaMetadata';
+import { MediaMetadataFields } from './MediaMetadataFields';
 import { appendUniqueMedia } from '../lib/mediaPagination';
 import type { MediaItem } from '../lib/types';
 import { Dialog } from './Dialog';
@@ -140,9 +141,7 @@ export function MediaPickerDialog({
   const [loadMoreError, setLoadMoreError] = useState('');
   const [selectedMediaId, setSelectedMediaId] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [edits, setEdits] = useState<{ alt?: string; caption?: string }>({});
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState('');
+  const metadata = useMediaMetadata();
   const [uploadError, setUploadError] = useState('');
 
   useEffect(() => {
@@ -222,45 +221,25 @@ export function MediaPickerDialog({
   };
 
   const selected = media.find((item) => item.id === selectedMediaId);
-  const caption = htmlToPlainText(selected?.caption ?? '');
-
   function selectMedia(id: number) {
     setSelectedMediaId(id);
-    setEdits({});
-    setSaveError('');
+    metadata.reset();
   }
 
-  const confirm = async () => {
+  const confirm = () => {
     if (!selected || isBusy) return;
-    const changes: { alt_text?: string; caption?: string } = {};
-    if (editMetadata && edits.alt !== undefined && edits.alt.trim() !== selected.alt) {
-      changes.alt_text = edits.alt.trim();
-    }
-    if (editMetadata && edits.caption !== undefined && edits.caption.trim() !== caption) {
-      changes.caption = escapeHtml(edits.caption.trim());
-    }
-    if (Object.keys(changes).length === 0) {
+    if (editMetadata) {
+      void metadata.save(selected, onConfirm);
+    } else {
       onConfirm(selected);
-      return;
-    }
-
-    setSaving(true);
-    setSaveError('');
-    try {
-      const metadata = await mediaApi.updateMetadata(selected.id, changes);
-      onConfirm({ ...selected, ...metadata });
-    } catch (caught) {
-      setSaveError(caught instanceof ApiError ? caught.message : 'Keterangan gambar gagal disimpan.');
-    } finally {
-      setSaving(false);
     }
   };
 
-  const isBusy = busy || uploading || saving;
+  const isBusy = busy || uploading || metadata.saving;
   const hasMore = mediaPage < totalPages;
 
   return (
-    <Dialog label={label} onClose={() => { if (!saving) onClose(); }}>
+    <Dialog label={label} onClose={() => { if (!metadata.saving) onClose(); }}>
       <div className="penalis-modal__content">
         <div className="penalis-modal__header">
           <div>
@@ -312,21 +291,7 @@ export function MediaPickerDialog({
                 </div>
               ) : null}
               {editMetadata && selected && (
-                <div className="penalis-form penalis-media-picker__metadata">
-                  <label className="penalis-field">
-                    <span>Alt Text</span>
-                    <input className="penalis-input" disabled={isBusy} value={edits.alt ?? selected.alt}
-                      placeholder="Deskripsi isi gambar untuk screen readers"
-                      onChange={(event) => setEdits({ ...edits, alt: event.target.value })} />
-                  </label>
-                  <label className="penalis-field">
-                    <span>Caption</span>
-                    <input className="penalis-input" disabled={isBusy} value={edits.caption ?? caption}
-                      placeholder="Keterangan atau kredit foto"
-                      onChange={(event) => setEdits({ ...edits, caption: event.target.value })} />
-                  </label>
-                  {saveError && <ErrorBanner message={saveError} />}
-                </div>
+                <MediaMetadataFields item={selected} metadata={metadata} disabled={isBusy} />
               )}
             </>}
           />
