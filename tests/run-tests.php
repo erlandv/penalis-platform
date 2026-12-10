@@ -31,6 +31,7 @@ require_once __DIR__ . '/../includes/class-editorial-policy.php';
 require_once __DIR__ . '/../includes/class-roles.php';
 require_once __DIR__ . '/../includes/class-account-status.php';
 require_once __DIR__ . '/../includes/class-editorial-workflow.php';
+require_once __DIR__ . '/../includes/class-editorial-links.php';
 require_once __DIR__ . '/../includes/class-editorial-notifications.php';
 require_once __DIR__ . '/../includes/class-article-takedown.php';
 require_once __DIR__ . '/../includes/class-admin.php';
@@ -2487,6 +2488,12 @@ unset( $GLOBALS['penalis_test_current_user'] );
 penalis_reset();
 penalis_editorial_writer( 10 );
 penalis_editorial_post( 200, 10, 'draft' );
+$internal_links = '<a href="/panduan/" target="_self">Internal</a><a href="https://EXAMPLE.com./karya/">Same host</a>'
+	. '<a href="#bagian">Fragment</a><a href="mailto:redaksi@example.com">Email</a><a href="tel:+62000">Phone</a>';
+$hidden_links   = '<!-- <a href="https://external.test/">Comment</a> --><textarea><a href="https://external.test/">Text</a></textarea>';
+$draft_content  = '<p>Path C:\drafts</p>' . $internal_links . $hidden_links
+	. '<a href="https://external.test/?a=1&amp;b=2" title="A > B" target="_self" rel="opener sponsored NOFOLLOW sponsored">External</a>';
+$GLOBALS['penalis_test_posts'][200]->post_content = $draft_content;
 
 $result = Penalis_Editorial_Workflow::apply( 200, Penalis_Editorial_Policy::ACTION_SUBMIT, array( 'actor_id' => 10 ) );
 penalis_assert( ! is_wp_error( $result ), 'The owner may submit a draft.' );
@@ -2499,6 +2506,10 @@ penalis_assert( Penalis_Editorial_Workflow::get_submitted_at( 200 ) > 0, 'Submis
 penalis_same( 1, count( Penalis_Editorial_Workflow::get_history( 200 ) ), 'Submission appends one history entry.' );
 penalis_same( Penalis_Editorial_Policy::ACTION_SUBMIT, Penalis_Editorial_Workflow::get_history( 200 )[0]['action'], 'The history entry records the action.' );
 penalis_same( 10, Penalis_Editorial_Workflow::get_history( 200 )[0]['actor_id'], 'The history entry records the actor.' );
+$submitted_content = get_post( 200 )->post_content;
+penalis_assert( str_contains( $submitted_content, 'target="_blank" rel="ugc nofollow noopener sponsored"' ), 'Submit normalizes outbound links and keeps other rel tokens.' );
+penalis_assert( str_contains( $submitted_content, 'href="https://external.test/?a=1&amp;b=2" title="A > B"' ), 'Submit preserves other anchor attributes.' );
+penalis_assert( str_starts_with( $submitted_content, '<p>Path C:\drafts</p>' . $internal_links . $hidden_links ), 'Submit preserves backslashes, internal links, comments, and raw text.' );
 
 // A submission cannot be submitted twice.
 $again = Penalis_Editorial_Workflow::apply( 200, Penalis_Editorial_Policy::ACTION_SUBMIT, array( 'actor_id' => 10 ) );
@@ -2549,11 +2560,15 @@ penalis_assert( is_wp_error( $no_feedback ), 'Requesting changes without feedbac
 penalis_same( 'pending', $GLOBALS['penalis_test_posts'][202]->post_status, 'A denied request-changes leaves the post pending.' );
 
 // Resubmit: changes_requested -> pending, cycle 2.
+$GLOBALS['penalis_test_posts'][200]->post_content .= '<A HREF=//external.test/updated>Updated</A>';
 $resubmit = Penalis_Editorial_Workflow::apply( 200, Penalis_Editorial_Policy::ACTION_RESUBMIT, array( 'actor_id' => 10 ) );
 penalis_assert( ! is_wp_error( $resubmit ), 'The writer may resubmit after requested changes.' );
 penalis_same( Penalis_Editorial_Policy::STATE_PENDING_REVIEW, $resubmit['state'], 'Resubmission returns to pending review.' );
 penalis_same( 2, $resubmit['cycle'], 'Resubmission starts review cycle 2.' );
 penalis_same( '', Penalis_Editorial_Workflow::get_feedback( 200 ), 'Resubmission clears the addressed feedback.' );
+$resubmitted_content = get_post( 200 )->post_content;
+penalis_assert( str_starts_with( $resubmitted_content, $submitted_content ), 'Resubmit leaves already-normalized content intact.' );
+penalis_assert( str_contains( $resubmitted_content, 'target="_blank" rel="ugc nofollow noopener">Updated' ), 'Resubmit normalizes newly added protocol-relative links.' );
 
 // A stale decision from the previous cycle is refused.
 $stale = Penalis_Editorial_Workflow::apply(
@@ -2565,6 +2580,7 @@ penalis_assert( is_wp_error( $stale ), 'A decision from an older review cycle is
 penalis_same( 'pending', $GLOBALS['penalis_test_posts'][200]->post_status, 'A stale decision leaves the post pending.' );
 
 // Approve: pending -> publish.
+$GLOBALS['penalis_test_posts'][200]->post_content .= '<a href="https://external.test/review">Added during review</a>';
 $approve = Penalis_Editorial_Workflow::apply(
 	200,
 	Penalis_Editorial_Policy::ACTION_APPROVE,
@@ -2576,6 +2592,27 @@ penalis_same( 'publish', $approve['status'], 'Approval publishes the post.' );
 penalis_same( 'publish', $GLOBALS['penalis_test_posts'][200]->post_status, 'The stored post status is publish.' );
 penalis_same( '', Penalis_Editorial_Workflow::get_feedback( 200 ), 'Approval leaves no feedback behind.' );
 penalis_assert( ! Penalis_Editorial_Workflow::can_writer_edit( 200, 10 ), 'A published article is read-only to its writer.' );
+penalis_assert( str_contains( get_post( 200 )->post_content, 'target="_blank" rel="ugc nofollow noopener">Added during review' ), 'Approve also normalizes links added by a reviewer.' );
+
+// Direct admin posts remain outside link normalization, including legacy review metadata.
+$advertorial_content = '<a href="https://advertiser.test/">Advertiser</a>';
+$advertorial         = penalis_editorial_post( 290, 20 );
+wp_update_post(
+	array(
+		'ID'           => $advertorial->ID,
+		'post_status'  => 'pending',
+		'post_content' => $advertorial_content,
+	)
+);
+penalis_same( $advertorial_content, get_post( $advertorial->ID )->post_content, 'A direct WordPress post save preserves advertorial links.' );
+update_post_meta( $advertorial->ID, Penalis_Editorial_Policy::META_REVIEW_CYCLE, 1 );
+$advertorial_approval = Penalis_Editorial_Workflow::apply(
+	$advertorial->ID,
+	Penalis_Editorial_Policy::ACTION_APPROVE,
+	array( 'actor_id' => 20, 'expected_cycle' => 1 )
+);
+penalis_assert( ! is_wp_error( $advertorial_approval ), 'An admin can approve a pending post with a valid review cycle.' );
+penalis_same( $advertorial_content, get_post( $advertorial->ID )->post_content, 'Approval preserves links when the post has no Penalis submission.' );
 
 // A published article cannot be submitted again.
 $republish = Penalis_Editorial_Workflow::apply( 200, Penalis_Editorial_Policy::ACTION_SUBMIT, array( 'actor_id' => 10 ) );

@@ -560,6 +560,18 @@ if ( ! function_exists( 'wp_unslash' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_slash' ) ) {
+	/**
+	 * Add slashes to a string before writing post content.
+	 *
+	 * @param string $value Value.
+	 * @return string
+	 */
+	function wp_slash( $value ) {
+		return addslashes( $value );
+	}
+}
+
 if ( ! function_exists( 'validate_username' ) ) {
 	/**
 	 * Validate a login.
@@ -1742,7 +1754,7 @@ if ( ! function_exists( 'wp_update_post' ) ) {
 
 		foreach ( $data as $key => $value ) {
 			if ( 'ID' !== $key ) {
-				$post->$key = $value;
+				$post->$key = 'post_content' === $key ? wp_unslash( $value ) : $value;
 			}
 		}
 

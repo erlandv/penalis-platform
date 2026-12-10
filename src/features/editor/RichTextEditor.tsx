@@ -108,7 +108,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
           openOnClick: false,
           autolink: true,
           protocols: ['http', 'https', 'mailto'],
-          HTMLAttributes: { rel: 'noopener noreferrer nofollow' },
+          HTMLAttributes: { target: null, rel: null },
         },
       }),
       Image.configure({ inline: false, allowBase64: false }),

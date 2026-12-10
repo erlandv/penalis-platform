@@ -108,6 +108,11 @@ administrators and editors) without writer status can also read them.
 > Neither entry point decides anything on its own, so the two cannot drift.
 > `reopen` and writer account status transitions remain wp-admin only
 > (`penalis_account_action`).
+>
+> Submit and resubmit set `target="_blank"` and merge `ugc nofollow noopener`
+> into the `rel` of external links in the saved article body. Approval repeats
+> the rule for posts with a recorded writer submission. Direct WordPress
+> publication and existing published content are outside this workflow.
 
 ---
 

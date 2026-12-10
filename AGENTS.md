@@ -220,6 +220,9 @@ Invariants that must never be broken:
 - Writers cannot edit published articles (`post_status = publish`), under-review
   articles (`pending_review`), or rejected articles (`rejected`).
 - Administrators may edit posts directly in `wp-admin` at any time.
+- Normalize outbound links only on submit, resubmit, and approval of a recorded
+  writer submission. Direct WordPress publication and posts without a recorded
+  writer submission stay outside this rule.
 - Reviewer decisions acquire a per-post MySQL advisory lock (`GET_LOCK`) and
   verify `expected_cycle` so concurrent admin decisions cannot collide.
 - Drafts, pending submissions, review feedback, review history, and

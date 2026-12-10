@@ -31,6 +31,9 @@ authentication store.
   action (administrator or editor, with serialized per-post advisory locking)
   can publish a submission, published articles remain read-only to writers, and
   published-post takedowns are audited and recoverable via **Karya Terhapus**.
+  External links in writer submissions open in a new tab with
+  `rel="ugc nofollow noopener"`. Posts published directly in WordPress keep
+  their original link attributes.
 - **Dual-Mode React Dashboard (`/dashboard/`)** — Single-page application built
   with React 19, TypeScript, and Vite that enforces the no-hybrid-account rule:
   **Dashboard Penulis** provides a lazy-loaded TipTap WYSIWYG editor (with raw

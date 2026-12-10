@@ -414,7 +414,8 @@ final class Penalis_Editorial_Workflow {
 		// A submission starts a new round of review. Reviewer decisions stay in
 			// the cycle they were made for, so a second reviewer acting on the
 		// same round is refused by the stale-cycle guard.
-		$next_cycle = Penalis_Editorial_Policy::is_writer_action( $action )
+		$writer_action = Penalis_Editorial_Policy::is_writer_action( $action );
+		$next_cycle    = $writer_action
 			? Penalis_Editorial_Policy::next_review_cycle( $current_cycle )
 			: $current_cycle;
 
@@ -422,13 +423,20 @@ final class Penalis_Editorial_Workflow {
 			? trim( $args['feedback'] )
 			: '';
 
-		$updated = wp_update_post(
-			array(
-				'ID'          => (int) $post->ID,
-				'post_status' => $next_status,
-			),
-			true
+		$post_data = array(
+			'ID'          => (int) $post->ID,
+			'post_status' => $next_status,
 		);
+
+		// A pending WordPress post can appear in the queue without a Penalis submission.
+		if ( $writer_action || ( Penalis_Editorial_Policy::ACTION_APPROVE === $action && self::get_submitted_at( $post ) > 0 ) ) {
+			$content = Penalis_Editorial_Links::normalize( $post->post_content );
+			if ( $content !== $post->post_content ) {
+				$post_data['post_content'] = wp_slash( $content );
+			}
+		}
+
+		$updated = wp_update_post( $post_data, true );
 
 		if ( is_wp_error( $updated ) ) {
 			return new WP_Error(
@@ -443,7 +451,7 @@ final class Penalis_Editorial_Workflow {
 		update_post_meta( $post->ID, Penalis_Editorial_Policy::META_STATE, $next_state );
 		update_post_meta( $post->ID, Penalis_Editorial_Policy::META_REVIEW_CYCLE, $next_cycle );
 
-		if ( Penalis_Editorial_Policy::is_writer_action( $action ) ) {
+		if ( $writer_action ) {
 			update_post_meta( $post->ID, Penalis_Editorial_Policy::META_SUBMITTED_AT, $now );
 			update_post_meta( $post->ID, Penalis_Editorial_Policy::META_SUBMITTED_BY, $actor );
 			// The previous round's notes have been addressed; clearing them
