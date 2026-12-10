@@ -111,4 +111,11 @@ describe('buildPreviewDocument', () => {
     expect(doc).not.toContain('<h1>');
     expect(doc).toContain('<p>Isi saja.</p>');
   });
+
+  it('applies dark surface and text palette when theme is dark', () => {
+    const doc = buildPreviewDocument('<p>Malam.</p>', undefined, 'dark');
+    expect(doc).toContain('color-scheme:dark');
+    expect(doc).toContain('background:#1a1c21');
+    expect(doc).toContain('color:#eef0f4');
+  });
 });

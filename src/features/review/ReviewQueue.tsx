@@ -21,6 +21,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, articlesApi, isStaleEditorialError, mediaApi, reviewApi } from '../../lib/api';
 import { editorialStateLabel, formatDateTime, formatNumber, truncate } from '../../lib/format';
 import { buildPreviewDocument, countWords } from '../../lib/html';
+import { useDocumentTheme } from '../../lib/theme';
 import type { Article, ReviewDecisionAction, ReviewQueueItem, ReviewQueueList } from '../../lib/types';
 import { Dialog } from '../../components/Dialog';
 import { Icon } from '../../components/icons';
@@ -49,6 +50,7 @@ export function ReviewQueue({
   onCloseReader: () => void;
 }) {
   const [page, setPage] = useState(1);
+  const theme = useDocumentTheme();
   const [data, setData] = useState<ReviewQueueList | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -390,7 +392,7 @@ export function ReviewQueue({
     // an empty value there must not be replaced by a possibly stale queue row.
     const activeSubmittedAt = articleDetail?.submittedAt ?? readingItem?.submittedAt;
     const wordCount = articleDetail ? countWords(articleDetail.content) : 0;
-    const readerDocument = articleDetail ? buildPreviewDocument(articleDetail.content) : '';
+    const readerDocument = articleDetail ? buildPreviewDocument(articleDetail.content, undefined, theme) : '';
 
     /*
      * A notification can outlive the round it announced: another reviewer may

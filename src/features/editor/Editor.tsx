@@ -17,6 +17,7 @@ import {
   formatTime,
 } from '../../lib/format';
 import { buildPreviewDocument, htmlToPlainText, trimTrailingEmptyParagraphs } from '../../lib/html';
+import { useDocumentTheme } from '../../lib/theme';
 import type {
   Article,
   ArticleReview,
@@ -1010,9 +1011,10 @@ export function Editor({
     target.focus({ preventScroll: true });
   }, [focus, feedback]);
 
+  const theme = useDocumentTheme();
   const previewDocument = useMemo(() => {
-    return buildPreviewDocument(content, title || 'Tanpa judul');
-  }, [content, title]);
+    return buildPreviewDocument(content, title || 'Tanpa judul', theme);
+  }, [content, title, theme]);
 
   if (loading) {
     return <Spinner label="Memuat karya tulis…" />;

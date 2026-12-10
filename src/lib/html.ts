@@ -99,12 +99,40 @@ export function escapeHtml(value: string): string {
  *
  * @param content Serialized article HTML.
  * @param title   Optional heading to render above the body.
+ * @param theme   Active dashboard theme (`light` or `dark`).
  */
-export function buildPreviewDocument(content: string, title?: string): string {
+export function buildPreviewDocument(
+  content: string,
+  title?: string,
+  theme: 'light' | 'dark' = 'light',
+): string {
   const heading = title ? `<h1>${escapeHtml(title)}</h1>` : '';
+  const isDark = theme === 'dark';
+  const palette = isDark
+    ? {
+        scheme: 'dark',
+        bg: '#1a1c21',
+        text: '#eef0f4',
+        link: '#c4b5fd',
+        quoteBorder: '#3b404c',
+        quoteText: '#9ca3af',
+        hr: '#2b2f3a',
+        preBg: '#23262e',
+      }
+    : {
+        scheme: 'light',
+        bg: '#fff',
+        text: '#1f2933',
+        link: '#7c3aed',
+        quoteBorder: '#ddd',
+        quoteText: '#52606d',
+        hr: '#e5e7eb',
+        preBg: '#f8fafc',
+      };
 
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
-    body{font-family:Georgia,serif;line-height:1.75;color:#1f2933;max-width:720px;margin:0 auto;padding:1.75rem 1.5rem;background:#fff;overflow-wrap:break-word}
+    :root{color-scheme:${palette.scheme}}
+    body{font-family:Georgia,serif;line-height:1.75;color:${palette.text};max-width:720px;margin:0 auto;padding:1.75rem 1.5rem;background:${palette.bg};overflow-wrap:break-word}
     h1{font-size:2rem;line-height:1.25;margin:0 0 1rem}
     h2{font-size:1.4rem;line-height:1.3;margin:1.5em 0 0.5em}
     h3{font-size:1.15rem;line-height:1.35;margin:1.35em 0 0.45em}
@@ -112,9 +140,9 @@ export function buildPreviewDocument(content: string, title?: string): string {
     ul,ol{margin:0 0 1em;padding-left:1.5rem}
     li{margin-bottom:0.35em}
     img{max-width:100%;height:auto;border-radius:6px}
-    a{color:#7c3aed}
-    blockquote{border-left:4px solid #ddd;margin:0 0 1em;padding-left:1rem;color:#52606d}
-    hr{border:0;border-top:1px solid #e5e7eb;margin:1.5rem 0}
-    pre{white-space:pre-wrap;font-family:monospace;background:#f8fafc;padding:0.75rem;border-radius:6px}
+    a{color:${palette.link}}
+    blockquote{border-left:3px solid ${palette.quoteBorder};margin:0 0 1em;padding-left:1rem;color:${palette.quoteText}}
+    hr{border:0;border-top:1px solid ${palette.hr};margin:1.5rem 0}
+    pre{white-space:pre-wrap;font-family:monospace;background:${palette.preBg};color:${palette.text};padding:0.75rem;border-radius:6px}
   </style></head><body>${heading}${content}</body></html>`;
 }
