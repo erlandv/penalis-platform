@@ -178,11 +178,18 @@ export function Media() {
             const canDelete = item.canDelete ?? !inUse;
 
             return (
-              <figure key={item.id} className="penalis-media-card" title={title}>
+              <figure key={item.id} className="penalis-media-card penalis-media-card--library" title={title}>
                 {item.thumbnail ? <img src={item.thumbnail} alt={item.alt} /> : null}
                 <figcaption>
                   <strong className="penalis-media-card__title">{title}</strong>
-                  <span className="penalis-media-card__date">{formatDate(item.date)}</span>
+                  <div className="penalis-media-card__meta">
+                    <span>{formatDate(item.date)}</span>
+                    {(inUse || !canDelete) && (
+                      <span title={formatUsageTooltip(item)}>
+                        <span aria-hidden="true">· </span>{formatUsageLabel(item)}
+                      </span>
+                    )}
+                  </div>
                 </figcaption>
                 <div className="penalis-media-card__footer">
                   <button
@@ -196,18 +203,12 @@ export function Media() {
                   >
                     Edit keterangan
                   </button>
-                  {inUse || !canDelete ? (
-                    <span
-                      className="penalis-media-card__usage"
-                      title={formatUsageTooltip(item)}
-                    >
-                      {formatUsageLabel(item)}
-                    </span>
-                  ) : (
+                  {!inUse && canDelete && (
                     <button
                       type="button"
                       className="penalis-media-card__delete"
                       aria-label={`Hapus ${title}`}
+                      title={`Hapus ${title}`}
                       disabled={deleting}
                       onClick={() => {
                         setDeleteError('');
@@ -215,7 +216,6 @@ export function Media() {
                       }}
                     >
                       <Icon name="trash" />
-                      <span>Hapus</span>
                     </button>
                   )}
                 </div>
@@ -248,7 +248,7 @@ export function Media() {
                 <p className="penalis-muted">{editTarget.title || 'Tanpa judul'}</p>
               </div>
             </div>
-            <p>Keterangan ini akan digunakan saat gambar disisipkan lagi. Untuk mengubah caption di karya yang sudah ada, edit langsung di karya tersebut.</p>
+            <p>Edit keterangan gambar yang akan digunakan saat gambar disisipkan ke karya tulis. Untuk mengubah caption di karya yang sudah ada, edit langsung di karya tersebut.</p>
             <MediaMetadataFields item={editTarget} metadata={metadata} disabled={metadata.saving} />
             <div className="penalis-media-picker__footer">
               <div className="penalis-media-picker__actions">
