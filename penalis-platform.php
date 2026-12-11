@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Penalis Platform
- * Plugin URI:        https://github.com/erlandv/penalis-platform
+ * Plugin URI:        https://github.com/penalis/penalis-platform
  * Description:       Curated publishing workflow and React writing dashboard for the Penalis literary community on WordPress.
  * Version:           2.13.1
  * Requires at least: 6.0

@@ -150,7 +150,7 @@ authentication store.
 ### Option A: Install from a Release ZIP
 
 1. Download `penalis-platform-<version>.zip` from
-   [GitHub Releases](https://github.com/erlandv/penalis-platform/releases).
+   [GitHub Releases](https://github.com/penalis/penalis-platform/releases).
 2. In WordPress Admin, go to **Plugins → Add New → Upload Plugin**, upload the
    ZIP, and activate **Penalis Platform**.
 3. Visit **Settings → Permalinks** and click **Save Changes** once.
@@ -159,7 +159,7 @@ authentication store.
 ### Option B: Build from Source
 
 ```bash
-git clone https://github.com/erlandv/penalis-platform.git
+git clone https://github.com/penalis/penalis-platform.git
 cd penalis-platform
 
 npm ci
