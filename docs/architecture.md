@@ -1168,6 +1168,8 @@ and footer rather than a React SPA or an Elementor Theme Builder template.
 - **Server-rendered for SEO and native pagination:** Crawlers, social link
   previews, SEO plugins, and WordPress's native `/author/<username>/page/N/`
   main loop all receive complete HTML on initial load with zero loading flash.
+  The bundled archive uses `penalis_theme_pagination()` when the theme provides
+  it. Other themes use the plugin's native pagination with text labels.
 - **Opt-out and theme override:** `Penalis_Author_Archive::maybe_use_template()`
   hooks `template_include` at priority `99`, respects the
   `penalis_use_author_archive_template` boolean filter, and resolves through

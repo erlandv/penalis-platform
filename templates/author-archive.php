@@ -387,18 +387,22 @@ get_header();
 					</div>
 
 					<?php
-					$penalis_pagination = paginate_links(
-						array(
-							'type'      => 'list',
-							'prev_text' => '&lsaquo; Sebelumnya',
-							'next_text' => 'Berikutnya &rsaquo;',
-						)
-					);
-					if ( is_string( $penalis_pagination ) && '' !== $penalis_pagination ) :
-						?>
-						<nav class="penalis-archive-pagination" aria-label="Navigasi halaman karya">
-							<?php echo wp_kses_post( $penalis_pagination ); ?>
-						</nav>
+					if ( function_exists( 'penalis_theme_pagination' ) ) :
+						penalis_theme_pagination();
+					else :
+						$penalis_pagination = paginate_links(
+							array(
+								'type'      => 'list',
+								'prev_text' => '&lsaquo; Sebelumnya',
+								'next_text' => 'Berikutnya &rsaquo;',
+							)
+						);
+						if ( is_string( $penalis_pagination ) && '' !== $penalis_pagination ) :
+							?>
+							<nav class="penalis-archive-pagination" aria-label="Navigasi halaman karya">
+								<?php echo wp_kses_post( $penalis_pagination ); ?>
+							</nav>
+						<?php endif; ?>
 					<?php endif; ?>
 				<?php else : ?>
 					<div class="penalis-archive-empty">
