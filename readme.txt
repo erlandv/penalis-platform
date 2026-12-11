@@ -3,7 +3,7 @@ Contributors: penalis
 Tags: writing, dashboard, editorial, publishing, community
 Requires at least: 6.0
 Requires PHP: 8.2
-Stable tag: 2.13.0
+Stable tag: 2.13.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,9 @@ by MIME type and by inspecting the image header (`getimagesize()`), so SVG and
 renamed executable files are rejected.
 
 == Changelog ==
+
+= 2.13.1 =
+* Fix: Match author archive pagination to Penalis Theme when its pagination helper is available. Keep the plugin's text-label pagination for other themes.
 
 = 2.13.0 =
 * Feature: Set `target="_blank"` and merge `ugc nofollow noopener` into external links on submit, resubmit, and approval of writer submissions. Posts published directly in WordPress keep their link attributes.
