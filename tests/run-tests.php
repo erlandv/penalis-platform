@@ -3267,16 +3267,37 @@ penalis_assert( false === Penalis_Access_Control::restrict_admin_access( false )
 penalis_same( Penalis_Dashboard::dashboard_url(), Penalis_Access_Control::redirect_after_login( 'https://example.com/wp-admin/', 'https://example.com/wp-admin/', $GLOBALS['penalis_test_users'][30] ), 'Non-staff user is redirected to dashboard upon login.' );
 penalis_same( 'https://example.com/wp-admin/', Penalis_Access_Control::redirect_after_login( 'https://example.com/wp-admin/', 'https://example.com/wp-admin/', $GLOBALS['penalis_test_users'][32] ), 'Administrator login redirect is untouched.' );
 
-// Staff-only wp-login.php authentication tests.
+// Native wp-login.php authentication tests.
 $GLOBALS['pagenow'] = 'wp-login.php';
 $blocked_writer_login = Penalis_Access_Control::block_login( $GLOBALS['penalis_test_users'][30], 'user30', 'pass' );
 penalis_assert( is_wp_error( $blocked_writer_login ) && 'penalis_staff_only_login' === $blocked_writer_login->get_error_code(), 'Non-staff account is blocked from authenticating via wp-login.php.' );
 $allowed_admin_login = Penalis_Access_Control::block_login( $GLOBALS['penalis_test_users'][32], 'user32', 'pass' );
 penalis_assert( $allowed_admin_login instanceof WP_User, 'Administrator is allowed to authenticate via wp-login.php.' );
+
+$native_login_roles = array( 'author' => true, 'contributor' => false, 'subscriber' => false );
+$native_admin_url   = 'https://example.com/wp-admin/';
+$native_user_id     = 9000;
+foreach ( $native_login_roles as $native_role => $can_enter_admin ) {
+	++$native_user_id;
+	$native_user                                     = new WP_User( $native_user_id, array( $native_role ) );
+	$GLOBALS['penalis_test_users'][ $native_user_id ] = $native_user;
+	$GLOBALS['penalis_test_current_user']             = $native_user_id;
+	$native_login                                    = Penalis_Access_Control::block_login( $native_user, $native_user->user_login, 'pass' );
+	penalis_same( $can_enter_admin, $native_login instanceof WP_User, "$native_role native login follows the wp-admin role policy." );
+	penalis_same( ! $can_enter_admin, Penalis_Access_Control::restrict_admin_access( false ), "$native_role wp-admin access follows the role policy." );
+	penalis_same( $can_enter_admin ? $native_admin_url : Penalis_Dashboard::dashboard_url(), Penalis_Access_Control::redirect_after_login( $native_admin_url, $native_admin_url, $native_user ), "$native_role is sent to the appropriate dashboard." );
+	penalis_assert( ! Penalis_Admin::can_access(), "$native_role cannot open the Penalis curation console." );
+	unset( $GLOBALS['penalis_test_users'][ $native_user_id ] );
+}
+$GLOBALS['penalis_test_current_user'] = 9000;
+$GLOBALS['penalis_test_users'][9000]  = new WP_User( 9000, array( 'author' ) );
+penalis_same( 'publish', Penalis_Access_Control::guard_writer_publish_status( array( 'post_status' => 'publish' ), array() )['post_status'], 'A native WordPress author can publish directly.' );
+unset( $GLOBALS['penalis_test_users'][9000] );
+$GLOBALS['penalis_test_current_user'] = 32;
 $GLOBALS['pagenow'] = 'index.php';
 
 // generic_login_error preservation tests.
-penalis_assert( false !== strpos( Penalis_Access_Control::generic_login_error( 'Halaman login ini khusus untuk tim pengelola. Silakan login melalui dashboard.' ), 'dashboard' ), 'Staff login error pointing to dashboard is preserved.' );
+penalis_assert( false !== strpos( Penalis_Access_Control::generic_login_error( $blocked_writer_login->get_error_message() ), 'dashboard' ), 'Native login denial pointing to the dashboard is preserved.' );
 penalis_same( 'Username atau password salah.', Penalis_Access_Control::generic_login_error( 'Unknown error' ), 'Arbitrary error is replaced with generic message.' );
 
 /* -------------------------------------------------------------------------

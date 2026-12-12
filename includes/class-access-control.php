@@ -129,6 +129,16 @@ final class Penalis_Access_Control {
 	}
 
 	/**
+	 * Checks whether the user has a role permitted to access wp-admin.
+	 *
+	 * @param WP_User $user User to check.
+	 * @return bool
+	 */
+	private static function can_access_wp_admin( $user ) {
+		return array() !== array_intersect( array( 'administrator', 'editor', 'author' ), (array) $user->roles );
+	}
+
+	/**
 	 * Whether the user is subject to Penalis writer restrictions.
 	 *
 	 * Administrators are never restricted. Editors and authors are unaffected.
@@ -185,12 +195,10 @@ final class Penalis_Access_Control {
 			return $user;
 		}
 
-		// Non-staff accounts (writers, contributors, subscribers) cannot log in via wp-login.php.
-		// They must log in through the dashboard (/dashboard/).
-		if ( ! empty( $GLOBALS['pagenow'] ) && 'wp-login.php' === $GLOBALS['pagenow'] && ! $user->has_cap( 'edit_others_posts' ) ) {
+		if ( ! empty( $GLOBALS['pagenow'] ) && 'wp-login.php' === $GLOBALS['pagenow'] && ! self::can_access_wp_admin( $user ) ) {
 			return new WP_Error(
 				'penalis_staff_only_login',
-				'Halaman login ini khusus untuk tim pengelola. Silakan login melalui dashboard.'
+				'Akunmu tidak bisa menggunakan halaman login ini. Silakan login melalui dashboard.'
 			);
 		}
 
@@ -259,7 +267,7 @@ final class Penalis_Access_Control {
 			return $message;
 		}
 
-		// Preserve operational errors and staff redirection notices.
+		// Preserve operational errors and dashboard redirection notices.
 		if ( false !== stripos( (string) $message, 'cookie' ) || false !== stripos( (string) $message, 'dashboard' ) ) {
 			return $message;
 		}
@@ -268,7 +276,7 @@ final class Penalis_Access_Control {
 	}
 
 	/**
-	 * Restrict wp-admin access to administrators and editors.
+	 * Restrict wp-admin access to administrators, editors, and authors.
 	 *
 	 * Writers, contributors, and subscribers have a self-service dashboard and
 	 * must never access native WordPress administrative screens.
@@ -283,7 +291,7 @@ final class Penalis_Access_Control {
 			return false;
 		}
 
-		if ( ! current_user_can( 'edit_others_posts' ) ) {
+		if ( ! self::can_access_wp_admin( wp_get_current_user() ) ) {
 			wp_safe_redirect( Penalis_Dashboard::dashboard_url() );
 			if ( $should_exit ) {
 				exit;
@@ -295,7 +303,7 @@ final class Penalis_Access_Control {
 	}
 
 	/**
-	 * Ensure non-staff users are redirected to the dashboard upon login.
+	 * Ensure users without wp-admin access are redirected to the dashboard upon login.
 	 *
 	 * @param string           $redirect_to           Default redirect URL.
 	 * @param string           $requested_redirect_to Requested redirect URL.
@@ -303,7 +311,7 @@ final class Penalis_Access_Control {
 	 * @return string
 	 */
 	public static function redirect_after_login( $redirect_to, $requested_redirect_to, $user ) {
-		if ( $user instanceof WP_User && ! $user->has_cap( 'edit_others_posts' ) ) {
+		if ( $user instanceof WP_User && ! self::can_access_wp_admin( $user ) ) {
 			return Penalis_Dashboard::dashboard_url();
 		}
 

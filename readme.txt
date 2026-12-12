@@ -3,7 +3,7 @@ Contributors: penalis
 Tags: writing, dashboard, editorial, publishing, community
 Requires at least: 6.0
 Requires PHP: 8.2
-Stable tag: 2.13.1
+Stable tag: 2.14.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,9 +82,12 @@ Recommended site configuration:
 
 == Frequently Asked Questions ==
 
-= Do writers use wp-admin to write articles? =
+= Where do writers publish articles? =
 
-No. Approved writers use the frontend dashboard at `/dashboard/`. Senators
+Penalis writers use the frontend dashboard at `/dashboard/` to submit articles
+for review. Users with the native WordPress `author` role can publish their
+own articles in `wp-admin`. Authors without curation access are sent there when
+they sign in through `/dashboard/` or open it while signed in. Senators
 (administrators and editors) also use `/dashboard/` for curation — the review
 queue lives there — and use `wp-admin` (under the **Penalis** menu) for account
 management and site-wide settings: administrators and editors can both curate
@@ -123,6 +126,10 @@ by MIME type and by inspecting the image header (`getimagesize()`), so SVG and
 renamed executable files are rejected.
 
 == Changelog ==
+
+= 2.14.0 =
+* Allow WordPress authors to use wp-admin and publish their own posts. Redirect authors without curation access from the Penalis dashboard to wp-admin. The Penalis curation console remains restricted to administrators and editors.
+* Update TipTap, Vite, and TypeScript ESLint dependencies and point GitHub links to the Penalis organization.
 
 = 2.13.1 =
 * Fix: Match author archive pagination to Penalis Theme when its pagination helper is available. Keep the plugin's text-label pagination for other themes.

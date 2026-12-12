@@ -28,6 +28,7 @@ final class Penalis_Dashboard {
 		add_action( 'template_redirect', array( __CLASS__, 'handle_login_post' ), 0 );
 		add_action( 'template_redirect', array( __CLASS__, 'handle_logout' ), 0 );
 		add_action( 'template_redirect', array( __CLASS__, 'send_private_headers' ), 1 );
+		add_action( 'template_redirect', array( __CLASS__, 'redirect_signed_in_author' ), 2 );
 		add_filter( 'script_loader_tag', array( __CLASS__, 'module_script_tag' ), 10, 3 );
 		add_filter( 'wp_robots', array( __CLASS__, 'noindex' ) );
 		add_action( 'wp_head', array( __CLASS__, 'render_notranslate_meta' ), 1 );
@@ -161,6 +162,38 @@ final class Penalis_Dashboard {
 	}
 
 	/**
+	 * Send signed-in WordPress authors to wp-admin before rendering the SPA.
+	 *
+	 * @return void
+	 */
+	public static function redirect_signed_in_author() {
+		if ( ! self::is_dashboard_request() || ! is_user_logged_in() ) {
+			return;
+		}
+
+		// The SPA handles password reset links even when a session is active.
+		$reset_key = $_GET['penalis_reset'] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput -- Used only to detect the reset route. The reset endpoint validates the key.
+		if ( is_string( $reset_key ) && '' !== trim( $reset_key ) ) {
+			return;
+		}
+
+		if ( self::should_redirect_author( wp_get_current_user() ) ) {
+			wp_safe_redirect( admin_url() );
+			exit;
+		}
+	}
+
+	/**
+	 * Authors use wp-admin while reviewers can open the curation dashboard.
+	 *
+	 * @param WP_User $user Authenticated user.
+	 * @return bool
+	 */
+	private static function should_redirect_author( $user ) {
+		return in_array( 'author', (array) $user->roles, true ) && ! $user->has_cap( 'edit_others_posts' );
+	}
+
+	/**
 	 * Dashboard logout URL.
 	 *
 	 * `wp_logout_url()` routes through wp-login.php. Writers should never see
@@ -282,7 +315,8 @@ final class Penalis_Dashboard {
 			exit;
 		}
 
-		wp_safe_redirect( self::dashboard_url() );
+		self::send_private_headers();
+		wp_safe_redirect( self::should_redirect_author( $user ) ? admin_url() : self::dashboard_url() );
 		exit;
 	}
 

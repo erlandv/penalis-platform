@@ -35,6 +35,17 @@ for an unpatched vulnerability.
   or tokens are stored in `localStorage` or `sessionStorage`.
 - **Login Gate (`Penalis_Access_Control::block_login` on `authenticate`):**
 
+The native WordPress login and `wp-admin` screens are open to the
+`administrator`, `editor`, and `author` roles. An `author` with a standard WordPress
+account can publish their own posts in the native editor. The Penalis curation
+console continues to require `edit_others_posts`. Penalis-managed accounts are
+also subject to the account-state checks below.
+
+An `author` without `edit_others_posts` is redirected to `wp-admin` after
+successful dashboard login and when opening the dashboard while signed in.
+Password reset links still open the dashboard reset form. Dashboard logout is
+processed before the author redirect.
+
 | Account State | Allowed to Sign In? | Allowed to Write? |
 | --- | --- | --- |
 | Administrator | Yes | Yes (unrestricted) |
@@ -43,7 +54,7 @@ for an unpatched vulnerability.
 | `active` with `_penalis_access_enabled = 0` | No | No |
 | `suspended` | No | No |
 | Dormant legacy contributor (no status meta) | No | No |
-| Legacy contributor with explicit `_penalis_access_enabled = 1` | Yes (native WP login) | No |
+| Legacy contributor with explicit `_penalis_access_enabled = 1` | Yes (Penalis dashboard login) | No |
 | `penalis_writer` role with missing status metadata | No | No |
 
 Login failure messages are normalized to a single generic error so attackers
